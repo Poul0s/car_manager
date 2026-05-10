@@ -1,0 +1,101 @@
+import 'package:car_manager/database.dart';
+import 'package:car_manager/pages/Expense/ExpenseNavigator.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:car_manager/providers/car_provider.dart';
+import 'package:flutter/material.dart';
+
+class ExpenseHistoryPage extends StatefulWidget {
+  const ExpenseHistoryPage({super.key, required this.car, this.category});
+
+  final Car car;
+  final String? category;
+
+  @override
+  State<ExpenseHistoryPage> createState() => _ExpenseHistoryPageState();
+}
+
+class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
+  @override
+  Widget build(BuildContext context) {
+    final carProvider = context.watch<CarProvider>();
+    
+    Future<List<TransactionWithDetails>> getTransactions() async {
+      return switch (widget.category) {
+        'fuel' => await carProvider.getCarFuelHistory(widget.car.id),
+        'maintenance' => await carProvider.getCarMaintenanceHistory(widget.car.id, null),
+        // ...
+        _ => await carProvider.getCarTransactions(widget.car.id),
+      };
+    }
+
+    return FutureBuilder<List<TransactionWithDetails>>(
+      future: getTransactions(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+        
+        final transactions = snapshot.data ?? [];
+
+        final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('Transactions')),
+          body: transactions.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Aucune transaction trouvée',
+                    style: TextStyle(fontSize: 18),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: transactions.length,
+                  itemBuilder: (context, index) {
+                    final transaction = transactions[index];
+                    return switch (transaction) {
+                      FuelTransaction(:final fuel)        => ListTile(
+                        title: Text('Carburant - ${transaction.transaction.price}€${fuel.tankFull ? " (plein)" : ""}'),
+                        subtitle: Text('${dateFormat.format(transaction.transaction.date)} - ${fuel.fuelAmount}L${fuel.tankFull ? " (plein)" : ""}${transaction.transaction.kilometers != null ? " - ${transaction.transaction.kilometers}km" : ""}'),
+                        onTap: () {
+                          Navigator.pushNamed(context, '/transaction/fuel', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
+                        },
+                      ),
+                      MaintenanceTransaction(:final maintenance) => ListTile(
+                        title: Text('Entretien ${maintenance.type} - ${transaction.transaction.price}€'),
+                        subtitle: Text('${dateFormat.format(transaction.transaction.date)} - ${transaction.transaction.kilometers != null ? "${transaction.transaction.kilometers}km" : "Kilométrage inconnu"}'),
+                        onTap: () {
+                          Navigator.pushNamed(context, '/transaction/maintenance', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
+                        },
+                      ),
+                      // ...
+
+
+                      TransactionWithDetails()                    => ListTile(
+                        title: Text('${transaction.transaction.category} - ${transaction.transaction.price}€'),
+                        subtitle: Text('${transaction.transaction.date}'),
+                        onTap: () {
+                            Navigator.pushNamed(context, '/${transaction.transaction.category}', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
+                          },
+                        ),
+                    };
+                  },
+                ),
+          floatingActionButtonLocation: widget.category != null ? FloatingActionButtonLocation.endFloat : null,
+          floatingActionButton: widget.category != null
+              ? FloatingActionButton(
+                  tooltip: 'Ajouter',
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/transaction/${widget.category!}', arguments: ExpensePageArguments(car: widget.car, transaction: null));
+                  },
+                  child: const Icon(Icons.add),
+                )
+              : null,
+        );
+      }
+    );
+  }
+}

@@ -1,0 +1,197 @@
+import 'dart:math';
+
+import 'package:car_manager/pages/Statistics/StatsModel.dart';
+import 'package:car_manager/database.dart';
+import 'package:flutter/foundation.dart';
+
+class _transacParam {
+  List<TransactionWithDetails> transactions;
+  DateTime from;
+  DateTime to;
+  _transacParam(this.transactions, this.from, this.to);
+}
+
+List<ChartPoint> generateCurve(DateTime from, DateTime to, bool CurveInYear) {
+  List<ChartPoint> points = [];
+  if (CurveInYear) {
+    for (int year = from.year; year <= to.year; year++) {
+      points.add(ChartPoint(DateTime(year), 0));
+    }
+  } else {
+    int year = from.year;
+    int month = from.month;
+    while (year < to.year || month <= to.month) {
+      points.add(ChartPoint(DateTime(year, month), 0));
+      month++;
+      if (month > 12) {
+        month = 1;
+        year++;
+      }
+    }
+  }
+  return points;
+}
+
+// todo set as compute
+FinancialSummary _calculateFinancialSummary(_transacParam args) {
+  final List<TransactionWithDetails> transactions = args.transactions;
+  final DateTime from = args.from;
+  final DateTime to = args.to;
+
+  final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
+  final months = to.difference(from).inDays / 30.4375;
+  
+  FinancialSummary financialSummary = FinancialSummary(
+    expenseCurve: generateCurve(from, to, curveInYear),
+    gainCurve: generateCurve(from, to, curveInYear),
+    balanceCurve: generateCurve(from, to, curveInYear),
+    expenseByCategory: {}
+  );
+
+
+  final curveIdxPad = curveInYear ? from.year : from.year * 12 + from.month;
+
+
+
+  for (var tx in transactions) {
+    // financial
+    final curveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
+    if (tx is FuelTransaction || tx is MaintenanceTransaction) {
+      financialSummary.totalExpenses += tx.transaction.price;
+      financialSummary.expenseCurve[curveIdx].value += tx.transaction.price;
+      financialSummary.expenseByCategory[tx.transaction.category] = (financialSummary.expenseByCategory[tx.transaction.category] ?? 0) + tx.transaction.price;
+    } else {
+      financialSummary.totalGains += tx.transaction.price;
+      financialSummary.gainCurve[curveIdx].value += tx.transaction.price;
+    }
+  }
+
+  for (int i = 0; i < financialSummary.balanceCurve.length; i++) {
+    financialSummary.balanceCurve[i].value = financialSummary.gainCurve[i].value - financialSummary.expenseCurve[i].value;
+  }
+ 
+  // financial
+  financialSummary.monthlyAvgExpenses = financialSummary.totalExpenses / months;
+  financialSummary.monthlyAvgGains = financialSummary.totalGains / months;
+  financialSummary.balance = financialSummary.totalGains - financialSummary.totalExpenses;
+
+  return financialSummary;
+}
+
+FuelSummary _calculateFuelSummary(_transacParam args) { // todo include la last fuel transaction before "from" with fullTank + tt les fuelTransaction entre; maybe for to also
+
+  final List<FuelTransaction> transactions = args.transactions as List<FuelTransaction>;
+  final DateTime from = args.from;
+  final DateTime to = args.to;
+
+  final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
+  FuelSummary fuelSummary = FuelSummary(consumptionCurve: generateCurve(from, to, curveInYear));
+  List<double> nbFillByMonth = List.filled(fuelSummary.consumptionCurve.length, 0.0);
+  final curveIdxPad = curveInYear ? from.year : from.year * 12 + from.month;
+
+  List<FuelTransaction> transactionLastFullTank = [];
+
+  for (var tx in transactions) {
+    if ((transactionLastFullTank.isEmpty && tx.fuel.tankFull && tx.transaction.kilometers != null)
+        || (transactionLastFullTank.isNotEmpty && !tx.fuel.tankFull)
+        || (transactionLastFullTank.isNotEmpty && tx.fuel.tankFull && tx.transaction.kilometers == null)) {
+      transactionLastFullTank.add(tx);
+    } else if (transactionLastFullTank.isNotEmpty && tx.fuel.tankFull && tx.transaction.kilometers != null) {
+      transactionLastFullTank.add(tx);
+      final totalFuel = transactionLastFullTank.skip(1).fold(0.0, (sum, tx) => sum + tx.fuel.fuelAmount);
+      final totalKm = transactionLastFullTank.last.transaction.kilometers! - transactionLastFullTank.first.transaction.kilometers!;
+      final consumption = totalFuel / totalKm * 100;
+      final curveStartIdx = (curveInYear ? transactionLastFullTank.first.transaction.date.year : transactionLastFullTank.first.transaction.date.year * 12 + transactionLastFullTank.first.transaction.date.month) - curveIdxPad;
+      final curveEndIdx = (curveInYear ? transactionLastFullTank.last.transaction.date.year : transactionLastFullTank.last.transaction.date.year * 12 + transactionLastFullTank.last.transaction.date.month) - curveIdxPad;
+      // final curveStartIdx = curveEndIdx;
+      final ratio = curveEndIdx - curveStartIdx + 1;
+      for (int i = max(0, curveStartIdx); i <= min(curveEndIdx, fuelSummary.consumptionCurve.length - 1); i++) {
+        fuelSummary.consumptionCurve[i].value += consumption / ratio;
+        nbFillByMonth[i] += 1.0 / ratio;
+      }
+      transactionLastFullTank.clear();
+      transactionLastFullTank.add(tx);
+    }
+  }
+
+  for (int i = 0; i < fuelSummary.consumptionCurve.length; i++) {
+    if (nbFillByMonth[i] > 0) {
+      fuelSummary.consumptionCurve[i].value /= nbFillByMonth[i];
+    }
+  }
+
+  fuelSummary.avgConsumptionTotal = fuelSummary.consumptionCurve.fold(0.0, (sum, point) => sum + point.value) / fuelSummary.consumptionCurve.length;
+
+  fuelSummary.trend = transactions.length >= 2
+      ? (fuelSummary.consumptionCurve.last.value - fuelSummary.consumptionCurve.first.value) / fuelSummary.consumptionCurve.first.value * 100
+      : 0;
+
+  return fuelSummary;
+}
+
+DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe include derniere transaction with km avant "from" pour calculer la distance totale; maybe aussi pour "to"
+  final List<TransactionWithDetails> transactions = args.transactions;
+  final DateTime from = args.from;
+  final DateTime to = args.to;
+
+  final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
+  DistanceSummary distanceSummary = DistanceSummary(
+    kmCurve: generateCurve(from, to, curveInYear));
+  final curveIdxPad = curveInYear ? from.year : from.year * 12 + from.month;
+
+  TransactionWithDetails? lastTxWithKm;
+
+  for (var tx in transactions) {
+    if (tx.transaction.kilometers != null) {
+      if (lastTxWithKm == null) {
+        lastTxWithKm = tx;
+        continue;
+      }
+
+      final kmDiff = tx.transaction.kilometers! - lastTxWithKm.transaction.kilometers!;
+
+      final lastTxCurveIdx = (curveInYear ? lastTxWithKm.transaction.date.year : lastTxWithKm.transaction.date.year * 12 + lastTxWithKm.transaction.date.month) - curveIdxPad;
+      final currentTxCurveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
+      
+      if (lastTxCurveIdx == currentTxCurveIdx) {
+        distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff;
+      } else {
+        final dayDurationBetween = (31 - lastTxWithKm.transaction.date.day) + tx.transaction.date.day;
+
+        if (lastTxCurveIdx >= 0 && lastTxCurveIdx < distanceSummary.kmCurve.length) {
+          final lastMonthRatio = (31 - lastTxWithKm.transaction.date.day) / dayDurationBetween;
+          distanceSummary.kmCurve[lastTxCurveIdx].value += kmDiff * lastMonthRatio;
+        }
+        if (currentTxCurveIdx >= 0 && currentTxCurveIdx < distanceSummary.kmCurve.length) {
+          final currentMonthRatio = tx.transaction.date.day / dayDurationBetween;
+          distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff * currentMonthRatio;
+        }
+      }
+      lastTxWithKm = tx;
+    }
+  }
+
+  distanceSummary.totalKm = distanceSummary.kmCurve.fold(0.0, (sum, point) => sum + point.value);
+  distanceSummary.monthlyAvgKm = distanceSummary.totalKm / max(1, distanceSummary.kmCurve.fold(0, (sum, point) => sum + (point.value != 0 ? 1 : 0)));
+
+  distanceSummary.trend = transactions.length >= 2
+    ? (distanceSummary.kmCurve.last.value - distanceSummary.kmCurve.first.value) / distanceSummary.kmCurve.first.value * 100
+    : 0;
+
+
+  return distanceSummary;
+}
+
+Future<StatsSummary> calculateStatsSummary(List<TransactionWithDetails> transactions, DateTime from, DateTime to) async {
+  var results = await Future.wait([
+    compute(_calculateFinancialSummary, _transacParam(transactions, from, to)),
+    compute(_calculateFuelSummary, _transacParam(transactions.whereType<FuelTransaction>().toList(), from, to)),
+    compute(_calculateDistanceSummary, _transacParam(transactions, from, to))
+  ]);
+
+  return StatsSummary(
+    financial: results[0] as FinancialSummary,
+    fuel: results[1] as FuelSummary,
+    distance: results[2] as DistanceSummary
+  );
+}
