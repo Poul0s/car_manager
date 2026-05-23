@@ -69,7 +69,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
             kilometers: Value(kilometer),
           ),
           MaintenancesCompanion(
-            type: Value(_repairTypeController.text),
+            type: Value(_repairTypeController.text.trim()),
             nextReminderDate: Value(_nextReminderDate),
             nextReminderMileage: Value(nextReminderKm),
           )
@@ -97,6 +97,8 @@ class _MaintenancePageState extends State<MaintenancePage> {
   }
 
   void _checkPreviousMaintenance() {
+    final type = _repairTypeController.text.trim().toLowerCase();
+    // todo trims
     if (_nextReminderDate != null && _nextMileageController.text.isNotEmpty || _isSyncingMaintenance) {
       return;
     }
@@ -104,7 +106,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
     try {
       late final MaintenanceTransaction? lastSameType;
       try {
-        lastSameType = _transactionHistory.firstWhere((t) => t.maintenance.type.toLowerCase() == _repairTypeController.text.toLowerCase());
+        lastSameType = _transactionHistory.firstWhere((t) => t.maintenance.type.toLowerCase() == type);
       } catch (e) {
         lastSameType = null;
       }
@@ -176,6 +178,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
                     controller: controller,
                     focusNode: focusNode,
                     decoration: const InputDecoration(labelText: 'Type de réparation'),
+                    onChanged: (value) => _repairTypeController.text = value,
                     validator: (value) =>
                         value?.isEmpty ?? true ? 'Requis' : null,
                   );

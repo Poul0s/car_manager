@@ -221,7 +221,7 @@ class _FuelPageState extends State<FuelPage> {
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
-                validator: (value) => _validatePositiveNumber(value),
+                validator: (value) => value == "" ? null : _validatePositiveNumber(value),
               ),
               const SizedBox(height: 16),
               CheckboxListTile(

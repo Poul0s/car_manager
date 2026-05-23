@@ -233,4 +233,24 @@ class CarProvider extends ChangeNotifier {
     notifyListeners();
     return error;
   }
+
+  Future<void> deleteTransaction(int transactionId) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.transactions)..where((t) => t.id.equals(transactionId))).go();
+    });
+    notifyListeners();
+  }
+
+  // Future<MaintenanceTransaction?> getCarMaintenanceLastEntryOfType(int carId, String type) async {
+  //   final r = await (_db.select(_db.maintenances).join([
+  //     innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.maintenances.transactionId))
+  //   ])..where(_db.transactions.carId.equals(carId) & _db.maintenances.type.equals(type))..orderBy([OrderingTerm.desc(_db.transactions.date), OrderingTerm.desc(_db.transactions.kilometers)])..limit(1)).get();
+
+  //   if (r.isNotEmpty) {
+  //     final transaction = r.first.readTable(_db.transactions);
+  //     final maintenance = r.first.readTable(_db.maintenances);
+  //     return MaintenanceTransaction(transaction, maintenance);
+  //   }
+  //   return null;
+  // }
 }

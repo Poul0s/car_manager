@@ -39,7 +39,7 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
   final DateTime to = args.to;
 
   final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
-  final months = to.difference(from).inDays / 30.4375;
+  final months = (to.difference(from).inDays / 30.4375).round();
   
   FinancialSummary financialSummary = FinancialSummary(
     expenseCurve: generateCurve(from, to, curveInYear),
@@ -86,28 +86,29 @@ FuelSummary _calculateFuelSummary(_transacParam args) { // todo include la last 
 
   final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
   FuelSummary fuelSummary = FuelSummary(consumptionCurve: generateCurve(from, to, curveInYear));
-  List<double> nbFillByMonth = List.filled(fuelSummary.consumptionCurve.length, 0.0);
+  List<double> nbKmByMonth = List.filled(fuelSummary.consumptionCurve.length, 0.0);
   final curveIdxPad = curveInYear ? from.year : from.year * 12 + from.month;
 
   List<FuelTransaction> transactionLastFullTank = [];
 
   for (var tx in transactions) {
     if ((transactionLastFullTank.isEmpty && tx.fuel.tankFull && tx.transaction.kilometers != null)
-        || (transactionLastFullTank.isNotEmpty && !tx.fuel.tankFull)
-        || (transactionLastFullTank.isNotEmpty && tx.fuel.tankFull && tx.transaction.kilometers == null)) {
+        || (transactionLastFullTank.isNotEmpty && (!tx.fuel.tankFull || tx.transaction.kilometers == null))) {
       transactionLastFullTank.add(tx);
     } else if (transactionLastFullTank.isNotEmpty && tx.fuel.tankFull && tx.transaction.kilometers != null) {
       transactionLastFullTank.add(tx);
       final totalFuel = transactionLastFullTank.skip(1).fold(0.0, (sum, tx) => sum + tx.fuel.fuelAmount);
       final totalKm = transactionLastFullTank.last.transaction.kilometers! - transactionLastFullTank.first.transaction.kilometers!;
-      final consumption = totalFuel / totalKm * 100;
+      
+      // final consumption = totalFuel / totalKm * 100;
       final curveStartIdx = (curveInYear ? transactionLastFullTank.first.transaction.date.year : transactionLastFullTank.first.transaction.date.year * 12 + transactionLastFullTank.first.transaction.date.month) - curveIdxPad;
       final curveEndIdx = (curveInYear ? transactionLastFullTank.last.transaction.date.year : transactionLastFullTank.last.transaction.date.year * 12 + transactionLastFullTank.last.transaction.date.month) - curveIdxPad;
       // final curveStartIdx = curveEndIdx;
+
       final ratio = curveEndIdx - curveStartIdx + 1;
       for (int i = max(0, curveStartIdx); i <= min(curveEndIdx, fuelSummary.consumptionCurve.length - 1); i++) {
-        fuelSummary.consumptionCurve[i].value += consumption / ratio;
-        nbFillByMonth[i] += 1.0 / ratio;
+        fuelSummary.consumptionCurve[i].value += totalFuel / ratio;
+        nbKmByMonth[i] += totalKm / ratio;
       }
       transactionLastFullTank.clear();
       transactionLastFullTank.add(tx);
@@ -115,12 +116,18 @@ FuelSummary _calculateFuelSummary(_transacParam args) { // todo include la last 
   }
 
   for (int i = 0; i < fuelSummary.consumptionCurve.length; i++) {
-    if (nbFillByMonth[i] > 0) {
-      fuelSummary.consumptionCurve[i].value /= nbFillByMonth[i];
+    if (nbKmByMonth[i] > 0) {
+      fuelSummary.consumptionCurve[i].value = fuelSummary.consumptionCurve[i].value / nbKmByMonth[i] * 100;
     }
   }
 
-  fuelSummary.avgConsumptionTotal = fuelSummary.consumptionCurve.fold(0.0, (sum, point) => sum + point.value) / fuelSummary.consumptionCurve.length;
+  
+  int validPoints = fuelSummary.consumptionCurve.where((point) => point.value > 0).length;
+  if (validPoints > 0) {
+    fuelSummary.avgConsumptionTotal = fuelSummary.consumptionCurve.fold(0.0, (sum, point) => sum + point.value) / validPoints;
+  } else {
+    fuelSummary.avgConsumptionTotal = 0.0;
+  }
 
   fuelSummary.trend = transactions.length >= 2
       ? (fuelSummary.consumptionCurve.last.value - fuelSummary.consumptionCurve.first.value) / fuelSummary.consumptionCurve.first.value * 100
