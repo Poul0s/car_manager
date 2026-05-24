@@ -34,7 +34,7 @@ class _FuelPageState extends State<FuelPage> {
     super.initState();
     
     _quantityController = TextEditingController(text: widget.transaction?.fuel.fuelAmount.toString() ?? '');
-    _mileageController = TextEditingController(text: widget.transaction?.transaction.kilometers.toString() ?? '');
+    _mileageController = TextEditingController(text: widget.transaction?.transaction.kilometers?.toString() ?? '');
     _totalPriceController = TextEditingController(text: widget.transaction?.transaction.price.toString() ?? '');
     _pricePerLiterController = TextEditingController(text: (widget.transaction != null && widget.transaction!.fuel.fuelAmount != 0) ? (widget.transaction!.transaction.price / widget.transaction!.fuel.fuelAmount).toString() : '');
     _isFullTank = widget.transaction?.fuel.tankFull ?? false;
@@ -165,19 +165,32 @@ class _FuelPageState extends State<FuelPage> {
 
   Future<void> _saveFuel() async {
     if (_formKey.currentState!.validate()) {
-        final error = await context.read<CarProvider>().addFuelEntry(widget.car.id, 
-          TransactionsCompanion(
-            carId: Value(widget.car.id),
-            date: Value(_selectedDate),
-            price: Value(_parseNumber(_totalPriceController.text) ?? 0),
-            category: Value('fuel'),
-            kilometers: Value(int.tryParse(_mileageController.text)),
-          ),
-          FuelHistoryCompanion(
-            fuelAmount: Value(_parseNumber(_quantityController.text) ?? 0),
-            tankFull: Value(_isFullTank),
-          )
+        final transactionData = TransactionsCompanion(
+          carId: Value(widget.car.id),
+          date: Value(_selectedDate),
+          price: Value(_parseNumber(_totalPriceController.text) ?? 0),
+          category: Value('fuel'),
+          kilometers: Value(int.tryParse(_mileageController.text)),
         );
+        final fuelData = FuelHistoryCompanion(
+          fuelAmount: Value(_parseNumber(_quantityController.text) ?? 0),
+          tankFull: Value(_isFullTank),
+        );
+        late final bool error;
+
+
+        if (widget.transaction != null) {
+          error = await context.read<CarProvider>().updateFuelEntry(
+            widget.transaction!.transaction.id,
+            transactionData,
+            fuelData
+          );
+        } else {
+          error = await context.read<CarProvider>().addFuelEntry(widget.car.id, 
+            transactionData,
+            fuelData
+          );
+        }
         if (!mounted) return;
         if (error) { 
           ScaffoldMessenger.of(context).showSnackBar(
@@ -273,7 +286,46 @@ class _FuelPageState extends State<FuelPage> {
                 onPressed: _saveFuel,
                 child: const Text('Enregistrer'),
               ),
-            ],
+              if (widget.transaction != null) ...[
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    bool confirm = false;
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Confirmer la suppression'),
+                        content: const Text('Êtes-vous sûr de vouloir supprimer cette entrée de carburant ? Cette action est irréversible.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Annuler'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              confirm = true;
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    ).then((_) async {
+                      if (mounted && confirm) {
+                        // ignore: use_build_context_synchronously
+                        await context.read<CarProvider>().deleteTransaction(widget.transaction!.transaction.id);
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Entrée de carburant supprimée')),
+                        );
+                        Navigator.pop(context); // close confirmation dialog
+                      }
+                    });
+                  },
+                  child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                ),
+              ],
+            ]
           ),
         ),
       ),

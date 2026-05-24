@@ -1,14 +1,17 @@
 import 'package:car_manager/database.dart';
+import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class MaintenancePage extends StatefulWidget {
-  const MaintenancePage({super.key, required this.car, TransactionWithDetails? transaction});
+  const MaintenancePage({super.key, required this.car, this.transaction});
 
   final Car car;
+  final MaintenanceTransaction? transaction;
 
   @override
   State<MaintenancePage> createState() => _MaintenancePageState();
@@ -16,12 +19,13 @@ class MaintenancePage extends StatefulWidget {
 
 class _MaintenancePageState extends State<MaintenancePage> {
   final _formKey = GlobalKey<FormState>();
-  final _mileageController = TextEditingController();
-  final _priceController = TextEditingController();
-  final _repairTypeController = TextEditingController();
-  final _nextMileageController = TextEditingController();
+  late final TextEditingController _mileageController;
+  late final TextEditingController _priceController;
+  late final TextEditingController _repairTypeController;
+  late final TextEditingController _nextMileageController;
   DateTime? _nextReminderDate;
   List<String> _attachedFiles = [];
+
   List<MaintenanceTransaction> _transactionHistory = [];
   bool _isSyncingMaintenance = false;
   DateTime _selectedDate = DateTime.now();
@@ -60,31 +64,45 @@ class _MaintenancePageState extends State<MaintenancePage> {
       if (kilometer != null && reminderInKm != null) {
         nextReminderKm = reminderInKm + kilometer;
       }
-      final error = await context.read<CarProvider>().addMaintenanceEntry(widget.car.id, 
-          TransactionsCompanion(
-            carId: Value(widget.car.id),
-            date: Value(_selectedDate),
-            price: Value(_parseNumber(_priceController.text) ?? 0),
-            category: Value('maintenance'),
-            kilometers: Value(kilometer),
-          ),
-          MaintenancesCompanion(
-            type: Value(_repairTypeController.text.trim()),
-            nextReminderDate: Value(_nextReminderDate),
-            nextReminderMileage: Value(nextReminderKm),
-          )
+
+      final transactionData = TransactionsCompanion(
+              carId: Value(widget.car.id),
+              date: Value(_selectedDate),
+              price: Value(_parseNumber(_priceController.text) ?? 0),
+              category: Value('maintenance'),
+              kilometers: Value(kilometer),
+      );
+      final maintenanceData = MaintenancesCompanion(
+              type: Value(_repairTypeController.text.trim()),
+              nextReminderDate: Value(_nextReminderDate),
+              nextReminderMileage: Value(nextReminderKm),
+      );
+      late final bool error;
+
+      if (widget.transaction != null) {
+        error = await context.read<CarProvider>().updateMaintenanceEntry(widget.transaction!.transaction.id, 
+            transactionData,
+            maintenanceData
+          );
+      } else {
+        error = await context.read<CarProvider>().addMaintenanceEntry(widget.car.id, 
+            transactionData,
+            maintenanceData
+          );
+      }
+
+      if (!mounted) return;
+      if (error) { 
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur lors de l\'enregistrement : Incohérence détectée avec les entrées de transaction existantes')),
         );
-        if (!mounted) return;
-        if (error) { 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erreur lors de l\'enregistrement : Incohérence détectée avec les entrées de transaction existantes')),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Entretien enregistré')),
-          );
-          Navigator.pop(context);
-        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Entretien enregistré')),
+        );
+        Navigator.pop(context);
+        context.read<FlutterLocalNotificationsPlugin>().cancel(id: notificationIdFromType(_repairTypeController.text.trim(), widget.car.id));
+      }
       return;
     }
   }
@@ -92,6 +110,16 @@ class _MaintenancePageState extends State<MaintenancePage> {
   @override
   void initState() {
     super.initState();
+    _mileageController = TextEditingController(text: widget.transaction?.transaction.kilometers?.toString() ?? '');
+    _priceController = TextEditingController(text: widget.transaction?.transaction.price.toString() ?? '');
+    _repairTypeController = TextEditingController(text: widget.transaction?.maintenance.type ?? '');
+    _nextMileageController = TextEditingController(text: widget.transaction?.maintenance.nextReminderMileage?.toString() ?? '');
+    if (widget.transaction != null) {
+      if (widget.transaction!.maintenance.nextReminderDate != null) {
+        _nextReminderDate = widget.transaction!.maintenance.nextReminderDate;
+      }
+      _selectedDate = widget.transaction!.transaction.date;
+    }
     getTransactions();
     _repairTypeController.addListener(_checkPreviousMaintenance);
   }
@@ -174,6 +202,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
                   _repairTypeController.addListener(() {
                     controller.text = _repairTypeController.text;
                   });
+                  controller.text = _repairTypeController.text;
                   return TextFormField(
                     controller: controller,
                     focusNode: focusNode,
@@ -255,6 +284,45 @@ class _MaintenancePageState extends State<MaintenancePage> {
                 onPressed: _submitForm,
                 child: const Text('Save'),
               ),
+               if (widget.transaction != null) ...[
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    bool confirm = false;
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Confirmer la suppression'),
+                        content: const Text('Êtes-vous sûr de vouloir supprimer cette entrée d\'entretien ? Cette action est irréversible.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Annuler'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              confirm = true;
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    ).then((_) async {
+                      if (mounted && confirm) {
+                        // ignore: use_build_context_synchronously
+                        await context.read<CarProvider>().deleteTransaction(widget.transaction!.transaction.id);
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Entrée d\'entretien supprimée')),
+                        );
+                        Navigator.pop(context); // close confirmation dialog
+                      }
+                    });
+                  },
+                  child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                ),
+              ],
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:car_manager/providers/car_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:workmanager/workmanager.dart';
 
 class ResponsiveNavBarPage extends StatelessWidget {
   ResponsiveNavBarPage({
@@ -124,6 +125,13 @@ class _ProfileIcon extends StatelessWidget {
               context.read<CarProvider>().addDebugCar();
             },
             child: const Text('Generate test car'),
+          ),
+          PopupMenuItem<Menu>(
+            value: Menu.itemThree,
+            onTap: () {
+              Workmanager().registerOneOffTask("fr.psalame.car_manager.checkRemindersOneOff", "checkReminders", initialDelay: const Duration(seconds: 5));
+            },
+            child: const Text('RefreshNotifications'),
           ),
       ],
     );

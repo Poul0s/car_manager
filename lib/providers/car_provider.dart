@@ -188,18 +188,24 @@ class CarProvider extends ChangeNotifier {
   Future<bool> addFuelEntry(int carId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory) async {
     bool error = false;
     await _db.transaction(() async {
-      final r = await (_db.select(_db.transactions)..where((t) =>
-        t.carId.equals(carId) & t.kilometers.isNotNull() &
-          (
-            (t.date.isBiggerThan(Constant(transaction.date.value)) & t.kilometers.isSmallerThan(Constant(transaction.kilometers.value))) |
-            (t.date.isSmallerThan(Constant(transaction.date.value)) & t.kilometers.isBiggerThan(Constant(transaction.kilometers.value)))
-          )
-      )..limit(1)).get();
-      if (r.isNotEmpty) {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!)) {
         error = true;
       } else {
         final transactionId = await _db.into(_db.transactions).insert(transaction);
         await _db.into(_db.fuelHistory).insert(fuelHistory.copyWith(transactionId: Value(transactionId)));
+      }
+    });
+    notifyListeners();
+    return error;
+  }
+  Future<bool> updateFuelEntry(int transactionId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory) async {
+    bool error = false;
+    await _db.transaction(() async {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!, exceptTransactionId: transactionId)) {
+        error = true;
+      } else {
+        await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
+        await _db.update(_db.fuelHistory).replace(fuelHistory.copyWith(transactionId: Value(transactionId)));
       }
     });
     notifyListeners();
@@ -216,14 +222,7 @@ class CarProvider extends ChangeNotifier {
   Future<bool> addMaintenanceEntry(int carId, TransactionsCompanion transaction, MaintenancesCompanion maintenance) async {
     bool error = false;
     await _db.transaction(() async {
-      final r = await (_db.select(_db.transactions)..where((t) =>
-        t.carId.equals(carId) & t.kilometers.isNotNull() &
-          (
-            (t.date.isBiggerThan(Constant(transaction.date.value)) & t.kilometers.isSmallerThan(Constant(transaction.kilometers.value))) |
-            (t.date.isSmallerThan(Constant(transaction.date.value)) & t.kilometers.isBiggerThan(Constant(transaction.kilometers.value)))
-          )
-      )..limit(1)).get();
-      if (r.isNotEmpty) {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!)) {
         error = true;
       } else {
         final transactionId = await _db.into(_db.transactions).insert(transaction);
@@ -233,6 +232,35 @@ class CarProvider extends ChangeNotifier {
     notifyListeners();
     return error;
   }
+  Future<bool> updateMaintenanceEntry(int transactionId, TransactionsCompanion transaction, MaintenancesCompanion maintenance) async {
+    bool error = false;
+    await _db.transaction(() async {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!, exceptTransactionId: transactionId)) {
+        error = true;
+      } else {
+        await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
+        await _db.update(_db.maintenances).replace(maintenance.copyWith(transactionId: Value(transactionId)));
+      }
+    });
+    notifyListeners();
+    return error;
+  }
+
+  Future<bool> checkDateMileageCorrect(int carId, DateTime date, int kilometers, {int? exceptTransactionId}) async {
+    bool error = false;
+    final r = await (_db.select(_db.transactions)..where((t) =>
+      t.carId.equals(carId) & t.kilometers.isNotNull() & (exceptTransactionId != null ? t.id.equals(exceptTransactionId).not() : Constant(true)) &
+        (
+          (t.date.isBiggerThan(Constant(date)) & t.kilometers.isSmallerThan(Constant(kilometers))) |
+          (t.date.isSmallerThan(Constant(date)) & t.kilometers.isBiggerThan(Constant(kilometers)))
+        )
+    )..limit(1)).get();
+    if (r.isNotEmpty) {
+      error = true;
+    }
+    return error;
+  }
+
 
   Future<void> deleteTransaction(int transactionId) async {
     await _db.transaction(() async {
@@ -241,16 +269,4 @@ class CarProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Future<MaintenanceTransaction?> getCarMaintenanceLastEntryOfType(int carId, String type) async {
-  //   final r = await (_db.select(_db.maintenances).join([
-  //     innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.maintenances.transactionId))
-  //   ])..where(_db.transactions.carId.equals(carId) & _db.maintenances.type.equals(type))..orderBy([OrderingTerm.desc(_db.transactions.date), OrderingTerm.desc(_db.transactions.kilometers)])..limit(1)).get();
-
-  //   if (r.isNotEmpty) {
-  //     final transaction = r.first.readTable(_db.transactions);
-  //     final maintenance = r.first.readTable(_db.maintenances);
-  //     return MaintenanceTransaction(transaction, maintenance);
-  //   }
-  //   return null;
-  // }
 }
