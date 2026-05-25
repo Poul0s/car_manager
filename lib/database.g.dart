@@ -1459,6 +1459,1449 @@ class MaintenancesCompanion extends UpdateCompanion<Maintenance> {
   }
 }
 
+class $MetadatasTable extends Metadatas
+    with TableInfo<$MetadatasTable, Metadata> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MetadatasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stringValue1Meta = const VerificationMeta(
+    'stringValue1',
+  );
+  @override
+  late final GeneratedColumn<String> stringValue1 = GeneratedColumn<String>(
+    'string_value1',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stringValue2Meta = const VerificationMeta(
+    'stringValue2',
+  );
+  @override
+  late final GeneratedColumn<String> stringValue2 = GeneratedColumn<String>(
+    'string_value2',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stringValue3Meta = const VerificationMeta(
+    'stringValue3',
+  );
+  @override
+  late final GeneratedColumn<String> stringValue3 = GeneratedColumn<String>(
+    'string_value3',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateValue1Meta = const VerificationMeta(
+    'dateValue1',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateValue1 = GeneratedColumn<DateTime>(
+    'date_value1',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateValue2Meta = const VerificationMeta(
+    'dateValue2',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateValue2 = GeneratedColumn<DateTime>(
+    'date_value2',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateValue3Meta = const VerificationMeta(
+    'dateValue3',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateValue3 = GeneratedColumn<DateTime>(
+    'date_value3',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intValue1Meta = const VerificationMeta(
+    'intValue1',
+  );
+  @override
+  late final GeneratedColumn<int> intValue1 = GeneratedColumn<int>(
+    'int_value1',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intValue2Meta = const VerificationMeta(
+    'intValue2',
+  );
+  @override
+  late final GeneratedColumn<int> intValue2 = GeneratedColumn<int>(
+    'int_value2',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intValue3Meta = const VerificationMeta(
+    'intValue3',
+  );
+  @override
+  late final GeneratedColumn<int> intValue3 = GeneratedColumn<int>(
+    'int_value3',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _realValue1Meta = const VerificationMeta(
+    'realValue1',
+  );
+  @override
+  late final GeneratedColumn<double> realValue1 = GeneratedColumn<double>(
+    'real_value1',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _realValue2Meta = const VerificationMeta(
+    'realValue2',
+  );
+  @override
+  late final GeneratedColumn<double> realValue2 = GeneratedColumn<double>(
+    'real_value2',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _realValue3Meta = const VerificationMeta(
+    'realValue3',
+  );
+  @override
+  late final GeneratedColumn<double> realValue3 = GeneratedColumn<double>(
+    'real_value3',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    stringValue1,
+    stringValue2,
+    stringValue3,
+    dateValue1,
+    dateValue2,
+    dateValue3,
+    intValue1,
+    intValue2,
+    intValue3,
+    realValue1,
+    realValue2,
+    realValue3,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'metadatas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Metadata> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('string_value1')) {
+      context.handle(
+        _stringValue1Meta,
+        stringValue1.isAcceptableOrUnknown(
+          data['string_value1']!,
+          _stringValue1Meta,
+        ),
+      );
+    }
+    if (data.containsKey('string_value2')) {
+      context.handle(
+        _stringValue2Meta,
+        stringValue2.isAcceptableOrUnknown(
+          data['string_value2']!,
+          _stringValue2Meta,
+        ),
+      );
+    }
+    if (data.containsKey('string_value3')) {
+      context.handle(
+        _stringValue3Meta,
+        stringValue3.isAcceptableOrUnknown(
+          data['string_value3']!,
+          _stringValue3Meta,
+        ),
+      );
+    }
+    if (data.containsKey('date_value1')) {
+      context.handle(
+        _dateValue1Meta,
+        dateValue1.isAcceptableOrUnknown(data['date_value1']!, _dateValue1Meta),
+      );
+    }
+    if (data.containsKey('date_value2')) {
+      context.handle(
+        _dateValue2Meta,
+        dateValue2.isAcceptableOrUnknown(data['date_value2']!, _dateValue2Meta),
+      );
+    }
+    if (data.containsKey('date_value3')) {
+      context.handle(
+        _dateValue3Meta,
+        dateValue3.isAcceptableOrUnknown(data['date_value3']!, _dateValue3Meta),
+      );
+    }
+    if (data.containsKey('int_value1')) {
+      context.handle(
+        _intValue1Meta,
+        intValue1.isAcceptableOrUnknown(data['int_value1']!, _intValue1Meta),
+      );
+    }
+    if (data.containsKey('int_value2')) {
+      context.handle(
+        _intValue2Meta,
+        intValue2.isAcceptableOrUnknown(data['int_value2']!, _intValue2Meta),
+      );
+    }
+    if (data.containsKey('int_value3')) {
+      context.handle(
+        _intValue3Meta,
+        intValue3.isAcceptableOrUnknown(data['int_value3']!, _intValue3Meta),
+      );
+    }
+    if (data.containsKey('real_value1')) {
+      context.handle(
+        _realValue1Meta,
+        realValue1.isAcceptableOrUnknown(data['real_value1']!, _realValue1Meta),
+      );
+    }
+    if (data.containsKey('real_value2')) {
+      context.handle(
+        _realValue2Meta,
+        realValue2.isAcceptableOrUnknown(data['real_value2']!, _realValue2Meta),
+      );
+    }
+    if (data.containsKey('real_value3')) {
+      context.handle(
+        _realValue3Meta,
+        realValue3.isAcceptableOrUnknown(data['real_value3']!, _realValue3Meta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  Metadata map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Metadata(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      stringValue1: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}string_value1'],
+      ),
+      stringValue2: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}string_value2'],
+      ),
+      stringValue3: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}string_value3'],
+      ),
+      dateValue1: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_value1'],
+      ),
+      dateValue2: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_value2'],
+      ),
+      dateValue3: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_value3'],
+      ),
+      intValue1: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}int_value1'],
+      ),
+      intValue2: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}int_value2'],
+      ),
+      intValue3: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}int_value3'],
+      ),
+      realValue1: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}real_value1'],
+      ),
+      realValue2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}real_value2'],
+      ),
+      realValue3: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}real_value3'],
+      ),
+    );
+  }
+
+  @override
+  $MetadatasTable createAlias(String alias) {
+    return $MetadatasTable(attachedDatabase, alias);
+  }
+}
+
+class Metadata extends DataClass implements Insertable<Metadata> {
+  final String key;
+  final String? stringValue1;
+  final String? stringValue2;
+  final String? stringValue3;
+  final DateTime? dateValue1;
+  final DateTime? dateValue2;
+  final DateTime? dateValue3;
+  final int? intValue1;
+  final int? intValue2;
+  final int? intValue3;
+  final double? realValue1;
+  final double? realValue2;
+  final double? realValue3;
+  const Metadata({
+    required this.key,
+    this.stringValue1,
+    this.stringValue2,
+    this.stringValue3,
+    this.dateValue1,
+    this.dateValue2,
+    this.dateValue3,
+    this.intValue1,
+    this.intValue2,
+    this.intValue3,
+    this.realValue1,
+    this.realValue2,
+    this.realValue3,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    if (!nullToAbsent || stringValue1 != null) {
+      map['string_value1'] = Variable<String>(stringValue1);
+    }
+    if (!nullToAbsent || stringValue2 != null) {
+      map['string_value2'] = Variable<String>(stringValue2);
+    }
+    if (!nullToAbsent || stringValue3 != null) {
+      map['string_value3'] = Variable<String>(stringValue3);
+    }
+    if (!nullToAbsent || dateValue1 != null) {
+      map['date_value1'] = Variable<DateTime>(dateValue1);
+    }
+    if (!nullToAbsent || dateValue2 != null) {
+      map['date_value2'] = Variable<DateTime>(dateValue2);
+    }
+    if (!nullToAbsent || dateValue3 != null) {
+      map['date_value3'] = Variable<DateTime>(dateValue3);
+    }
+    if (!nullToAbsent || intValue1 != null) {
+      map['int_value1'] = Variable<int>(intValue1);
+    }
+    if (!nullToAbsent || intValue2 != null) {
+      map['int_value2'] = Variable<int>(intValue2);
+    }
+    if (!nullToAbsent || intValue3 != null) {
+      map['int_value3'] = Variable<int>(intValue3);
+    }
+    if (!nullToAbsent || realValue1 != null) {
+      map['real_value1'] = Variable<double>(realValue1);
+    }
+    if (!nullToAbsent || realValue2 != null) {
+      map['real_value2'] = Variable<double>(realValue2);
+    }
+    if (!nullToAbsent || realValue3 != null) {
+      map['real_value3'] = Variable<double>(realValue3);
+    }
+    return map;
+  }
+
+  MetadatasCompanion toCompanion(bool nullToAbsent) {
+    return MetadatasCompanion(
+      key: Value(key),
+      stringValue1: stringValue1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stringValue1),
+      stringValue2: stringValue2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stringValue2),
+      stringValue3: stringValue3 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stringValue3),
+      dateValue1: dateValue1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateValue1),
+      dateValue2: dateValue2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateValue2),
+      dateValue3: dateValue3 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateValue3),
+      intValue1: intValue1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intValue1),
+      intValue2: intValue2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intValue2),
+      intValue3: intValue3 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intValue3),
+      realValue1: realValue1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(realValue1),
+      realValue2: realValue2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(realValue2),
+      realValue3: realValue3 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(realValue3),
+    );
+  }
+
+  factory Metadata.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Metadata(
+      key: serializer.fromJson<String>(json['key']),
+      stringValue1: serializer.fromJson<String?>(json['stringValue1']),
+      stringValue2: serializer.fromJson<String?>(json['stringValue2']),
+      stringValue3: serializer.fromJson<String?>(json['stringValue3']),
+      dateValue1: serializer.fromJson<DateTime?>(json['dateValue1']),
+      dateValue2: serializer.fromJson<DateTime?>(json['dateValue2']),
+      dateValue3: serializer.fromJson<DateTime?>(json['dateValue3']),
+      intValue1: serializer.fromJson<int?>(json['intValue1']),
+      intValue2: serializer.fromJson<int?>(json['intValue2']),
+      intValue3: serializer.fromJson<int?>(json['intValue3']),
+      realValue1: serializer.fromJson<double?>(json['realValue1']),
+      realValue2: serializer.fromJson<double?>(json['realValue2']),
+      realValue3: serializer.fromJson<double?>(json['realValue3']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'stringValue1': serializer.toJson<String?>(stringValue1),
+      'stringValue2': serializer.toJson<String?>(stringValue2),
+      'stringValue3': serializer.toJson<String?>(stringValue3),
+      'dateValue1': serializer.toJson<DateTime?>(dateValue1),
+      'dateValue2': serializer.toJson<DateTime?>(dateValue2),
+      'dateValue3': serializer.toJson<DateTime?>(dateValue3),
+      'intValue1': serializer.toJson<int?>(intValue1),
+      'intValue2': serializer.toJson<int?>(intValue2),
+      'intValue3': serializer.toJson<int?>(intValue3),
+      'realValue1': serializer.toJson<double?>(realValue1),
+      'realValue2': serializer.toJson<double?>(realValue2),
+      'realValue3': serializer.toJson<double?>(realValue3),
+    };
+  }
+
+  Metadata copyWith({
+    String? key,
+    Value<String?> stringValue1 = const Value.absent(),
+    Value<String?> stringValue2 = const Value.absent(),
+    Value<String?> stringValue3 = const Value.absent(),
+    Value<DateTime?> dateValue1 = const Value.absent(),
+    Value<DateTime?> dateValue2 = const Value.absent(),
+    Value<DateTime?> dateValue3 = const Value.absent(),
+    Value<int?> intValue1 = const Value.absent(),
+    Value<int?> intValue2 = const Value.absent(),
+    Value<int?> intValue3 = const Value.absent(),
+    Value<double?> realValue1 = const Value.absent(),
+    Value<double?> realValue2 = const Value.absent(),
+    Value<double?> realValue3 = const Value.absent(),
+  }) => Metadata(
+    key: key ?? this.key,
+    stringValue1: stringValue1.present ? stringValue1.value : this.stringValue1,
+    stringValue2: stringValue2.present ? stringValue2.value : this.stringValue2,
+    stringValue3: stringValue3.present ? stringValue3.value : this.stringValue3,
+    dateValue1: dateValue1.present ? dateValue1.value : this.dateValue1,
+    dateValue2: dateValue2.present ? dateValue2.value : this.dateValue2,
+    dateValue3: dateValue3.present ? dateValue3.value : this.dateValue3,
+    intValue1: intValue1.present ? intValue1.value : this.intValue1,
+    intValue2: intValue2.present ? intValue2.value : this.intValue2,
+    intValue3: intValue3.present ? intValue3.value : this.intValue3,
+    realValue1: realValue1.present ? realValue1.value : this.realValue1,
+    realValue2: realValue2.present ? realValue2.value : this.realValue2,
+    realValue3: realValue3.present ? realValue3.value : this.realValue3,
+  );
+  Metadata copyWithCompanion(MetadatasCompanion data) {
+    return Metadata(
+      key: data.key.present ? data.key.value : this.key,
+      stringValue1: data.stringValue1.present
+          ? data.stringValue1.value
+          : this.stringValue1,
+      stringValue2: data.stringValue2.present
+          ? data.stringValue2.value
+          : this.stringValue2,
+      stringValue3: data.stringValue3.present
+          ? data.stringValue3.value
+          : this.stringValue3,
+      dateValue1: data.dateValue1.present
+          ? data.dateValue1.value
+          : this.dateValue1,
+      dateValue2: data.dateValue2.present
+          ? data.dateValue2.value
+          : this.dateValue2,
+      dateValue3: data.dateValue3.present
+          ? data.dateValue3.value
+          : this.dateValue3,
+      intValue1: data.intValue1.present ? data.intValue1.value : this.intValue1,
+      intValue2: data.intValue2.present ? data.intValue2.value : this.intValue2,
+      intValue3: data.intValue3.present ? data.intValue3.value : this.intValue3,
+      realValue1: data.realValue1.present
+          ? data.realValue1.value
+          : this.realValue1,
+      realValue2: data.realValue2.present
+          ? data.realValue2.value
+          : this.realValue2,
+      realValue3: data.realValue3.present
+          ? data.realValue3.value
+          : this.realValue3,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Metadata(')
+          ..write('key: $key, ')
+          ..write('stringValue1: $stringValue1, ')
+          ..write('stringValue2: $stringValue2, ')
+          ..write('stringValue3: $stringValue3, ')
+          ..write('dateValue1: $dateValue1, ')
+          ..write('dateValue2: $dateValue2, ')
+          ..write('dateValue3: $dateValue3, ')
+          ..write('intValue1: $intValue1, ')
+          ..write('intValue2: $intValue2, ')
+          ..write('intValue3: $intValue3, ')
+          ..write('realValue1: $realValue1, ')
+          ..write('realValue2: $realValue2, ')
+          ..write('realValue3: $realValue3')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    key,
+    stringValue1,
+    stringValue2,
+    stringValue3,
+    dateValue1,
+    dateValue2,
+    dateValue3,
+    intValue1,
+    intValue2,
+    intValue3,
+    realValue1,
+    realValue2,
+    realValue3,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Metadata &&
+          other.key == this.key &&
+          other.stringValue1 == this.stringValue1 &&
+          other.stringValue2 == this.stringValue2 &&
+          other.stringValue3 == this.stringValue3 &&
+          other.dateValue1 == this.dateValue1 &&
+          other.dateValue2 == this.dateValue2 &&
+          other.dateValue3 == this.dateValue3 &&
+          other.intValue1 == this.intValue1 &&
+          other.intValue2 == this.intValue2 &&
+          other.intValue3 == this.intValue3 &&
+          other.realValue1 == this.realValue1 &&
+          other.realValue2 == this.realValue2 &&
+          other.realValue3 == this.realValue3);
+}
+
+class MetadatasCompanion extends UpdateCompanion<Metadata> {
+  final Value<String> key;
+  final Value<String?> stringValue1;
+  final Value<String?> stringValue2;
+  final Value<String?> stringValue3;
+  final Value<DateTime?> dateValue1;
+  final Value<DateTime?> dateValue2;
+  final Value<DateTime?> dateValue3;
+  final Value<int?> intValue1;
+  final Value<int?> intValue2;
+  final Value<int?> intValue3;
+  final Value<double?> realValue1;
+  final Value<double?> realValue2;
+  final Value<double?> realValue3;
+  final Value<int> rowid;
+  const MetadatasCompanion({
+    this.key = const Value.absent(),
+    this.stringValue1 = const Value.absent(),
+    this.stringValue2 = const Value.absent(),
+    this.stringValue3 = const Value.absent(),
+    this.dateValue1 = const Value.absent(),
+    this.dateValue2 = const Value.absent(),
+    this.dateValue3 = const Value.absent(),
+    this.intValue1 = const Value.absent(),
+    this.intValue2 = const Value.absent(),
+    this.intValue3 = const Value.absent(),
+    this.realValue1 = const Value.absent(),
+    this.realValue2 = const Value.absent(),
+    this.realValue3 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MetadatasCompanion.insert({
+    required String key,
+    this.stringValue1 = const Value.absent(),
+    this.stringValue2 = const Value.absent(),
+    this.stringValue3 = const Value.absent(),
+    this.dateValue1 = const Value.absent(),
+    this.dateValue2 = const Value.absent(),
+    this.dateValue3 = const Value.absent(),
+    this.intValue1 = const Value.absent(),
+    this.intValue2 = const Value.absent(),
+    this.intValue3 = const Value.absent(),
+    this.realValue1 = const Value.absent(),
+    this.realValue2 = const Value.absent(),
+    this.realValue3 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key);
+  static Insertable<Metadata> custom({
+    Expression<String>? key,
+    Expression<String>? stringValue1,
+    Expression<String>? stringValue2,
+    Expression<String>? stringValue3,
+    Expression<DateTime>? dateValue1,
+    Expression<DateTime>? dateValue2,
+    Expression<DateTime>? dateValue3,
+    Expression<int>? intValue1,
+    Expression<int>? intValue2,
+    Expression<int>? intValue3,
+    Expression<double>? realValue1,
+    Expression<double>? realValue2,
+    Expression<double>? realValue3,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (stringValue1 != null) 'string_value1': stringValue1,
+      if (stringValue2 != null) 'string_value2': stringValue2,
+      if (stringValue3 != null) 'string_value3': stringValue3,
+      if (dateValue1 != null) 'date_value1': dateValue1,
+      if (dateValue2 != null) 'date_value2': dateValue2,
+      if (dateValue3 != null) 'date_value3': dateValue3,
+      if (intValue1 != null) 'int_value1': intValue1,
+      if (intValue2 != null) 'int_value2': intValue2,
+      if (intValue3 != null) 'int_value3': intValue3,
+      if (realValue1 != null) 'real_value1': realValue1,
+      if (realValue2 != null) 'real_value2': realValue2,
+      if (realValue3 != null) 'real_value3': realValue3,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MetadatasCompanion copyWith({
+    Value<String>? key,
+    Value<String?>? stringValue1,
+    Value<String?>? stringValue2,
+    Value<String?>? stringValue3,
+    Value<DateTime?>? dateValue1,
+    Value<DateTime?>? dateValue2,
+    Value<DateTime?>? dateValue3,
+    Value<int?>? intValue1,
+    Value<int?>? intValue2,
+    Value<int?>? intValue3,
+    Value<double?>? realValue1,
+    Value<double?>? realValue2,
+    Value<double?>? realValue3,
+    Value<int>? rowid,
+  }) {
+    return MetadatasCompanion(
+      key: key ?? this.key,
+      stringValue1: stringValue1 ?? this.stringValue1,
+      stringValue2: stringValue2 ?? this.stringValue2,
+      stringValue3: stringValue3 ?? this.stringValue3,
+      dateValue1: dateValue1 ?? this.dateValue1,
+      dateValue2: dateValue2 ?? this.dateValue2,
+      dateValue3: dateValue3 ?? this.dateValue3,
+      intValue1: intValue1 ?? this.intValue1,
+      intValue2: intValue2 ?? this.intValue2,
+      intValue3: intValue3 ?? this.intValue3,
+      realValue1: realValue1 ?? this.realValue1,
+      realValue2: realValue2 ?? this.realValue2,
+      realValue3: realValue3 ?? this.realValue3,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (stringValue1.present) {
+      map['string_value1'] = Variable<String>(stringValue1.value);
+    }
+    if (stringValue2.present) {
+      map['string_value2'] = Variable<String>(stringValue2.value);
+    }
+    if (stringValue3.present) {
+      map['string_value3'] = Variable<String>(stringValue3.value);
+    }
+    if (dateValue1.present) {
+      map['date_value1'] = Variable<DateTime>(dateValue1.value);
+    }
+    if (dateValue2.present) {
+      map['date_value2'] = Variable<DateTime>(dateValue2.value);
+    }
+    if (dateValue3.present) {
+      map['date_value3'] = Variable<DateTime>(dateValue3.value);
+    }
+    if (intValue1.present) {
+      map['int_value1'] = Variable<int>(intValue1.value);
+    }
+    if (intValue2.present) {
+      map['int_value2'] = Variable<int>(intValue2.value);
+    }
+    if (intValue3.present) {
+      map['int_value3'] = Variable<int>(intValue3.value);
+    }
+    if (realValue1.present) {
+      map['real_value1'] = Variable<double>(realValue1.value);
+    }
+    if (realValue2.present) {
+      map['real_value2'] = Variable<double>(realValue2.value);
+    }
+    if (realValue3.present) {
+      map['real_value3'] = Variable<double>(realValue3.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetadatasCompanion(')
+          ..write('key: $key, ')
+          ..write('stringValue1: $stringValue1, ')
+          ..write('stringValue2: $stringValue2, ')
+          ..write('stringValue3: $stringValue3, ')
+          ..write('dateValue1: $dateValue1, ')
+          ..write('dateValue2: $dateValue2, ')
+          ..write('dateValue3: $dateValue3, ')
+          ..write('intValue1: $intValue1, ')
+          ..write('intValue2: $intValue2, ')
+          ..write('intValue3: $intValue3, ')
+          ..write('realValue1: $realValue1, ')
+          ..write('realValue2: $realValue2, ')
+          ..write('realValue3: $realValue3, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InsuranceTable extends Insurance
+    with TableInfo<$InsuranceTable, InsuranceData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InsuranceTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _carIdMeta = const VerificationMeta('carId');
+  @override
+  late final GeneratedColumn<int> carId = GeneratedColumn<int>(
+    'car_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cars (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _firstPaymentMeta = const VerificationMeta(
+    'firstPayment',
+  );
+  @override
+  late final GeneratedColumn<DateTime> firstPayment = GeneratedColumn<DateTime>(
+    'first_payment',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastPaymentMeta = const VerificationMeta(
+    'lastPayment',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastPayment = GeneratedColumn<DateTime>(
+    'last_payment',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<double> price = GeneratedColumn<double>(
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    carId,
+    firstPayment,
+    lastPayment,
+    active,
+    price,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'insurance';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InsuranceData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('car_id')) {
+      context.handle(
+        _carIdMeta,
+        carId.isAcceptableOrUnknown(data['car_id']!, _carIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_carIdMeta);
+    }
+    if (data.containsKey('first_payment')) {
+      context.handle(
+        _firstPaymentMeta,
+        firstPayment.isAcceptableOrUnknown(
+          data['first_payment']!,
+          _firstPaymentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_firstPaymentMeta);
+    }
+    if (data.containsKey('last_payment')) {
+      context.handle(
+        _lastPaymentMeta,
+        lastPayment.isAcceptableOrUnknown(
+          data['last_payment']!,
+          _lastPaymentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InsuranceData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InsuranceData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      carId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}car_id'],
+      )!,
+      firstPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}first_payment'],
+      )!,
+      lastPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_payment'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}price'],
+      )!,
+    );
+  }
+
+  @override
+  $InsuranceTable createAlias(String alias) {
+    return $InsuranceTable(attachedDatabase, alias);
+  }
+}
+
+class InsuranceData extends DataClass implements Insertable<InsuranceData> {
+  final int id;
+  final int carId;
+  final DateTime firstPayment;
+  final DateTime? lastPayment;
+  final bool active;
+  final double price;
+  const InsuranceData({
+    required this.id,
+    required this.carId,
+    required this.firstPayment,
+    this.lastPayment,
+    required this.active,
+    required this.price,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['car_id'] = Variable<int>(carId);
+    map['first_payment'] = Variable<DateTime>(firstPayment);
+    if (!nullToAbsent || lastPayment != null) {
+      map['last_payment'] = Variable<DateTime>(lastPayment);
+    }
+    map['active'] = Variable<bool>(active);
+    map['price'] = Variable<double>(price);
+    return map;
+  }
+
+  InsuranceCompanion toCompanion(bool nullToAbsent) {
+    return InsuranceCompanion(
+      id: Value(id),
+      carId: Value(carId),
+      firstPayment: Value(firstPayment),
+      lastPayment: lastPayment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPayment),
+      active: Value(active),
+      price: Value(price),
+    );
+  }
+
+  factory InsuranceData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InsuranceData(
+      id: serializer.fromJson<int>(json['id']),
+      carId: serializer.fromJson<int>(json['carId']),
+      firstPayment: serializer.fromJson<DateTime>(json['firstPayment']),
+      lastPayment: serializer.fromJson<DateTime?>(json['lastPayment']),
+      active: serializer.fromJson<bool>(json['active']),
+      price: serializer.fromJson<double>(json['price']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'carId': serializer.toJson<int>(carId),
+      'firstPayment': serializer.toJson<DateTime>(firstPayment),
+      'lastPayment': serializer.toJson<DateTime?>(lastPayment),
+      'active': serializer.toJson<bool>(active),
+      'price': serializer.toJson<double>(price),
+    };
+  }
+
+  InsuranceData copyWith({
+    int? id,
+    int? carId,
+    DateTime? firstPayment,
+    Value<DateTime?> lastPayment = const Value.absent(),
+    bool? active,
+    double? price,
+  }) => InsuranceData(
+    id: id ?? this.id,
+    carId: carId ?? this.carId,
+    firstPayment: firstPayment ?? this.firstPayment,
+    lastPayment: lastPayment.present ? lastPayment.value : this.lastPayment,
+    active: active ?? this.active,
+    price: price ?? this.price,
+  );
+  InsuranceData copyWithCompanion(InsuranceCompanion data) {
+    return InsuranceData(
+      id: data.id.present ? data.id.value : this.id,
+      carId: data.carId.present ? data.carId.value : this.carId,
+      firstPayment: data.firstPayment.present
+          ? data.firstPayment.value
+          : this.firstPayment,
+      lastPayment: data.lastPayment.present
+          ? data.lastPayment.value
+          : this.lastPayment,
+      active: data.active.present ? data.active.value : this.active,
+      price: data.price.present ? data.price.value : this.price,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsuranceData(')
+          ..write('id: $id, ')
+          ..write('carId: $carId, ')
+          ..write('firstPayment: $firstPayment, ')
+          ..write('lastPayment: $lastPayment, ')
+          ..write('active: $active, ')
+          ..write('price: $price')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, carId, firstPayment, lastPayment, active, price);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InsuranceData &&
+          other.id == this.id &&
+          other.carId == this.carId &&
+          other.firstPayment == this.firstPayment &&
+          other.lastPayment == this.lastPayment &&
+          other.active == this.active &&
+          other.price == this.price);
+}
+
+class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
+  final Value<int> id;
+  final Value<int> carId;
+  final Value<DateTime> firstPayment;
+  final Value<DateTime?> lastPayment;
+  final Value<bool> active;
+  final Value<double> price;
+  const InsuranceCompanion({
+    this.id = const Value.absent(),
+    this.carId = const Value.absent(),
+    this.firstPayment = const Value.absent(),
+    this.lastPayment = const Value.absent(),
+    this.active = const Value.absent(),
+    this.price = const Value.absent(),
+  });
+  InsuranceCompanion.insert({
+    this.id = const Value.absent(),
+    required int carId,
+    required DateTime firstPayment,
+    this.lastPayment = const Value.absent(),
+    required bool active,
+    required double price,
+  }) : carId = Value(carId),
+       firstPayment = Value(firstPayment),
+       active = Value(active),
+       price = Value(price);
+  static Insertable<InsuranceData> custom({
+    Expression<int>? id,
+    Expression<int>? carId,
+    Expression<DateTime>? firstPayment,
+    Expression<DateTime>? lastPayment,
+    Expression<bool>? active,
+    Expression<double>? price,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (carId != null) 'car_id': carId,
+      if (firstPayment != null) 'first_payment': firstPayment,
+      if (lastPayment != null) 'last_payment': lastPayment,
+      if (active != null) 'active': active,
+      if (price != null) 'price': price,
+    });
+  }
+
+  InsuranceCompanion copyWith({
+    Value<int>? id,
+    Value<int>? carId,
+    Value<DateTime>? firstPayment,
+    Value<DateTime?>? lastPayment,
+    Value<bool>? active,
+    Value<double>? price,
+  }) {
+    return InsuranceCompanion(
+      id: id ?? this.id,
+      carId: carId ?? this.carId,
+      firstPayment: firstPayment ?? this.firstPayment,
+      lastPayment: lastPayment ?? this.lastPayment,
+      active: active ?? this.active,
+      price: price ?? this.price,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (carId.present) {
+      map['car_id'] = Variable<int>(carId.value);
+    }
+    if (firstPayment.present) {
+      map['first_payment'] = Variable<DateTime>(firstPayment.value);
+    }
+    if (lastPayment.present) {
+      map['last_payment'] = Variable<DateTime>(lastPayment.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<double>(price.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsuranceCompanion(')
+          ..write('id: $id, ')
+          ..write('carId: $carId, ')
+          ..write('firstPayment: $firstPayment, ')
+          ..write('lastPayment: $lastPayment, ')
+          ..write('active: $active, ')
+          ..write('price: $price')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InsuranceHistoryTable extends InsuranceHistory
+    with TableInfo<$InsuranceHistoryTable, InsuranceHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InsuranceHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _insuranceIdMeta = const VerificationMeta(
+    'insuranceId',
+  );
+  @override
+  late final GeneratedColumn<int> insuranceId = GeneratedColumn<int>(
+    'insurance_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES insurance (id) ON UPDATE CASCADE ON DELETE SET NULL',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [transactionId, insuranceId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'insurance_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InsuranceHistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('insurance_id')) {
+      context.handle(
+        _insuranceIdMeta,
+        insuranceId.isAcceptableOrUnknown(
+          data['insurance_id']!,
+          _insuranceIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  InsuranceHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InsuranceHistoryData(
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      insuranceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}insurance_id'],
+      ),
+    );
+  }
+
+  @override
+  $InsuranceHistoryTable createAlias(String alias) {
+    return $InsuranceHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class InsuranceHistoryData extends DataClass
+    implements Insertable<InsuranceHistoryData> {
+  final int transactionId;
+  final int? insuranceId;
+  const InsuranceHistoryData({required this.transactionId, this.insuranceId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['transaction_id'] = Variable<int>(transactionId);
+    if (!nullToAbsent || insuranceId != null) {
+      map['insurance_id'] = Variable<int>(insuranceId);
+    }
+    return map;
+  }
+
+  InsuranceHistoryCompanion toCompanion(bool nullToAbsent) {
+    return InsuranceHistoryCompanion(
+      transactionId: Value(transactionId),
+      insuranceId: insuranceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(insuranceId),
+    );
+  }
+
+  factory InsuranceHistoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InsuranceHistoryData(
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      insuranceId: serializer.fromJson<int?>(json['insuranceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'transactionId': serializer.toJson<int>(transactionId),
+      'insuranceId': serializer.toJson<int?>(insuranceId),
+    };
+  }
+
+  InsuranceHistoryData copyWith({
+    int? transactionId,
+    Value<int?> insuranceId = const Value.absent(),
+  }) => InsuranceHistoryData(
+    transactionId: transactionId ?? this.transactionId,
+    insuranceId: insuranceId.present ? insuranceId.value : this.insuranceId,
+  );
+  InsuranceHistoryData copyWithCompanion(InsuranceHistoryCompanion data) {
+    return InsuranceHistoryData(
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      insuranceId: data.insuranceId.present
+          ? data.insuranceId.value
+          : this.insuranceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsuranceHistoryData(')
+          ..write('transactionId: $transactionId, ')
+          ..write('insuranceId: $insuranceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(transactionId, insuranceId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InsuranceHistoryData &&
+          other.transactionId == this.transactionId &&
+          other.insuranceId == this.insuranceId);
+}
+
+class InsuranceHistoryCompanion extends UpdateCompanion<InsuranceHistoryData> {
+  final Value<int> transactionId;
+  final Value<int?> insuranceId;
+  final Value<int> rowid;
+  const InsuranceHistoryCompanion({
+    this.transactionId = const Value.absent(),
+    this.insuranceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InsuranceHistoryCompanion.insert({
+    required int transactionId,
+    this.insuranceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : transactionId = Value(transactionId);
+  static Insertable<InsuranceHistoryData> custom({
+    Expression<int>? transactionId,
+    Expression<int>? insuranceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (insuranceId != null) 'insurance_id': insuranceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InsuranceHistoryCompanion copyWith({
+    Value<int>? transactionId,
+    Value<int?>? insuranceId,
+    Value<int>? rowid,
+  }) {
+    return InsuranceHistoryCompanion(
+      transactionId: transactionId ?? this.transactionId,
+      insuranceId: insuranceId ?? this.insuranceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (insuranceId.present) {
+      map['insurance_id'] = Variable<int>(insuranceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsuranceHistoryCompanion(')
+          ..write('transactionId: $transactionId, ')
+          ..write('insuranceId: $insuranceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1466,6 +2909,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $FuelHistoryTable fuelHistory = $FuelHistoryTable(this);
   late final $MaintenancesTable maintenances = $MaintenancesTable(this);
+  late final $MetadatasTable metadatas = $MetadatasTable(this);
+  late final $InsuranceTable insurance = $InsuranceTable(this);
+  late final $InsuranceHistoryTable insuranceHistory = $InsuranceHistoryTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1475,6 +2923,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     fuelHistory,
     maintenances,
+    metadatas,
+    insurance,
+    insuranceHistory,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1520,6 +2971,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('maintenances', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cars',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('insurance', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cars',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('insurance', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('insurance_history', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('insurance_history', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'insurance',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('insurance_history', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'insurance',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('insurance_history', kind: UpdateKind.update)],
+    ),
   ]);
 }
 
@@ -1561,6 +3054,24 @@ final class $$CarsTableReferences
     ).filter((f) => f.carId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InsuranceTable, List<InsuranceData>>
+  _insuranceRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.insurance,
+    aliasName: $_aliasNameGenerator(db.cars.id, db.insurance.carId),
+  );
+
+  $$InsuranceTableProcessedTableManager get insuranceRefs {
+    final manager = $$InsuranceTableTableManager(
+      $_db,
+      $_db.insurance,
+    ).filter((f) => f.carId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_insuranceRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1626,6 +3137,31 @@ class $$CarsTableFilterComposer extends Composer<_$AppDatabase, $CarsTable> {
           }) => $$TransactionsTableFilterComposer(
             $db: $db,
             $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> insuranceRefs(
+    Expression<bool> Function($$InsuranceTableFilterComposer f) f,
+  ) {
+    final $$InsuranceTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insurance,
+      getReferencedColumn: (t) => t.carId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceTableFilterComposer(
+            $db: $db,
+            $table: $db.insurance,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1738,6 +3274,31 @@ class $$CarsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> insuranceRefs<T extends Object>(
+    Expression<T> Function($$InsuranceTableAnnotationComposer a) f,
+  ) {
+    final $$InsuranceTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insurance,
+      getReferencedColumn: (t) => t.carId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceTableAnnotationComposer(
+            $db: $db,
+            $table: $db.insurance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CarsTableTableManager
@@ -1753,7 +3314,7 @@ class $$CarsTableTableManager
           $$CarsTableUpdateCompanionBuilder,
           (Car, $$CarsTableReferences),
           Car,
-          PrefetchHooks Function({bool transactionsRefs})
+          PrefetchHooks Function({bool transactionsRefs, bool insuranceRefs})
         > {
   $$CarsTableTableManager(_$AppDatabase db, $CarsTable table)
     : super(
@@ -1808,28 +3369,57 @@ class $$CarsTableTableManager
                     (e.readTable(table), $$CarsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({transactionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (transactionsRefs) db.transactions],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (transactionsRefs)
-                    await $_getPrefetchedData<Car, $CarsTable, Transaction>(
-                      currentTable: table,
-                      referencedTable: $$CarsTableReferences
-                          ._transactionsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CarsTableReferences(db, table, p0).transactionsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.carId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({transactionsRefs = false, insuranceRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (transactionsRefs) db.transactions,
+                    if (insuranceRefs) db.insurance,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (transactionsRefs)
+                        await $_getPrefetchedData<Car, $CarsTable, Transaction>(
+                          currentTable: table,
+                          referencedTable: $$CarsTableReferences
+                              ._transactionsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$CarsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).transactionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.carId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (insuranceRefs)
+                        await $_getPrefetchedData<
+                          Car,
+                          $CarsTable,
+                          InsuranceData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CarsTableReferences
+                              ._insuranceRefsTable(db),
+                          managerFromTypedResult: (p0) => $$CarsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).insuranceRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.carId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1846,7 +3436,7 @@ typedef $$CarsTableProcessedTableManager =
       $$CarsTableUpdateCompanionBuilder,
       (Car, $$CarsTableReferences),
       Car,
-      PrefetchHooks Function({bool transactionsRefs})
+      PrefetchHooks Function({bool transactionsRefs, bool insuranceRefs})
     >;
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
@@ -1926,6 +3516,29 @@ final class $$TransactionsTableReferences
     ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_maintenancesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InsuranceHistoryTable, List<InsuranceHistoryData>>
+  _insuranceHistoryRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.insuranceHistory,
+    aliasName: $_aliasNameGenerator(
+      db.transactions.id,
+      db.insuranceHistory.transactionId,
+    ),
+  );
+
+  $$InsuranceHistoryTableProcessedTableManager get insuranceHistoryRefs {
+    final manager = $$InsuranceHistoryTableTableManager(
+      $_db,
+      $_db.insuranceHistory,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _insuranceHistoryRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2030,6 +3643,31 @@ class $$TransactionsTableFilterComposer
           }) => $$MaintenancesTableFilterComposer(
             $db: $db,
             $table: $db.maintenances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> insuranceHistoryRefs(
+    Expression<bool> Function($$InsuranceHistoryTableFilterComposer f) f,
+  ) {
+    final $$InsuranceHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insuranceHistory,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.insuranceHistory,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2196,6 +3834,31 @@ class $$TransactionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> insuranceHistoryRefs<T extends Object>(
+    Expression<T> Function($$InsuranceHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$InsuranceHistoryTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insuranceHistory,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceHistoryTableAnnotationComposer(
+            $db: $db,
+            $table: $db.insuranceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -2215,6 +3878,7 @@ class $$TransactionsTableTableManager
             bool carId,
             bool fuelHistoryRefs,
             bool maintenancesRefs,
+            bool insuranceHistoryRefs,
           })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
@@ -2273,12 +3937,14 @@ class $$TransactionsTableTableManager
                 carId = false,
                 fuelHistoryRefs = false,
                 maintenancesRefs = false,
+                insuranceHistoryRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (fuelHistoryRefs) db.fuelHistory,
                     if (maintenancesRefs) db.maintenances,
+                    if (insuranceHistoryRefs) db.insuranceHistory,
                   ],
                   addJoins:
                       <
@@ -2358,6 +4024,27 @@ class $$TransactionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (insuranceHistoryRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          InsuranceHistoryData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._insuranceHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).insuranceHistoryRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2382,6 +4069,7 @@ typedef $$TransactionsTableProcessedTableManager =
         bool carId,
         bool fuelHistoryRefs,
         bool maintenancesRefs,
+        bool insuranceHistoryRefs,
       })
     >;
 typedef $$FuelHistoryTableCreateCompanionBuilder =
@@ -2959,6 +4647,1171 @@ typedef $$MaintenancesTableProcessedTableManager =
       Maintenance,
       PrefetchHooks Function({bool transactionId})
     >;
+typedef $$MetadatasTableCreateCompanionBuilder =
+    MetadatasCompanion Function({
+      required String key,
+      Value<String?> stringValue1,
+      Value<String?> stringValue2,
+      Value<String?> stringValue3,
+      Value<DateTime?> dateValue1,
+      Value<DateTime?> dateValue2,
+      Value<DateTime?> dateValue3,
+      Value<int?> intValue1,
+      Value<int?> intValue2,
+      Value<int?> intValue3,
+      Value<double?> realValue1,
+      Value<double?> realValue2,
+      Value<double?> realValue3,
+      Value<int> rowid,
+    });
+typedef $$MetadatasTableUpdateCompanionBuilder =
+    MetadatasCompanion Function({
+      Value<String> key,
+      Value<String?> stringValue1,
+      Value<String?> stringValue2,
+      Value<String?> stringValue3,
+      Value<DateTime?> dateValue1,
+      Value<DateTime?> dateValue2,
+      Value<DateTime?> dateValue3,
+      Value<int?> intValue1,
+      Value<int?> intValue2,
+      Value<int?> intValue3,
+      Value<double?> realValue1,
+      Value<double?> realValue2,
+      Value<double?> realValue3,
+      Value<int> rowid,
+    });
+
+class $$MetadatasTableFilterComposer
+    extends Composer<_$AppDatabase, $MetadatasTable> {
+  $$MetadatasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stringValue1 => $composableBuilder(
+    column: $table.stringValue1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stringValue2 => $composableBuilder(
+    column: $table.stringValue2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stringValue3 => $composableBuilder(
+    column: $table.stringValue3,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateValue1 => $composableBuilder(
+    column: $table.dateValue1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateValue2 => $composableBuilder(
+    column: $table.dateValue2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateValue3 => $composableBuilder(
+    column: $table.dateValue3,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intValue1 => $composableBuilder(
+    column: $table.intValue1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intValue2 => $composableBuilder(
+    column: $table.intValue2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intValue3 => $composableBuilder(
+    column: $table.intValue3,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get realValue1 => $composableBuilder(
+    column: $table.realValue1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get realValue2 => $composableBuilder(
+    column: $table.realValue2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get realValue3 => $composableBuilder(
+    column: $table.realValue3,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MetadatasTableOrderingComposer
+    extends Composer<_$AppDatabase, $MetadatasTable> {
+  $$MetadatasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stringValue1 => $composableBuilder(
+    column: $table.stringValue1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stringValue2 => $composableBuilder(
+    column: $table.stringValue2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stringValue3 => $composableBuilder(
+    column: $table.stringValue3,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateValue1 => $composableBuilder(
+    column: $table.dateValue1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateValue2 => $composableBuilder(
+    column: $table.dateValue2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateValue3 => $composableBuilder(
+    column: $table.dateValue3,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intValue1 => $composableBuilder(
+    column: $table.intValue1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intValue2 => $composableBuilder(
+    column: $table.intValue2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intValue3 => $composableBuilder(
+    column: $table.intValue3,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get realValue1 => $composableBuilder(
+    column: $table.realValue1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get realValue2 => $composableBuilder(
+    column: $table.realValue2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get realValue3 => $composableBuilder(
+    column: $table.realValue3,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MetadatasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MetadatasTable> {
+  $$MetadatasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get stringValue1 => $composableBuilder(
+    column: $table.stringValue1,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stringValue2 => $composableBuilder(
+    column: $table.stringValue2,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stringValue3 => $composableBuilder(
+    column: $table.stringValue3,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dateValue1 => $composableBuilder(
+    column: $table.dateValue1,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dateValue2 => $composableBuilder(
+    column: $table.dateValue2,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dateValue3 => $composableBuilder(
+    column: $table.dateValue3,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intValue1 =>
+      $composableBuilder(column: $table.intValue1, builder: (column) => column);
+
+  GeneratedColumn<int> get intValue2 =>
+      $composableBuilder(column: $table.intValue2, builder: (column) => column);
+
+  GeneratedColumn<int> get intValue3 =>
+      $composableBuilder(column: $table.intValue3, builder: (column) => column);
+
+  GeneratedColumn<double> get realValue1 => $composableBuilder(
+    column: $table.realValue1,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get realValue2 => $composableBuilder(
+    column: $table.realValue2,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get realValue3 => $composableBuilder(
+    column: $table.realValue3,
+    builder: (column) => column,
+  );
+}
+
+class $$MetadatasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MetadatasTable,
+          Metadata,
+          $$MetadatasTableFilterComposer,
+          $$MetadatasTableOrderingComposer,
+          $$MetadatasTableAnnotationComposer,
+          $$MetadatasTableCreateCompanionBuilder,
+          $$MetadatasTableUpdateCompanionBuilder,
+          (Metadata, BaseReferences<_$AppDatabase, $MetadatasTable, Metadata>),
+          Metadata,
+          PrefetchHooks Function()
+        > {
+  $$MetadatasTableTableManager(_$AppDatabase db, $MetadatasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MetadatasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MetadatasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MetadatasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String?> stringValue1 = const Value.absent(),
+                Value<String?> stringValue2 = const Value.absent(),
+                Value<String?> stringValue3 = const Value.absent(),
+                Value<DateTime?> dateValue1 = const Value.absent(),
+                Value<DateTime?> dateValue2 = const Value.absent(),
+                Value<DateTime?> dateValue3 = const Value.absent(),
+                Value<int?> intValue1 = const Value.absent(),
+                Value<int?> intValue2 = const Value.absent(),
+                Value<int?> intValue3 = const Value.absent(),
+                Value<double?> realValue1 = const Value.absent(),
+                Value<double?> realValue2 = const Value.absent(),
+                Value<double?> realValue3 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MetadatasCompanion(
+                key: key,
+                stringValue1: stringValue1,
+                stringValue2: stringValue2,
+                stringValue3: stringValue3,
+                dateValue1: dateValue1,
+                dateValue2: dateValue2,
+                dateValue3: dateValue3,
+                intValue1: intValue1,
+                intValue2: intValue2,
+                intValue3: intValue3,
+                realValue1: realValue1,
+                realValue2: realValue2,
+                realValue3: realValue3,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<String?> stringValue1 = const Value.absent(),
+                Value<String?> stringValue2 = const Value.absent(),
+                Value<String?> stringValue3 = const Value.absent(),
+                Value<DateTime?> dateValue1 = const Value.absent(),
+                Value<DateTime?> dateValue2 = const Value.absent(),
+                Value<DateTime?> dateValue3 = const Value.absent(),
+                Value<int?> intValue1 = const Value.absent(),
+                Value<int?> intValue2 = const Value.absent(),
+                Value<int?> intValue3 = const Value.absent(),
+                Value<double?> realValue1 = const Value.absent(),
+                Value<double?> realValue2 = const Value.absent(),
+                Value<double?> realValue3 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MetadatasCompanion.insert(
+                key: key,
+                stringValue1: stringValue1,
+                stringValue2: stringValue2,
+                stringValue3: stringValue3,
+                dateValue1: dateValue1,
+                dateValue2: dateValue2,
+                dateValue3: dateValue3,
+                intValue1: intValue1,
+                intValue2: intValue2,
+                intValue3: intValue3,
+                realValue1: realValue1,
+                realValue2: realValue2,
+                realValue3: realValue3,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MetadatasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MetadatasTable,
+      Metadata,
+      $$MetadatasTableFilterComposer,
+      $$MetadatasTableOrderingComposer,
+      $$MetadatasTableAnnotationComposer,
+      $$MetadatasTableCreateCompanionBuilder,
+      $$MetadatasTableUpdateCompanionBuilder,
+      (Metadata, BaseReferences<_$AppDatabase, $MetadatasTable, Metadata>),
+      Metadata,
+      PrefetchHooks Function()
+    >;
+typedef $$InsuranceTableCreateCompanionBuilder =
+    InsuranceCompanion Function({
+      Value<int> id,
+      required int carId,
+      required DateTime firstPayment,
+      Value<DateTime?> lastPayment,
+      required bool active,
+      required double price,
+    });
+typedef $$InsuranceTableUpdateCompanionBuilder =
+    InsuranceCompanion Function({
+      Value<int> id,
+      Value<int> carId,
+      Value<DateTime> firstPayment,
+      Value<DateTime?> lastPayment,
+      Value<bool> active,
+      Value<double> price,
+    });
+
+final class $$InsuranceTableReferences
+    extends BaseReferences<_$AppDatabase, $InsuranceTable, InsuranceData> {
+  $$InsuranceTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CarsTable _carIdTable(_$AppDatabase db) =>
+      db.cars.createAlias($_aliasNameGenerator(db.insurance.carId, db.cars.id));
+
+  $$CarsTableProcessedTableManager get carId {
+    final $_column = $_itemColumn<int>('car_id')!;
+
+    final manager = $$CarsTableTableManager(
+      $_db,
+      $_db.cars,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_carIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$InsuranceHistoryTable, List<InsuranceHistoryData>>
+  _insuranceHistoryRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.insuranceHistory,
+    aliasName: $_aliasNameGenerator(
+      db.insurance.id,
+      db.insuranceHistory.insuranceId,
+    ),
+  );
+
+  $$InsuranceHistoryTableProcessedTableManager get insuranceHistoryRefs {
+    final manager = $$InsuranceHistoryTableTableManager(
+      $_db,
+      $_db.insuranceHistory,
+    ).filter((f) => f.insuranceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _insuranceHistoryRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$InsuranceTableFilterComposer
+    extends Composer<_$AppDatabase, $InsuranceTable> {
+  $$InsuranceTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CarsTableFilterComposer get carId {
+    final $$CarsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableFilterComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> insuranceHistoryRefs(
+    Expression<bool> Function($$InsuranceHistoryTableFilterComposer f) f,
+  ) {
+    final $$InsuranceHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insuranceHistory,
+      getReferencedColumn: (t) => t.insuranceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.insuranceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$InsuranceTableOrderingComposer
+    extends Composer<_$AppDatabase, $InsuranceTable> {
+  $$InsuranceTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CarsTableOrderingComposer get carId {
+    final $$CarsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InsuranceTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InsuranceTable> {
+  $$InsuranceTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<double> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
+
+  $$CarsTableAnnotationComposer get carId {
+    final $$CarsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> insuranceHistoryRefs<T extends Object>(
+    Expression<T> Function($$InsuranceHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$InsuranceHistoryTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.insuranceHistory,
+      getReferencedColumn: (t) => t.insuranceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceHistoryTableAnnotationComposer(
+            $db: $db,
+            $table: $db.insuranceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$InsuranceTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InsuranceTable,
+          InsuranceData,
+          $$InsuranceTableFilterComposer,
+          $$InsuranceTableOrderingComposer,
+          $$InsuranceTableAnnotationComposer,
+          $$InsuranceTableCreateCompanionBuilder,
+          $$InsuranceTableUpdateCompanionBuilder,
+          (InsuranceData, $$InsuranceTableReferences),
+          InsuranceData,
+          PrefetchHooks Function({bool carId, bool insuranceHistoryRefs})
+        > {
+  $$InsuranceTableTableManager(_$AppDatabase db, $InsuranceTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InsuranceTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InsuranceTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InsuranceTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> carId = const Value.absent(),
+                Value<DateTime> firstPayment = const Value.absent(),
+                Value<DateTime?> lastPayment = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<double> price = const Value.absent(),
+              }) => InsuranceCompanion(
+                id: id,
+                carId: carId,
+                firstPayment: firstPayment,
+                lastPayment: lastPayment,
+                active: active,
+                price: price,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int carId,
+                required DateTime firstPayment,
+                Value<DateTime?> lastPayment = const Value.absent(),
+                required bool active,
+                required double price,
+              }) => InsuranceCompanion.insert(
+                id: id,
+                carId: carId,
+                firstPayment: firstPayment,
+                lastPayment: lastPayment,
+                active: active,
+                price: price,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$InsuranceTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({carId = false, insuranceHistoryRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (insuranceHistoryRefs) db.insuranceHistory,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (carId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.carId,
+                                    referencedTable: $$InsuranceTableReferences
+                                        ._carIdTable(db),
+                                    referencedColumn: $$InsuranceTableReferences
+                                        ._carIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (insuranceHistoryRefs)
+                        await $_getPrefetchedData<
+                          InsuranceData,
+                          $InsuranceTable,
+                          InsuranceHistoryData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$InsuranceTableReferences
+                              ._insuranceHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$InsuranceTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).insuranceHistoryRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.insuranceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$InsuranceTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InsuranceTable,
+      InsuranceData,
+      $$InsuranceTableFilterComposer,
+      $$InsuranceTableOrderingComposer,
+      $$InsuranceTableAnnotationComposer,
+      $$InsuranceTableCreateCompanionBuilder,
+      $$InsuranceTableUpdateCompanionBuilder,
+      (InsuranceData, $$InsuranceTableReferences),
+      InsuranceData,
+      PrefetchHooks Function({bool carId, bool insuranceHistoryRefs})
+    >;
+typedef $$InsuranceHistoryTableCreateCompanionBuilder =
+    InsuranceHistoryCompanion Function({
+      required int transactionId,
+      Value<int?> insuranceId,
+      Value<int> rowid,
+    });
+typedef $$InsuranceHistoryTableUpdateCompanionBuilder =
+    InsuranceHistoryCompanion Function({
+      Value<int> transactionId,
+      Value<int?> insuranceId,
+      Value<int> rowid,
+    });
+
+final class $$InsuranceHistoryTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InsuranceHistoryTable,
+          InsuranceHistoryData
+        > {
+  $$InsuranceHistoryTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(
+          db.insuranceHistory.transactionId,
+          db.transactions.id,
+        ),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $InsuranceTable _insuranceIdTable(_$AppDatabase db) =>
+      db.insurance.createAlias(
+        $_aliasNameGenerator(db.insuranceHistory.insuranceId, db.insurance.id),
+      );
+
+  $$InsuranceTableProcessedTableManager? get insuranceId {
+    final $_column = $_itemColumn<int>('insurance_id');
+    if ($_column == null) return null;
+    final manager = $$InsuranceTableTableManager(
+      $_db,
+      $_db.insurance,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_insuranceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InsuranceHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $InsuranceHistoryTable> {
+  $$InsuranceHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$InsuranceTableFilterComposer get insuranceId {
+    final $$InsuranceTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.insuranceId,
+      referencedTable: $db.insurance,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceTableFilterComposer(
+            $db: $db,
+            $table: $db.insurance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InsuranceHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $InsuranceHistoryTable> {
+  $$InsuranceHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$InsuranceTableOrderingComposer get insuranceId {
+    final $$InsuranceTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.insuranceId,
+      referencedTable: $db.insurance,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceTableOrderingComposer(
+            $db: $db,
+            $table: $db.insurance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InsuranceHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InsuranceHistoryTable> {
+  $$InsuranceHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$InsuranceTableAnnotationComposer get insuranceId {
+    final $$InsuranceTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.insuranceId,
+      referencedTable: $db.insurance,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InsuranceTableAnnotationComposer(
+            $db: $db,
+            $table: $db.insurance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InsuranceHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InsuranceHistoryTable,
+          InsuranceHistoryData,
+          $$InsuranceHistoryTableFilterComposer,
+          $$InsuranceHistoryTableOrderingComposer,
+          $$InsuranceHistoryTableAnnotationComposer,
+          $$InsuranceHistoryTableCreateCompanionBuilder,
+          $$InsuranceHistoryTableUpdateCompanionBuilder,
+          (InsuranceHistoryData, $$InsuranceHistoryTableReferences),
+          InsuranceHistoryData,
+          PrefetchHooks Function({bool transactionId, bool insuranceId})
+        > {
+  $$InsuranceHistoryTableTableManager(
+    _$AppDatabase db,
+    $InsuranceHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InsuranceHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InsuranceHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InsuranceHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                Value<int?> insuranceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InsuranceHistoryCompanion(
+                transactionId: transactionId,
+                insuranceId: insuranceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int transactionId,
+                Value<int?> insuranceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InsuranceHistoryCompanion.insert(
+                transactionId: transactionId,
+                insuranceId: insuranceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$InsuranceHistoryTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({transactionId = false, insuranceId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (transactionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.transactionId,
+                                    referencedTable:
+                                        $$InsuranceHistoryTableReferences
+                                            ._transactionIdTable(db),
+                                    referencedColumn:
+                                        $$InsuranceHistoryTableReferences
+                                            ._transactionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (insuranceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.insuranceId,
+                                    referencedTable:
+                                        $$InsuranceHistoryTableReferences
+                                            ._insuranceIdTable(db),
+                                    referencedColumn:
+                                        $$InsuranceHistoryTableReferences
+                                            ._insuranceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$InsuranceHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InsuranceHistoryTable,
+      InsuranceHistoryData,
+      $$InsuranceHistoryTableFilterComposer,
+      $$InsuranceHistoryTableOrderingComposer,
+      $$InsuranceHistoryTableAnnotationComposer,
+      $$InsuranceHistoryTableCreateCompanionBuilder,
+      $$InsuranceHistoryTableUpdateCompanionBuilder,
+      (InsuranceHistoryData, $$InsuranceHistoryTableReferences),
+      InsuranceHistoryData,
+      PrefetchHooks Function({bool transactionId, bool insuranceId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2970,4 +5823,10 @@ class $AppDatabaseManager {
       $$FuelHistoryTableTableManager(_db, _db.fuelHistory);
   $$MaintenancesTableTableManager get maintenances =>
       $$MaintenancesTableTableManager(_db, _db.maintenances);
+  $$MetadatasTableTableManager get metadatas =>
+      $$MetadatasTableTableManager(_db, _db.metadatas);
+  $$InsuranceTableTableManager get insurance =>
+      $$InsuranceTableTableManager(_db, _db.insurance);
+  $$InsuranceHistoryTableTableManager get insuranceHistory =>
+      $$InsuranceHistoryTableTableManager(_db, _db.insuranceHistory);
 }

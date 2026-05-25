@@ -101,12 +101,12 @@ class _StatsPageState extends State<StatsPage> {
 
     if (_period.days == null) {
       to   = DateTime.now();
-      transacs = await context.read<CarProvider>().getCarTransactions(_selectedVehicleId!, dateAsc: true);
+      transacs = await context.read<CarProvider>().reader.getCarTransactions(_selectedVehicleId!, dateAsc: true);
       from = transacs.isEmpty ? to : transacs.first.transaction.date;
     } else {
       to   = DateTime.now();
       from = to.subtract(Duration(days: _period.days!));
-      transacs = await context.read<CarProvider>().getCarTransactionsInPeriodWithAnnexes(_selectedVehicleId!, from, to);
+      transacs = await context.read<CarProvider>().reader.getCarTransactionsInPeriodWithAnnexes(_selectedVehicleId!, from, to);
     }
 
 

@@ -159,7 +159,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
   }
 
   Future<void> getTransactions() async {
-    final lst = await context.read<CarProvider>().getCarMaintenanceHistory(widget.car.id, null);
+    final lst = await context.read<CarProvider>().reader.getCarMaintenanceHistory(widget.car.id, null);
     setState(() {
       _transactionHistory = lst;
       _checkPreviousMaintenance();

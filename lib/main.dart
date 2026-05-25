@@ -1,10 +1,12 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:car_manager/MainLayout.dart';
 import 'package:car_manager/database.dart';
+import 'package:car_manager/insuranceManager.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
+import 'package:car_manager/services/car_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -154,6 +156,7 @@ void callbackDispatcher() {
   });
 }
 
+
 Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized(); // need it for database initialization
@@ -165,6 +168,7 @@ Future<void> main() async {
     );
     
     final db = AppDatabase(); // initialize the database
+    final CarService carService = CarService(db);
     final notificationPlugin = await initLocalNotifications(); // initialize notifications
     
     await askNotificationPermissions(notificationPlugin); // ask for notification permissions if needed
@@ -172,12 +176,13 @@ Future<void> main() async {
     runApp(
       MultiProvider(
         providers:[
-          ChangeNotifierProvider(create: (_) => CarProvider(db)),
+          ChangeNotifierProvider(create: (_) => CarProvider(db, carService)),
           Provider<FlutterLocalNotificationsPlugin>.value(value: notificationPlugin),
         ],
         child: const MyApp()
       )
     );
+    unawaited(checkForInsuranceRefresh(db));
   }  catch (e) {
     print('Error during initialization: $e');
   }
