@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:car_manager/database.dart';
 import 'package:car_manager/services/car_service.dart';
-import 'package:file_selector/file_selector.dart';
+import 'package:file_picker/file_picker.dart';
 
 class ExportFormat {
   List<Car> cars;
@@ -22,9 +23,10 @@ class ExportFormat {
       insurances = json['insurances'] as List<InsuranceData>; // todo remake fromJson
 
   Map<String, dynamic> toJson() => {
-    'cars': jsonEncode(cars.map((e) => e.toJson()).toList()),
-    'transactions': jsonEncode(transactions.map((e) => e.toJson()).toList()),
-    'insurances': jsonEncode(insurances.map((e) => e.toJson()).toList()),
+    'cars': cars.map((e) => e.toJson()).toList(),
+    'transactions': transactions.map((e) => e.toJson()).toList(),
+    'insurances': insurances.map((e) => e.toJson()).toList(),
+    'version': 1 // a incrementer a chaque changement majeur de formattage
   };
 }
 
@@ -36,13 +38,9 @@ class ExportService {
 
   Future<void> exportData() async {
     const String exportFileName = 'car_manager_export.json';
-    final FileSaveLocation? result = await getSaveLocation(
-      suggestedName: exportFileName,
-    );
-    if (result == null) {
-      // Operation was canceled by the user.
-      return;
-    }
+
+
+    
     final ExportFormat exportData = await _db.transaction(() async {
       final cars = await _carService.getAllCars();
       final transactions = await _carService.getCarTransactions(null);
@@ -60,13 +58,28 @@ class ExportService {
     final jsonValue = jsonEncode(exportData.toJson());
 
     final Uint8List fileData = Uint8List.fromList(jsonValue.codeUnits);
-    const String mimeType = 'text/plain';
-    final XFile textFile = XFile.fromData(
-      fileData,
-      mimeType: mimeType,
-      name: exportFileName,
+    // await textFile.saveTo(result.path);
+    await FilePicker.saveFile(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      fileName: exportFileName,
+      bytes: fileData
     );
-    await textFile.saveTo(result.path);
+  }
+
+
+
+
+  Future<void> importData() async {
+    FilePickerResult? result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      allowMultiple: false
+    );
+
+    if (result != null && result.count == 1) {
+      
+    }
   }
 
 }

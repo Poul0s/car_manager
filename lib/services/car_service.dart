@@ -52,8 +52,9 @@ class CarService {
 
 
   Future<List<TransactionWithDetails>> getCarTransactionsInPeriodWithAnnexes(int carId, DateTime from, DateTime to) async {
-    List<TransactionWithDetails> transactions = await getCarTransactions(carId, from: from, to: to, dateAsc: true);
+    List<TransactionWithDetails> transactions = await getCarTransactions(carId, from: from, to: to, dateAsc: true); // on recup les transac dans la period
     
+    // on recup le dernier plein avant la periode
     final fullFuelBefore = await (_db.select(_db.fuelHistory).join([
       innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.fuelHistory.transactionId))
     ])
@@ -61,6 +62,7 @@ class CarService {
     ..orderBy([OrderingTerm.desc(_db.transactions.date)])
     ..limit(1)
     ).get();
+    // on recup tous les fuelTransac sans le plein entre le dernier plein avant la periode et le premier plein pendant la periode
     if (fullFuelBefore.isNotEmpty) {
       final transaction = fullFuelBefore.first.readTable(_db.transactions);
       final fuel = fullFuelBefore.first.readTable(_db.fuelHistory);
@@ -77,6 +79,7 @@ class CarService {
       transactions.insertAll(1, fuelBeforeBetween.map((row) => FuelTransaction(row.readTable(_db.transactions), row.readTable(_db.fuelHistory))));
     }
 
+    // on recup le premier plein après la periode
     final fullFuelAfter = await (_db.select(_db.fuelHistory).join([
       innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.fuelHistory.transactionId))
     ])
@@ -84,6 +87,7 @@ class CarService {
     ..orderBy([OrderingTerm.asc(_db.transactions.date)])
     ..limit(1)
     ).get();
+    // on recup tous les fuelTransac sans le plein entre le premier plein apres la periode et le dernier plein pendant la periode
     if (fullFuelAfter.isNotEmpty) {
       final transaction = fullFuelAfter.first.readTable(_db.transactions);
       final fuel = fullFuelAfter.first.readTable(_db.fuelHistory);
@@ -108,9 +112,9 @@ class CarService {
       ).get();
     if (transacWithKmBefore.isNotEmpty) {
       final transaction = transacWithKmBefore.first;
-      int insertIndex = transactions.indexWhere((t) => t.transaction.date.isBefore(transaction.date) || t.transaction.id == transaction.id);
+      int insertIndex = transactions.indexWhere((t) => t.transaction.date.isAfter(transaction.date) || t.transaction.id == transaction.id);
       if (insertIndex == -1 || transactions[insertIndex].transaction.id != transaction.id) {
-        if (insertIndex == -1) insertIndex = transactions.length;
+        if (insertIndex == -1) insertIndex = transactions.length; // should not happen
         transactions.insert(insertIndex, RawTransaction(transaction));
       }
     }

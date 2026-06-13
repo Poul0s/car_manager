@@ -114,9 +114,12 @@ class _ProfileIcon extends StatelessWidget {
       itemBuilder: (BuildContext context) => <PopupMenuEntry<Menu>>[
         const PopupMenuItem<Menu>(value: Menu.itemOne, child: Text('Account')),
         const PopupMenuItem<Menu>(value: Menu.itemTwo, child: Text('Settings')),
-        const PopupMenuItem<Menu>(
+        PopupMenuItem<Menu>(
           value: Menu.itemThree,
-          child: Text('Sign Out'),
+          child: const Text('Export data'),
+          onTap: () {
+            context.read<CarProvider>().exportData();
+          }
         ),
         if (kDebugMode)
           PopupMenuItem<Menu>(
@@ -133,6 +136,14 @@ class _ProfileIcon extends StatelessWidget {
             },
             child: const Text('RefreshNotifications'),
           ),
+          PopupMenuItem<Menu>(
+            value: Menu.itemThree,
+            onTap: () {
+
+            },
+            child: const Text('Import'),
+          ),
+          
       ],
     );
   }

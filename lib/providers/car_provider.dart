@@ -1,6 +1,7 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
 import 'package:car_manager/services/car_service.dart';
+import 'package:car_manager/services/export_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 
@@ -129,6 +130,12 @@ class CarProvider extends ChangeNotifier {
       await (_db.delete(_db.transactions)..where((t) => t.id.equals(transactionId))).go();
     });
     notifyListeners();
+  }
+
+
+  Future<void> exportData() async {
+    final exportService = ExportService(_db, _carService);
+    await exportService.exportData();
   }
 
 }

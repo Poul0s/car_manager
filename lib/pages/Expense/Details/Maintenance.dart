@@ -113,7 +113,14 @@ class _MaintenancePageState extends State<MaintenancePage> {
     _mileageController = TextEditingController(text: widget.transaction?.transaction.kilometers?.toString() ?? '');
     _priceController = TextEditingController(text: widget.transaction?.transaction.price.toString() ?? '');
     _repairTypeController = TextEditingController(text: widget.transaction?.maintenance.type ?? '');
-    _nextMileageController = TextEditingController(text: widget.transaction?.maintenance.nextReminderMileage?.toString() ?? '');
+    if (widget.transaction?.transaction.kilometers != null && widget.transaction?.maintenance.nextReminderMileage != null) {
+      final nextReminderMileage = widget.transaction!.maintenance.nextReminderMileage!;
+      final currentMileage = widget.transaction!.transaction.kilometers!;
+      final reminderInKm = nextReminderMileage - currentMileage;
+      _nextMileageController = TextEditingController(text: reminderInKm.toString());
+    } else {
+      _nextMileageController = TextEditingController(text: '');
+    }
     if (widget.transaction != null) {
       if (widget.transaction!.maintenance.nextReminderDate != null) {
         _nextReminderDate = widget.transaction!.maintenance.nextReminderDate;

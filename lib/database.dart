@@ -31,7 +31,7 @@ class TransactionWithDetails {
   Map<String, dynamic> toJson() => {
     'type': null,
     'transaction': transaction.toJson(),
-  }
+  };
 
   factory TransactionWithDetails.fromJson(Map<String, dynamic> json) {
     switch (json['type']) {

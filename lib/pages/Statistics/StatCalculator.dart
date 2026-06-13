@@ -55,7 +55,9 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
 
   for (var tx in transactions) {
     // financial
+
     final curveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
+    if (curveIdx < 0 || curveIdx >= financialSummary.expenseCurve.length) continue;
     if (tx is FuelTransaction || tx is MaintenanceTransaction) {
       financialSummary.totalExpenses += tx.transaction.price;
       financialSummary.expenseCurve[curveIdx].value += tx.transaction.price;
@@ -161,7 +163,9 @@ DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe in
       final currentTxCurveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
       
       if (lastTxCurveIdx == currentTxCurveIdx) {
-        distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff;
+        if (lastTxCurveIdx >= 0 && lastTxCurveIdx < distanceSummary.kmCurve.length) {
+          distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff;
+        }
       } else {
         final dayDurationBetween = (31 - lastTxWithKm.transaction.date.day) + tx.transaction.date.day;
 
