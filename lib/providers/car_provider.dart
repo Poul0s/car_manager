@@ -23,6 +23,8 @@ class CarProvider extends ChangeNotifier {
   }
 
   Future<void> _loadData() async {
+    // _isLoading = true; // todo a gerer maybe ?
+    // notifyListeners();
     _cars = await _carService.getAllCars();
     _isLoading = false;
     notifyListeners(); // ← notifie les widgets qui écoutent
@@ -138,4 +140,9 @@ class CarProvider extends ChangeNotifier {
     await exportService.exportData();
   }
 
+  Future<void> importData() async {
+    final exportService = ExportService(_db, _carService);
+    await exportService.importData();
+    await _loadData(); // Reload data after import
+  }
 }

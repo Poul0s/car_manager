@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:car_manager/database.dart';
 import 'package:car_manager/services/car_service.dart';
+import 'package:drift/drift.dart';
 import 'package:file_picker/file_picker.dart';
 
 class ExportFormat {
@@ -18,9 +19,9 @@ class ExportFormat {
   });
 
   ExportFormat.fromJson(Map<String, dynamic> json)
-    : cars = json['cars'] as List<Car>,
-      transactions = json['transactions'] as List<TransactionWithDetails>,
-      insurances = json['insurances'] as List<InsuranceData>; // todo remake fromJson
+    : cars = (json['cars'] as List).map((e) => Car.fromJson(e)).toList(),
+      transactions = (json['transactions'] as List).map((e) => TransactionWithDetails.fromJson(e)).toList(),
+      insurances = (json['insurances'] as List).map((e) => InsuranceData.fromJson(e)).toList();
 
   Map<String, dynamic> toJson() => {
     'cars': cars.map((e) => e.toJson()).toList(),
@@ -78,7 +79,60 @@ class ExportService {
     );
 
     if (result != null && result.count == 1) {
-      
+      final file = File(result.files.single.path!);
+      final String jsonString = utf8.decode(file.readAsBytesSync());
+      final Map<String, dynamic> jsonData = jsonDecode(jsonString);
+      final ExportFormat importData = ExportFormat.fromJson(jsonData);
+
+      final Map<int, int> mapIdCar = {};
+      final Map<int, int> mapIdInsurance = {};
+
+
+      await _db.transaction(() async {
+
+        for (Car car in importData.cars) {
+          final int id = await _db.into(_db.cars).insert(car.toCompanion(true).copyWith(id: Value.absent()));
+          mapIdCar[car.id] = id;
+        }
+
+        for (InsuranceData insurance in importData.insurances) {
+          final int? newCarId = mapIdCar[insurance.carId];
+
+          if (newCarId != null) {
+            final int id = await _db.into(_db.insurance).insert(insurance.toCompanion(true).copyWith(carId: Value(newCarId), id: Value.absent()));
+            mapIdInsurance[insurance.id] = id;
+          }
+        }
+
+        for (TransactionWithDetails transaction in importData.transactions) {
+          final int? newCarId = mapIdCar[transaction.transaction.carId];
+
+          if (newCarId != null) {
+            final transactionCompanion = transaction.transaction.toCompanion(true).copyWith(carId: Value(newCarId), id: Value.absent());
+            final int newTransactionId = await _db.into(_db.transactions).insert(transactionCompanion);
+            
+
+            // ... complete transaction
+            if (transaction is FuelTransaction) {
+              final fuelCompanion = transaction.fuel.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
+              await _db.into(_db.fuelHistory).insert(fuelCompanion);
+            } else if (transaction is MaintenanceTransaction) {
+              final maintenanceCompanion = transaction.maintenance.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
+              await _db.into(_db.maintenances).insert(maintenanceCompanion);
+            } else if (transaction is InsuranceTransaction) {
+              if (mapIdInsurance.containsKey(transaction.insurance.insuranceId)) {
+                final insuranceCompanion = transaction.insurance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), insuranceId: Value(mapIdInsurance[transaction.insurance.insuranceId]));
+                await _db.into(_db.insuranceHistory).insert(insuranceCompanion);
+              }
+            } else if (transaction is RawTransaction) {
+              // nothing to do
+            } else {
+              // Handle unknown transaction type
+            }
+          }
+          // throw Exception('rollback import data');
+        }
+      });
     }
   }
 

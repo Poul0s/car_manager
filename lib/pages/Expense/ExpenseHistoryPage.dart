@@ -71,7 +71,7 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                           Navigator.pushNamed(context, '/transaction/maintenance', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
                         },
                       ),
-                      // ...
+                      // ... complete transaction
 
 
                       TransactionWithDetails()                    => ListTile(

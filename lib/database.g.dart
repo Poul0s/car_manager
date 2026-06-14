@@ -2679,7 +2679,7 @@ class $InsuranceHistoryTable extends InsuranceHistory
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
     ),
@@ -2720,8 +2720,6 @@ class $InsuranceHistoryTable extends InsuranceHistory
           _transactionIdMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_transactionIdMeta);
     }
     if (data.containsKey('insurance_id')) {
       context.handle(
@@ -2736,7 +2734,7 @@ class $InsuranceHistoryTable extends InsuranceHistory
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => const {};
+  Set<GeneratedColumn> get $primaryKey => {transactionId};
   @override
   InsuranceHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -2841,38 +2839,31 @@ class InsuranceHistoryData extends DataClass
 class InsuranceHistoryCompanion extends UpdateCompanion<InsuranceHistoryData> {
   final Value<int> transactionId;
   final Value<int?> insuranceId;
-  final Value<int> rowid;
   const InsuranceHistoryCompanion({
     this.transactionId = const Value.absent(),
     this.insuranceId = const Value.absent(),
-    this.rowid = const Value.absent(),
   });
   InsuranceHistoryCompanion.insert({
-    required int transactionId,
+    this.transactionId = const Value.absent(),
     this.insuranceId = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : transactionId = Value(transactionId);
+  });
   static Insertable<InsuranceHistoryData> custom({
     Expression<int>? transactionId,
     Expression<int>? insuranceId,
-    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (transactionId != null) 'transaction_id': transactionId,
       if (insuranceId != null) 'insurance_id': insuranceId,
-      if (rowid != null) 'rowid': rowid,
     });
   }
 
   InsuranceHistoryCompanion copyWith({
     Value<int>? transactionId,
     Value<int?>? insuranceId,
-    Value<int>? rowid,
   }) {
     return InsuranceHistoryCompanion(
       transactionId: transactionId ?? this.transactionId,
       insuranceId: insuranceId ?? this.insuranceId,
-      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -2885,9 +2876,6 @@ class InsuranceHistoryCompanion extends UpdateCompanion<InsuranceHistoryData> {
     if (insuranceId.present) {
       map['insurance_id'] = Variable<int>(insuranceId.value);
     }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
     return map;
   }
 
@@ -2895,8 +2883,7 @@ class InsuranceHistoryCompanion extends UpdateCompanion<InsuranceHistoryData> {
   String toString() {
     return (StringBuffer('InsuranceHistoryCompanion(')
           ..write('transactionId: $transactionId, ')
-          ..write('insuranceId: $insuranceId, ')
-          ..write('rowid: $rowid')
+          ..write('insuranceId: $insuranceId')
           ..write(')'))
         .toString();
   }
@@ -5445,15 +5432,13 @@ typedef $$InsuranceTableProcessedTableManager =
     >;
 typedef $$InsuranceHistoryTableCreateCompanionBuilder =
     InsuranceHistoryCompanion Function({
-      required int transactionId,
+      Value<int> transactionId,
       Value<int?> insuranceId,
-      Value<int> rowid,
     });
 typedef $$InsuranceHistoryTableUpdateCompanionBuilder =
     InsuranceHistoryCompanion Function({
       Value<int> transactionId,
       Value<int?> insuranceId,
-      Value<int> rowid,
     });
 
 final class $$InsuranceHistoryTableReferences
@@ -5711,21 +5696,17 @@ class $$InsuranceHistoryTableTableManager
               ({
                 Value<int> transactionId = const Value.absent(),
                 Value<int?> insuranceId = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
               }) => InsuranceHistoryCompanion(
                 transactionId: transactionId,
                 insuranceId: insuranceId,
-                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required int transactionId,
+                Value<int> transactionId = const Value.absent(),
                 Value<int?> insuranceId = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
               }) => InsuranceHistoryCompanion.insert(
                 transactionId: transactionId,
                 insuranceId: insuranceId,
-                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(

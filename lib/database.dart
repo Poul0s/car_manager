@@ -34,6 +34,7 @@ class TransactionWithDetails {
   };
 
   factory TransactionWithDetails.fromJson(Map<String, dynamic> json) {
+    // ... complete transaction
     switch (json['type']) {
       case 'fuel':
         return FuelTransaction.fromJson(json);
@@ -151,6 +152,9 @@ class Insurance extends Table {
 class InsuranceHistory extends Table {
   IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
   IntColumn get insuranceId => integer().nullable().references(Insurance, #id, onDelete: KeyAction.setNull, onUpdate: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
 }
 
 class InsuranceTransaction extends TransactionWithDetails {

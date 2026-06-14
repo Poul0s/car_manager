@@ -100,7 +100,7 @@ class ResponsiveNavBarPage extends StatelessWidget {
   );
 }
 
-enum Menu { itemOne, itemTwo, itemThree }
+enum Menu { itemOne, itemTwo, itemThree, itemFour, itemFive }
 
 class _ProfileIcon extends StatelessWidget {
   const _ProfileIcon();
@@ -121,27 +121,28 @@ class _ProfileIcon extends StatelessWidget {
             context.read<CarProvider>().exportData();
           }
         ),
+        PopupMenuItem<Menu>(
+          value: Menu.itemFour,
+          onTap: () {
+          context.read<CarProvider>().importData();
+
+          },
+          child: const Text('Import data'),
+        ),
         if (kDebugMode)
           PopupMenuItem<Menu>(
-            value: Menu.itemThree,
+            value: Menu.itemFive,
             onTap: () {
               context.read<CarProvider>().addDebugCar();
             },
             child: const Text('Generate test car'),
           ),
           PopupMenuItem<Menu>(
-            value: Menu.itemThree,
+            value: Menu.itemFive,
             onTap: () {
               Workmanager().registerOneOffTask("fr.psalame.car_manager.checkRemindersOneOff", "checkReminders", initialDelay: const Duration(seconds: 5));
             },
             child: const Text('RefreshNotifications'),
-          ),
-          PopupMenuItem<Menu>(
-            value: Menu.itemThree,
-            onTap: () {
-
-            },
-            child: const Text('Import'),
           ),
           
       ],

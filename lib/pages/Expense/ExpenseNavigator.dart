@@ -28,6 +28,7 @@ class ExpenseNavigator extends StatelessWidget {
     return Navigator(
       // Définit la page initiale de ce navigator local
       onGenerateRoute: (settings) {
+        // ... complete transaction
         switch (settings.name) {
           case '/transaction/fuel':
             final arguments = settings.arguments as ExpensePageArguments;

@@ -66,6 +66,7 @@ unlinked_spec.ds
 **/android/gradlew.bat
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
+**/android/app/keystores
 *.jks
 local.properties
 **/.cxx/
