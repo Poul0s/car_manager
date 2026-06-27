@@ -160,5 +160,11 @@ class CarService {
     return r.map((row) => MaintenanceTransaction(row.readTable(_db.transactions), row.readTable(_db.maintenances))).toList();
   }
 
+  Future<List<InsuranceTransaction>> getCarInsuranceHistory(int carId, int? insuranceId) async {
+    final r = await (_db.select(_db.insuranceHistory).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.insuranceHistory.transactionId))
+    ])..where(_db.transactions.carId.equals(carId) & (insuranceId == null ? Constant(true) : _db.insuranceHistory.insuranceId.equals(insuranceId)))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
 
+    return r.map((row) => InsuranceTransaction(row.readTable(_db.transactions), row.readTable(_db.insuranceHistory))).toList();
+  }
 }

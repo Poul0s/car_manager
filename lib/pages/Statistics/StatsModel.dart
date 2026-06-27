@@ -16,6 +16,7 @@ class FinancialSummary {
   List<ChartPoint> gainCurve;
   List<ChartPoint> balanceCurve;
   Map<String, double> expenseByCategory;
+  Map<String, double> gainByCategory;
 
   FinancialSummary({
     this.totalExpenses = 0,
@@ -27,6 +28,7 @@ class FinancialSummary {
     required this.gainCurve,
     required this.balanceCurve,
     required this.expenseByCategory,
+    required this.gainByCategory,
   });
 }
 

@@ -24,7 +24,7 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
       return switch (widget.category) {
         'fuel' => await carProvider.reader.getCarFuelHistory(widget.car.id),
         'maintenance' => await carProvider.reader.getCarMaintenanceHistory(widget.car.id, null),
-        // ...
+        // ... complete transac
         _ => await carProvider.reader.getCarTransactions(widget.car.id),
       };
     }

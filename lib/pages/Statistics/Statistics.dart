@@ -213,8 +213,11 @@ class _StatsPageState extends State<StatsPage> {
         _Section(id: 'finance',  widget: _buildFinanceCard()),
       if (_distance != null)
         _Section(id: 'distance', widget: _buildDistanceCard()),
-      if (_financial != null)
-        _Section(id: 'repartition', widget: _buildRepartitionCard()),
+      if (_financial != null) ...[
+          _Section(id: 'repartition', widget: _buildRepartitionCard()),
+          _Section(id: 'expense_category', widget: _buildExpenseCategoryCard()),
+          _Section(id: 'gain_category', widget: _buildGainCategoryCard()),
+      ]
     ];
 
     final favs    = sections.where((s) => _isFav(s.id)).toList();
@@ -347,7 +350,7 @@ class _StatsPageState extends State<StatsPage> {
         _KpiData('Moy. mensuelle',   '${d.monthlyAvgKm.toStringAsFixed(0)} km', d.trend),
       ],
       chart: d.kmCurve.length >= 2
-          ? _BarChartWidget(points: d.kmCurve, barColor: const Color(0xFFD85A30))
+          ? _HistoBarChartWidget(points: d.kmCurve, barColor: const Color(0xFFD85A30))
           : const _NoDataWidget(),
     );
   }
@@ -364,6 +367,34 @@ class _StatsPageState extends State<StatsPage> {
       title: 'Répartition des dépenses',
       kpis: [],
       chart: _PieChartWidget(data: f.expenseByCategory),
+    );
+  }
+
+  // ─── bar chart expense category ────────────────────────────
+  Widget _buildExpenseCategoryCard() {
+    final f = _financial!;
+    return _StatCard(
+      sectionId: 'expense_category',
+      isFav: _isFav('expense_category'),
+      onFavTap: () => _toggleFavorite('expense_category'),
+      icon: Icons.bar_chart_rounded,
+      iconColor: _kAmber,
+      title: 'Dépenses par catégorie',
+      kpis: [],
+      chart: _BarChartWidget(points: f.expenseByCategory, barColors: [_kGreen, _kPurple, _kRed, _kAmber]),
+    );
+  }
+  Widget _buildGainCategoryCard() {
+    final f = _financial!;
+    return _StatCard(
+      sectionId: 'gain_category',
+      isFav: _isFav('gain_category'),
+      onFavTap: () => _toggleFavorite('gain_category'),
+      icon: Icons.bar_chart_rounded,
+      iconColor: _kAmber,
+      title: 'Gains par catégorie',
+      kpis: [],
+      chart: _BarChartWidget(points: f.gainByCategory, barColors: [_kGreen, _kPurple, _kRed, _kAmber]),
     );
   }
 }
@@ -674,10 +705,10 @@ class _MultiLineChartWidget extends StatelessWidget {
 }
 
 // ─── Histogramme (fl_chart) ───────────────────────────────────
-class _BarChartWidget extends StatelessWidget {
+class _HistoBarChartWidget extends StatelessWidget {
   final List<ChartPoint> points;
   final Color barColor;
-  const _BarChartWidget({required this.points, required this.barColor});
+  const _HistoBarChartWidget({required this.points, required this.barColor});
 
   @override
   Widget build(BuildContext context) {
@@ -734,6 +765,82 @@ class _BarChartWidget extends StatelessWidget {
     ));
   }
 }
+
+
+// ─── classic barchart (fl_chart) ───────────────────────────────────
+class _BarChartWidget extends StatelessWidget {
+  final Map<String, double> points;
+  final List<Color> barColors;
+  const _BarChartWidget({required this.points, required this.barColors});
+
+  static const _labels = {
+    'fuel':  'Essence',
+    'maintenance': 'Entretien',
+    'carpooling':   'Covoiturage',
+    'toll':    'Péage',
+    'parking':  'Parking',
+    'insurance': 'Assurance',
+    'other':    'Autre',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    if (points.isEmpty) return const _NoDataWidget();
+
+    final List<String> sortedKeys = points.keys.toList();
+    sortedKeys.sort((a, b) => points[a]!.compareTo(points[b]!));
+
+    final groups = sortedKeys.asMap().entries.map((e) {
+      return BarChartGroupData(
+        x: e.key,
+        barRods: [
+          BarChartRodData(
+            toY: points[e.value]!,
+            color: barColors[e.key % barColors.length],
+            width: 24,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+          ),
+        ],
+      );
+    }).toList();
+
+    return BarChart(BarChartData(
+      barGroups: groups,
+      gridData: FlGridData(
+        show: true,
+        // getDrawingHorizontalLine: (_) =>
+        //     FlLine(color: _kBorder, strokeWidth: 0.5),
+        drawVerticalLine: false,
+      ),
+      titlesData: FlTitlesData(
+        leftTitles:  AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles:   AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 22,
+            getTitlesWidget: (v, _) {
+              
+              return Text(_labels[sortedKeys[v.toInt()]] ?? sortedKeys[v.toInt()],
+                  style: TextStyle(fontSize: 9, color: Colors.grey.shade400));
+            },
+          ),
+        ),
+      ),
+      borderData: FlBorderData(show: false),
+      barTouchData: BarTouchData(
+        touchTooltipData: BarTouchTooltipData(
+          getTooltipItem: (group, _, rod, __) => BarTooltipItem(
+            '${rod.toY.toStringAsFixed(0)} €',
+            const TextStyle(color: Colors.white, fontSize: 11),
+          ),
+        ),
+      ),
+    ));
+  }
+}
+
 
 // ─── Camembert répartition (fl_chart) ────────────────────────
 class _PieChartWidget extends StatelessWidget {
@@ -800,7 +907,7 @@ class _PieChartWidget extends StatelessWidget {
                       )),
                   const SizedBox(width: 5),
                   Text(
-                    _labels[e.value.key] ?? '?',
+                    _labels[e.value.key] ?? e.value.key,
                     style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
                   ),
                 ],

@@ -45,7 +45,8 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
     expenseCurve: generateCurve(from, to, curveInYear),
     gainCurve: generateCurve(from, to, curveInYear),
     balanceCurve: generateCurve(from, to, curveInYear),
-    expenseByCategory: {}
+    expenseByCategory: {},
+    gainByCategory: {}
   );
 
 
@@ -65,6 +66,7 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
     } else {
       financialSummary.totalGains += tx.transaction.price;
       financialSummary.gainCurve[curveIdx].value += tx.transaction.price;
+      financialSummary.gainByCategory[tx.transaction.category] = (financialSummary.gainByCategory[tx.transaction.category] ?? 0) + tx.transaction.price;
     }
   }
 
