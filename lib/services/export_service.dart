@@ -14,7 +14,8 @@ import 'package:file_picker/file_picker.dart';
 ///  - 2 : archive zip = `data.json` + dossier `attachments/` (une entrée par pièce jointe)
 ///  - 3 : + réparations (`repairItems`), type des pièces jointes, infos de constat des assurances
 ///        (toutes ces clés sont facultatives à la lecture)
-const int exportFormatVersion = 3;
+///  - 4 : + covoiturages (transaction de type `carpooling`, détails dans la transaction)
+const int exportFormatVersion = 4;
 const String _dataFileName = 'data.json';
 const String _attachmentsDir = 'attachments/';
 
@@ -327,6 +328,9 @@ class ExportService {
                 final insuranceCompanion = transaction.insurance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), insuranceId: Value(mapIdInsurance[transaction.insurance.insuranceId]));
                 await _db.into(_db.insuranceHistory).insert(insuranceCompanion);
               }
+            } else if (transaction is CarpoolTransaction) {
+              final carpoolCompanion = transaction.carpool.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
+              await _db.into(_db.carpoolings).insert(carpoolCompanion);
             } else if (transaction is RepairTransaction) {
               final repairCompanion = transaction.repair.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
               await _db.into(_db.repairs).insert(repairCompanion);

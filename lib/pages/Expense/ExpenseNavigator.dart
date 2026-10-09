@@ -1,6 +1,7 @@
 // lib/pages/expense_page.dart
 import 'package:car_manager/database.dart';
 import 'package:car_manager/pages/Expense/Details/Maintenance.dart';
+import 'package:car_manager/pages/Expense/Details/Carpooling.dart';
 import 'package:car_manager/pages/Expense/Details/Repair.dart';
 import 'package:car_manager/pages/Expense/Details/insurance/insurance.dart';
 import 'package:car_manager/pages/Expense/Details/insurance/insuranceList.dart';
@@ -50,6 +51,12 @@ class ExpenseNavigator extends StatelessWidget {
             final arguments = settings.arguments as ExpensePageArguments;
             return MaterialPageRoute(
               builder: (_) => MaintenancePage(car: arguments.car, transaction: arguments.transaction as MaintenanceTransaction?),
+            );
+
+          case '/transaction/carpooling':
+            final arguments = settings.arguments as ExpensePageArguments;
+            return MaterialPageRoute(
+              builder: (_) => CarpoolingPage(car: arguments.car, transaction: arguments.transaction as CarpoolTransaction?),
             );
 
           case '/transaction/repair':

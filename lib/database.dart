@@ -44,6 +44,8 @@ class TransactionWithDetails {
         return InsuranceTransaction.fromJson(json);
       case 'repair':
         return RepairTransaction.fromJson(json);
+      case 'carpooling':
+        return CarpoolTransaction.fromJson(json);
       default:
         return RawTransaction.fromJson(json);
     }
@@ -226,6 +228,37 @@ class RepairTransaction extends TransactionWithDetails {
   }
 }
 
+/// Covoiturage (un gain) : trajet effectué avec des passagers. Le prix de la transaction est le gain total
+/// de la journée pour ce trajet, la date de la transaction est le jour du trajet.
+class Carpoolings extends Table {
+  IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  RealColumn get distanceKm => real()(); // kilomètres parcourus pendant le trajet (pas le compteur du véhicule)
+  IntColumn get passengers => integer()(); // passagers récupérés
+  TextColumn get departure => text().withLength(max: 64)();
+  TextColumn get arrival => text().withLength(max: 64)();
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
+class CarpoolTransaction extends TransactionWithDetails {
+  final Carpooling carpool;
+  const CarpoolTransaction(super.transaction, this.carpool);
+
+  @override Map<String, dynamic> toJson() => {
+    'type': 'carpooling',
+    'transaction': transaction.toJson(),
+    'carpool': carpool.toJson(),
+  };
+
+  factory CarpoolTransaction.fromJson(Map<String, dynamic> json) {
+    return CarpoolTransaction(
+      Transaction.fromJson(json['transaction'] as Map<String, dynamic>),
+      Carpooling.fromJson(json['carpool'] as Map<String, dynamic>),
+    );
+  }
+}
+
 /// Rôle d'une pièce jointe : fichier quelconque, photo (accident...) ou constat PDF d'une assurance.
 class AttachmentKind {
   static const String file = 'file';
@@ -247,13 +280,13 @@ class Attachments extends Table {
   DateTimeColumn get addedAt => dateTime()();
 }
 
-@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems])
+@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems, Carpoolings])
 class AppDatabase extends _$AppDatabase {
 
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// En debug, une montée de version efface toutes les tables (pratique en développement).
   /// Surchargé à false dans les tests de migration.
@@ -269,6 +302,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (wipeOnUpgrade) {
         // delete all tables and recreate them on debug mode
+        await customStatement('DROP TABLE IF EXISTS carpoolings');
         await customStatement('DROP TABLE IF EXISTS repair_items');
         await customStatement('DROP TABLE IF EXISTS repairs');
         await customStatement('DROP TABLE IF EXISTS attachments');
@@ -303,6 +337,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7 && to >= 7) {
         await m.createTable(repairs);
         await m.createTable(repairItems);
+      }
+      if (from < 8 && to >= 8) {
+        await m.createTable(carpoolings);
       }
       if (from >= 6 && from < 7 && to >= 7) {
         await m.addColumn(attachments, attachments.kind);

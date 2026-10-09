@@ -165,6 +165,22 @@ class CarProvider extends ChangeNotifier {
     return error;
   }
 
+  Future<void> addCarpoolEntry(TransactionsCompanion transaction, CarpoolingsCompanion carpool) async {
+    await _db.transaction(() async {
+      final transactionId = await _db.into(_db.transactions).insert(transaction);
+      await _db.into(_db.carpoolings).insert(carpool.copyWith(transactionId: Value(transactionId)));
+    });
+    notifyListeners();
+  }
+
+  Future<void> updateCarpoolEntry(int transactionId, TransactionsCompanion transaction, CarpoolingsCompanion carpool) async {
+    await _db.transaction(() async {
+      await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
+      await _db.update(_db.carpoolings).replace(carpool.copyWith(transactionId: Value(transactionId)));
+    });
+    notifyListeners();
+  }
+
   Future<bool> checkDateMileageCorrect(int carId, DateTime date, int kilometers, {int? exceptTransactionId}) async {
     bool error = false;
     final r = await (_db.select(_db.transactions)..where((t) =>

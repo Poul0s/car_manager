@@ -9,6 +9,7 @@
 //   shared_preferences: ^2.2.0
 // ============================================================
 
+import 'package:car_manager/pages/Statistics/CarpoolStats.dart';
 import 'package:car_manager/pages/Statistics/StatCalculator.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -72,6 +73,7 @@ class _StatsPageState extends State<StatsPage> {
   FinancialSummary? _financial;
   FuelSummary?      _fuel;
   DistanceSummary?  _distance;
+  CarpoolSummary?   _carpool;
   bool _loading = true;
 
   @override
@@ -118,6 +120,7 @@ class _StatsPageState extends State<StatsPage> {
       _financial = statSummary.financial;
       _fuel      = statSummary.fuel;
       _distance  = statSummary.distance;
+      _carpool   = statSummary.carpool;
       _loading   = false;
     });
   }
@@ -213,6 +216,8 @@ class _StatsPageState extends State<StatsPage> {
         _Section(id: 'finance',  widget: _buildFinanceCard()),
       if (_distance != null)
         _Section(id: 'distance', widget: _buildDistanceCard()),
+      if (_carpool != null)
+        _Section(id: 'carpool', widget: _buildCarpoolCard()),
       if (_financial != null) ...[
           _Section(id: 'repartition', widget: _buildRepartitionCard()),
           _Section(id: 'expense_category', widget: _buildExpenseCategoryCard()),
@@ -355,6 +360,31 @@ class _StatsPageState extends State<StatsPage> {
     );
   }
 
+  // ─── Card Covoiturage : les passagers ont-ils payé plus que l'essence ? ─────
+  Widget _buildCarpoolCard() {
+    final c = _carpool!;
+    final net = c.net;
+    return _StatCard(
+      sectionId: 'carpool',
+      isFav: _isFav('carpool'),
+      onFavTap: () => _toggleFavorite('carpool'),
+      icon: Icons.people_alt_outlined,
+      iconColor: _kGreen,
+      title: 'Covoiturage',
+      kpis: c.trips == 0
+          ? []
+          : [
+              _KpiData('Gains', '${c.totalGain.toStringAsFixed(0)} €', null),
+              _KpiData('Essence estimée', c.tripsWithCost == 0 ? '—' : '${c.totalFuelCost.toStringAsFixed(0)} €', null),
+              _KpiData('Solde', net == null ? '—' : '${net >= 0 ? '+' : ''}${net.toStringAsFixed(0)} €', null),
+              _KpiData('Trajets', '${c.trips} · ${c.totalKm.toStringAsFixed(0)} km', null),
+            ],
+      chart: c.trips == 0 ? const _NoDataWidget() : _CarpoolBarChart(groups: c.byPassengers),
+      chartHeight: 170,
+      footer: c.trips == 0 ? null : _CarpoolInsight(summary: c),
+    );
+  }
+
   // ─── Card Répartition dépenses ────────────────────────────
   Widget _buildRepartitionCard() {
     final f = _financial!;
@@ -427,6 +457,8 @@ class _StatCard extends StatelessWidget {
   final String title;
   final List<_KpiData> kpis;
   final Widget chart;
+  final double chartHeight;
+  final Widget? footer; // sous le graphique (texte d'analyse...)
 
   const _StatCard({
     required this.sectionId,
@@ -437,6 +469,8 @@ class _StatCard extends StatelessWidget {
     required this.title,
     required this.kpis,
     required this.chart,
+    this.chartHeight = 120,
+    this.footer,
   });
 
   @override
@@ -479,7 +513,11 @@ class _StatCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            SizedBox(height: 120, child: chart),
+            SizedBox(height: chartHeight, child: chart),
+            if (footer != null) ...[
+              const SizedBox(height: 12),
+              footer!,
+            ],
           ],
         ),
       ),
@@ -536,6 +574,129 @@ class _TrendBadge extends StatelessWidget {
           color: isGood ? const Color(0xFF3B6D11) : const Color(0xFFA32D2D),
         ),
       ),
+    );
+  }
+}
+
+// ─── Covoiturage : gain moyen vs essence estimée, par nombre de passagers ────
+class _CarpoolBarChart extends StatelessWidget {
+  final List<CarpoolPassengerGroup> groups;
+  const _CarpoolBarChart({required this.groups});
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) return const _NoDataWidget();
+
+    return BarChart(BarChartData(
+      barGroups: [
+        for (int i = 0; i < groups.length; i++)
+          BarChartGroupData(
+            x: i,
+            barsSpace: 4,
+            barRods: [
+              BarChartRodData(
+                toY: groups[i].avgGain,
+                color: _kGreen,
+                width: 14,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+              ),
+              if (groups[i].avgFuelCost != null)
+                BarChartRodData(
+                  toY: groups[i].avgFuelCost!,
+                  color: _kRed,
+                  width: 14,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                ),
+            ],
+          ),
+      ],
+      gridData: const FlGridData(show: true, drawVerticalLine: false),
+      titlesData: FlTitlesData(
+        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 34,
+            getTitlesWidget: (v, _) {
+              final i = v.toInt();
+              if (i < 0 || i >= groups.length) return const SizedBox();
+              final g = groups[i];
+              return Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('${g.label} pass.\n${g.trips} trajet${g.trips > 1 ? 's' : ''}',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: Colors.grey.shade400)),
+              );
+            },
+          ),
+        ),
+      ),
+      borderData: FlBorderData(show: false),
+      barTouchData: BarTouchData(
+        touchTooltipData: BarTouchTooltipData(
+          getTooltipItem: (group, _, rod, rodIndex) => BarTooltipItem(
+            '${rodIndex == 0 ? 'Gain' : 'Essence'} : ${rod.toY.toStringAsFixed(1)} €',
+            const TextStyle(color: Colors.white, fontSize: 11),
+          ),
+        ),
+      ),
+    ));
+  }
+}
+
+// ─── Covoiturage : légende et conclusion sous le graphique ───
+class _CarpoolInsight extends StatelessWidget {
+  final CarpoolSummary summary;
+  const _CarpoolInsight({required this.summary});
+
+  Widget _legend(Color color, String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final net = s.net;
+    final small = TextStyle(fontSize: 11, color: Colors.grey.shade500);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(spacing: 12, children: [
+          _legend(_kGreen, 'Gain moyen par trajet'),
+          _legend(_kRed, 'Essence estimée par trajet'),
+        ]),
+        const SizedBox(height: 8),
+        if (net != null)
+          Text(
+            net >= 0
+                ? 'Vos passagers vous ont versé ${net.toStringAsFixed(0)} € de plus que l\'essence estimée.'
+                : 'L\'essence estimée a coûté ${(-net).toStringAsFixed(0)} € de plus que ce que vos passagers vous ont versé.',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: net >= 0 ? _kGreen : _kRed),
+          )
+        else
+          Text('Coût de l\'essence inconnu : il faut au moins deux pleins complets avec kilométrage.', style: small),
+        if (s.avgGainPerPassenger != null && s.avgCostPerTrip != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Un passager vous rapporte en moyenne ${s.avgGainPerPassenger!.toStringAsFixed(2)} € par trajet, '
+            'pour ${s.avgCostPerTrip!.toStringAsFixed(2)} € d\'essence'
+            '${s.avgCostPerKm == null ? '' : ' (${s.avgCostPerKm!.toStringAsFixed(3)} €/km)'}.'
+            '${s.breakEvenPassengers == null ? '' : ' Il en faut ${s.breakEvenPassengers} pour couvrir l\'essence.'}',
+            style: small,
+          ),
+        ],
+        if (s.tripsWithoutCost > 0 && s.tripsWithCost > 0) ...[
+          const SizedBox(height: 4),
+          Text('${s.tripsWithoutCost} trajet(s) sans coût d\'essence connu ne sont pas comptés dans le solde.', style: small),
+        ],
+      ],
     );
   }
 }

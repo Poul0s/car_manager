@@ -4433,6 +4433,374 @@ class RepairItemsCompanion extends UpdateCompanion<RepairItem> {
   }
 }
 
+class $CarpoolingsTable extends Carpoolings
+    with TableInfo<$CarpoolingsTable, Carpooling> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CarpoolingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _distanceKmMeta = const VerificationMeta(
+    'distanceKm',
+  );
+  @override
+  late final GeneratedColumn<double> distanceKm = GeneratedColumn<double>(
+    'distance_km',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passengersMeta = const VerificationMeta(
+    'passengers',
+  );
+  @override
+  late final GeneratedColumn<int> passengers = GeneratedColumn<int>(
+    'passengers',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _departureMeta = const VerificationMeta(
+    'departure',
+  );
+  @override
+  late final GeneratedColumn<String> departure = GeneratedColumn<String>(
+    'departure',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 64),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _arrivalMeta = const VerificationMeta(
+    'arrival',
+  );
+  @override
+  late final GeneratedColumn<String> arrival = GeneratedColumn<String>(
+    'arrival',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 64),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    transactionId,
+    distanceKm,
+    passengers,
+    departure,
+    arrival,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'carpoolings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Carpooling> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('distance_km')) {
+      context.handle(
+        _distanceKmMeta,
+        distanceKm.isAcceptableOrUnknown(data['distance_km']!, _distanceKmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_distanceKmMeta);
+    }
+    if (data.containsKey('passengers')) {
+      context.handle(
+        _passengersMeta,
+        passengers.isAcceptableOrUnknown(data['passengers']!, _passengersMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passengersMeta);
+    }
+    if (data.containsKey('departure')) {
+      context.handle(
+        _departureMeta,
+        departure.isAcceptableOrUnknown(data['departure']!, _departureMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_departureMeta);
+    }
+    if (data.containsKey('arrival')) {
+      context.handle(
+        _arrivalMeta,
+        arrival.isAcceptableOrUnknown(data['arrival']!, _arrivalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_arrivalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {transactionId};
+  @override
+  Carpooling map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Carpooling(
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      distanceKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_km'],
+      )!,
+      passengers: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}passengers'],
+      )!,
+      departure: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}departure'],
+      )!,
+      arrival: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}arrival'],
+      )!,
+    );
+  }
+
+  @override
+  $CarpoolingsTable createAlias(String alias) {
+    return $CarpoolingsTable(attachedDatabase, alias);
+  }
+}
+
+class Carpooling extends DataClass implements Insertable<Carpooling> {
+  final int transactionId;
+  final double distanceKm;
+  final int passengers;
+  final String departure;
+  final String arrival;
+  const Carpooling({
+    required this.transactionId,
+    required this.distanceKm,
+    required this.passengers,
+    required this.departure,
+    required this.arrival,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['distance_km'] = Variable<double>(distanceKm);
+    map['passengers'] = Variable<int>(passengers);
+    map['departure'] = Variable<String>(departure);
+    map['arrival'] = Variable<String>(arrival);
+    return map;
+  }
+
+  CarpoolingsCompanion toCompanion(bool nullToAbsent) {
+    return CarpoolingsCompanion(
+      transactionId: Value(transactionId),
+      distanceKm: Value(distanceKm),
+      passengers: Value(passengers),
+      departure: Value(departure),
+      arrival: Value(arrival),
+    );
+  }
+
+  factory Carpooling.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Carpooling(
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      distanceKm: serializer.fromJson<double>(json['distanceKm']),
+      passengers: serializer.fromJson<int>(json['passengers']),
+      departure: serializer.fromJson<String>(json['departure']),
+      arrival: serializer.fromJson<String>(json['arrival']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'transactionId': serializer.toJson<int>(transactionId),
+      'distanceKm': serializer.toJson<double>(distanceKm),
+      'passengers': serializer.toJson<int>(passengers),
+      'departure': serializer.toJson<String>(departure),
+      'arrival': serializer.toJson<String>(arrival),
+    };
+  }
+
+  Carpooling copyWith({
+    int? transactionId,
+    double? distanceKm,
+    int? passengers,
+    String? departure,
+    String? arrival,
+  }) => Carpooling(
+    transactionId: transactionId ?? this.transactionId,
+    distanceKm: distanceKm ?? this.distanceKm,
+    passengers: passengers ?? this.passengers,
+    departure: departure ?? this.departure,
+    arrival: arrival ?? this.arrival,
+  );
+  Carpooling copyWithCompanion(CarpoolingsCompanion data) {
+    return Carpooling(
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      distanceKm: data.distanceKm.present
+          ? data.distanceKm.value
+          : this.distanceKm,
+      passengers: data.passengers.present
+          ? data.passengers.value
+          : this.passengers,
+      departure: data.departure.present ? data.departure.value : this.departure,
+      arrival: data.arrival.present ? data.arrival.value : this.arrival,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Carpooling(')
+          ..write('transactionId: $transactionId, ')
+          ..write('distanceKm: $distanceKm, ')
+          ..write('passengers: $passengers, ')
+          ..write('departure: $departure, ')
+          ..write('arrival: $arrival')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(transactionId, distanceKm, passengers, departure, arrival);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Carpooling &&
+          other.transactionId == this.transactionId &&
+          other.distanceKm == this.distanceKm &&
+          other.passengers == this.passengers &&
+          other.departure == this.departure &&
+          other.arrival == this.arrival);
+}
+
+class CarpoolingsCompanion extends UpdateCompanion<Carpooling> {
+  final Value<int> transactionId;
+  final Value<double> distanceKm;
+  final Value<int> passengers;
+  final Value<String> departure;
+  final Value<String> arrival;
+  const CarpoolingsCompanion({
+    this.transactionId = const Value.absent(),
+    this.distanceKm = const Value.absent(),
+    this.passengers = const Value.absent(),
+    this.departure = const Value.absent(),
+    this.arrival = const Value.absent(),
+  });
+  CarpoolingsCompanion.insert({
+    this.transactionId = const Value.absent(),
+    required double distanceKm,
+    required int passengers,
+    required String departure,
+    required String arrival,
+  }) : distanceKm = Value(distanceKm),
+       passengers = Value(passengers),
+       departure = Value(departure),
+       arrival = Value(arrival);
+  static Insertable<Carpooling> custom({
+    Expression<int>? transactionId,
+    Expression<double>? distanceKm,
+    Expression<int>? passengers,
+    Expression<String>? departure,
+    Expression<String>? arrival,
+  }) {
+    return RawValuesInsertable({
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (distanceKm != null) 'distance_km': distanceKm,
+      if (passengers != null) 'passengers': passengers,
+      if (departure != null) 'departure': departure,
+      if (arrival != null) 'arrival': arrival,
+    });
+  }
+
+  CarpoolingsCompanion copyWith({
+    Value<int>? transactionId,
+    Value<double>? distanceKm,
+    Value<int>? passengers,
+    Value<String>? departure,
+    Value<String>? arrival,
+  }) {
+    return CarpoolingsCompanion(
+      transactionId: transactionId ?? this.transactionId,
+      distanceKm: distanceKm ?? this.distanceKm,
+      passengers: passengers ?? this.passengers,
+      departure: departure ?? this.departure,
+      arrival: arrival ?? this.arrival,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (distanceKm.present) {
+      map['distance_km'] = Variable<double>(distanceKm.value);
+    }
+    if (passengers.present) {
+      map['passengers'] = Variable<int>(passengers.value);
+    }
+    if (departure.present) {
+      map['departure'] = Variable<String>(departure.value);
+    }
+    if (arrival.present) {
+      map['arrival'] = Variable<String>(arrival.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CarpoolingsCompanion(')
+          ..write('transactionId: $transactionId, ')
+          ..write('distanceKm: $distanceKm, ')
+          ..write('passengers: $passengers, ')
+          ..write('departure: $departure, ')
+          ..write('arrival: $arrival')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4448,6 +4816,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AttachmentsTable attachments = $AttachmentsTable(this);
   late final $RepairsTable repairs = $RepairsTable(this);
   late final $RepairItemsTable repairItems = $RepairItemsTable(this);
+  late final $CarpoolingsTable carpoolings = $CarpoolingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4463,6 +4832,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attachments,
     repairs,
     repairItems,
+    carpoolings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4605,6 +4975,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('repair_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('carpoolings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('carpoolings', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -5200,6 +5584,27 @@ final class $$TransactionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CarpoolingsTable, List<Carpooling>>
+  _carpoolingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.carpoolings,
+    aliasName: $_aliasNameGenerator(
+      db.transactions.id,
+      db.carpoolings.transactionId,
+    ),
+  );
+
+  $$CarpoolingsTableProcessedTableManager get carpoolingsRefs {
+    final manager = $$CarpoolingsTableTableManager(
+      $_db,
+      $_db.carpoolings,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_carpoolingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -5400,6 +5805,31 @@ class $$TransactionsTableFilterComposer
           }) => $$RepairItemsTableFilterComposer(
             $db: $db,
             $table: $db.repairItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> carpoolingsRefs(
+    Expression<bool> Function($$CarpoolingsTableFilterComposer f) f,
+  ) {
+    final $$CarpoolingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.carpoolings,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarpoolingsTableFilterComposer(
+            $db: $db,
+            $table: $db.carpoolings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5666,6 +6096,31 @@ class $$TransactionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> carpoolingsRefs<T extends Object>(
+    Expression<T> Function($$CarpoolingsTableAnnotationComposer a) f,
+  ) {
+    final $$CarpoolingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.carpoolings,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarpoolingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.carpoolings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -5689,6 +6144,7 @@ class $$TransactionsTableTableManager
             bool attachmentsRefs,
             bool repairsRefs,
             bool repairItemsRefs,
+            bool carpoolingsRefs,
           })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
@@ -5751,6 +6207,7 @@ class $$TransactionsTableTableManager
                 attachmentsRefs = false,
                 repairsRefs = false,
                 repairItemsRefs = false,
+                carpoolingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5761,6 +6218,7 @@ class $$TransactionsTableTableManager
                     if (attachmentsRefs) db.attachments,
                     if (repairsRefs) db.repairs,
                     if (repairItemsRefs) db.repairItems,
+                    if (carpoolingsRefs) db.carpoolings,
                   ],
                   addJoins:
                       <
@@ -5924,6 +6382,27 @@ class $$TransactionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (carpoolingsRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          Carpooling
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._carpoolingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).carpoolingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5952,6 +6431,7 @@ typedef $$TransactionsTableProcessedTableManager =
         bool attachmentsRefs,
         bool repairsRefs,
         bool repairItemsRefs,
+        bool carpoolingsRefs,
       })
     >;
 typedef $$FuelHistoryTableCreateCompanionBuilder =
@@ -9006,6 +9486,323 @@ typedef $$RepairItemsTableProcessedTableManager =
       RepairItem,
       PrefetchHooks Function({bool transactionId})
     >;
+typedef $$CarpoolingsTableCreateCompanionBuilder =
+    CarpoolingsCompanion Function({
+      Value<int> transactionId,
+      required double distanceKm,
+      required int passengers,
+      required String departure,
+      required String arrival,
+    });
+typedef $$CarpoolingsTableUpdateCompanionBuilder =
+    CarpoolingsCompanion Function({
+      Value<int> transactionId,
+      Value<double> distanceKm,
+      Value<int> passengers,
+      Value<String> departure,
+      Value<String> arrival,
+    });
+
+final class $$CarpoolingsTableReferences
+    extends BaseReferences<_$AppDatabase, $CarpoolingsTable, Carpooling> {
+  $$CarpoolingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(db.carpoolings.transactionId, db.transactions.id),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CarpoolingsTableFilterComposer
+    extends Composer<_$AppDatabase, $CarpoolingsTable> {
+  $$CarpoolingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get passengers => $composableBuilder(
+    column: $table.passengers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get departure => $composableBuilder(
+    column: $table.departure,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get arrival => $composableBuilder(
+    column: $table.arrival,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CarpoolingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CarpoolingsTable> {
+  $$CarpoolingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get passengers => $composableBuilder(
+    column: $table.passengers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get departure => $composableBuilder(
+    column: $table.departure,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get arrival => $composableBuilder(
+    column: $table.arrival,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CarpoolingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CarpoolingsTable> {
+  $$CarpoolingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get passengers => $composableBuilder(
+    column: $table.passengers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get departure =>
+      $composableBuilder(column: $table.departure, builder: (column) => column);
+
+  GeneratedColumn<String> get arrival =>
+      $composableBuilder(column: $table.arrival, builder: (column) => column);
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CarpoolingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CarpoolingsTable,
+          Carpooling,
+          $$CarpoolingsTableFilterComposer,
+          $$CarpoolingsTableOrderingComposer,
+          $$CarpoolingsTableAnnotationComposer,
+          $$CarpoolingsTableCreateCompanionBuilder,
+          $$CarpoolingsTableUpdateCompanionBuilder,
+          (Carpooling, $$CarpoolingsTableReferences),
+          Carpooling,
+          PrefetchHooks Function({bool transactionId})
+        > {
+  $$CarpoolingsTableTableManager(_$AppDatabase db, $CarpoolingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CarpoolingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CarpoolingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CarpoolingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                Value<double> distanceKm = const Value.absent(),
+                Value<int> passengers = const Value.absent(),
+                Value<String> departure = const Value.absent(),
+                Value<String> arrival = const Value.absent(),
+              }) => CarpoolingsCompanion(
+                transactionId: transactionId,
+                distanceKm: distanceKm,
+                passengers: passengers,
+                departure: departure,
+                arrival: arrival,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                required double distanceKm,
+                required int passengers,
+                required String departure,
+                required String arrival,
+              }) => CarpoolingsCompanion.insert(
+                transactionId: transactionId,
+                distanceKm: distanceKm,
+                passengers: passengers,
+                departure: departure,
+                arrival: arrival,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CarpoolingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (transactionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.transactionId,
+                                referencedTable: $$CarpoolingsTableReferences
+                                    ._transactionIdTable(db),
+                                referencedColumn: $$CarpoolingsTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CarpoolingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CarpoolingsTable,
+      Carpooling,
+      $$CarpoolingsTableFilterComposer,
+      $$CarpoolingsTableOrderingComposer,
+      $$CarpoolingsTableAnnotationComposer,
+      $$CarpoolingsTableCreateCompanionBuilder,
+      $$CarpoolingsTableUpdateCompanionBuilder,
+      (Carpooling, $$CarpoolingsTableReferences),
+      Carpooling,
+      PrefetchHooks Function({bool transactionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9029,4 +9826,6 @@ class $AppDatabaseManager {
       $$RepairsTableTableManager(_db, _db.repairs);
   $$RepairItemsTableTableManager get repairItems =>
       $$RepairItemsTableTableManager(_db, _db.repairItems);
+  $$CarpoolingsTableTableManager get carpoolings =>
+      $$CarpoolingsTableTableManager(_db, _db.carpoolings);
 }

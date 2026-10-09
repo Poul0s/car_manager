@@ -37,6 +37,10 @@ class CarService {
             _db.repairs,
             _db.repairs.transactionId.equalsExp(_db.transactions.id),
           ),
+          leftOuterJoin(
+            _db.carpoolings,
+            _db.carpoolings.transactionId.equalsExp(_db.transactions.id),
+          ),
       // ... ici ajouter pour autre type
 
         ])..where(filter)..orderBy([
@@ -50,6 +54,7 @@ class CarService {
       final maintenance = row.readTableOrNull(_db.maintenances);
       final insuranceHist = row.readTableOrNull(_db.insuranceHistory);
       final repair = row.readTableOrNull(_db.repairs);
+      final carpool = row.readTableOrNull(_db.carpoolings);
       // ... ici ajouter pour autre type
 
       if (fuel != null) {
@@ -58,6 +63,7 @@ class CarService {
       if (maintenance != null) return MaintenanceTransaction(transaction, maintenance);
       if (insuranceHist != null) return InsuranceTransaction(transaction, insuranceHist);
       if (repair != null) return RepairTransaction(transaction, repair);
+      if (carpool != null) return CarpoolTransaction(transaction, carpool);
       // ... ici ajouter pour autre type
       return RawTransaction(transaction);
     }).toList();
@@ -189,6 +195,54 @@ class CarService {
     return r.map((row) => RepairTransaction(row.readTable(_db.transactions), row.readTable(_db.repairs))).toList();
   }
 
+  Future<List<CarpoolTransaction>> getCarCarpoolHistory(int carId) async {
+    final r = await (_db.select(_db.carpoolings).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.carpoolings.transactionId))
+    ])..where(_db.transactions.carId.equals(carId))..orderBy([OrderingTerm.desc(_db.transactions.date), OrderingTerm.desc(_db.transactions.id)])).get();
+
+    return r.map((row) => CarpoolTransaction(row.readTable(_db.transactions), row.readTable(_db.carpoolings))).toList();
+  }
+
+  /// Trajets de covoiturage distincts (départ → arrivée) déjà effectués, du plus récent au plus ancien, pour aider à la saisie.
+  /// Toutes voitures confondues : un trajet habituel ne dépend pas du véhicule.
+  Future<List<CarpoolRoute>> getRecentCarpoolRoutes({int limit = 8}) async {
+    final r = await (_db.select(_db.carpoolings).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.carpoolings.transactionId))
+    ])..orderBy([OrderingTerm.desc(_db.transactions.date), OrderingTerm.desc(_db.transactions.id)])).get();
+
+    final routes = <String, CarpoolRoute>{};
+    for (final row in r) {
+      final carpool = row.readTable(_db.carpoolings);
+      final date = row.readTable(_db.transactions).date;
+      final key = '${carpool.departure.toLowerCase()}→${carpool.arrival.toLowerCase()}';
+      final known = routes[key];
+      if (known == null) {
+        // la première rencontrée est la plus récente : sa distance et son nombre de passagers servent de préremplissage
+        routes[key] = CarpoolRoute(departure: carpool.departure, arrival: carpool.arrival, distanceKm: carpool.distanceKm, passengers: carpool.passengers, lastDate: date, count: 1);
+      } else {
+        routes[key] = known.withOneMoreTrip();
+      }
+    }
+    return routes.values.take(limit).toList();
+  }
+
+  /// Tous les lieux déjà saisis (départs et arrivées), du plus récemment utilisé au plus ancien, sans doublon.
+  Future<List<String>> getKnownCarpoolPlaces() async {
+    final r = await (_db.select(_db.carpoolings).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.carpoolings.transactionId))
+    ])..orderBy([OrderingTerm.desc(_db.transactions.date), OrderingTerm.desc(_db.transactions.id)])).get();
+
+    final seen = <String>{};
+    final places = <String>[];
+    for (final row in r) {
+      final carpool = row.readTable(_db.carpoolings);
+      for (final place in [carpool.arrival, carpool.departure]) {
+        if (seen.add(place.toLowerCase())) places.add(place);
+      }
+    }
+    return places;
+  }
+
   Future<List<RepairItem>> getRepairItems(int transactionId) {
     return (_db.select(_db.repairItems)..where((i) => i.transactionId.equals(transactionId))..orderBy([(i) => OrderingTerm.asc(i.id)])).get();
   }
@@ -197,4 +251,19 @@ class CarService {
     final r = await (_db.select(_db.insurance)..where((i) => i.carId.equals(carId))..orderBy([(i) => OrderingTerm.desc(i.active), (i) => OrderingTerm.desc(i.lastPayment)])).get();
     return r;
   }
+}
+
+/// Trajet de covoiturage déjà effectué (suggestion de saisie).
+class CarpoolRoute {
+  final String departure;
+  final String arrival;
+  final double distanceKm;
+  final int passengers;
+  final DateTime lastDate;
+  final int count;
+
+  const CarpoolRoute({required this.departure, required this.arrival, required this.distanceKm, required this.passengers, required this.lastDate, required this.count});
+
+  CarpoolRoute withOneMoreTrip() =>
+      CarpoolRoute(departure: departure, arrival: arrival, distanceKm: distanceKm, passengers: passengers, lastDate: lastDate, count: count + 1);
 }

@@ -25,6 +25,7 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
         'fuel' => await carProvider.reader.getCarFuelHistory(widget.car.id),
         'maintenance' => await carProvider.reader.getCarMaintenanceHistory(widget.car.id, null),
         'repair' => await carProvider.reader.getCarRepairHistory(widget.car.id),
+        'carpooling' => await carProvider.reader.getCarCarpoolHistory(widget.car.id),
         // ... complete transac
         _ => await carProvider.reader.getCarTransactions(widget.car.id),
       };
@@ -83,6 +84,14 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                           } else {
                             Navigator.pushNamed(context, '/special/insuranceList', arguments: widget.car);
                           }
+                        },
+                      ),
+                      CarpoolTransaction(:final carpool) => ListTile(
+                        leading: const Icon(Icons.people, color: Colors.green),
+                        title: Text('Covoiturage ${carpool.departure} → ${carpool.arrival} - +${transaction.transaction.price}€'),
+                        subtitle: Text('${DateFormat('dd/MM/yyyy').format(transaction.transaction.date)} - ${carpool.passengers} passager${carpool.passengers > 1 ? "s" : ""} - ${carpool.distanceKm % 1 == 0 ? carpool.distanceKm.toStringAsFixed(0) : carpool.distanceKm}km'),
+                        onTap: () {
+                          Navigator.pushNamed(context, '/transaction/carpooling', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
                         },
                       ),
                       RepairTransaction(:final repair) => ListTile(

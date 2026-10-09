@@ -1,3 +1,5 @@
+import 'package:car_manager/pages/Statistics/CarpoolStats.dart';
+
 /// Point d'une courbe (axe X = date, axe Y = valeur)
 class ChartPoint {
   DateTime date;
@@ -66,10 +68,12 @@ class StatsSummary {
   final FinancialSummary financial;
   final FuelSummary fuel;
   final DistanceSummary distance;
+  final CarpoolSummary carpool;
 
   const StatsSummary({
     required this.financial,
     required this.fuel,
     required this.distance,
+    this.carpool = CarpoolSummary.empty,
   });
 }

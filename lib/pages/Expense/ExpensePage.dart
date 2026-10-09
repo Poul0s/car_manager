@@ -23,7 +23,7 @@ class _ExpensePageState extends State<ExpensePage> {
   ];
 
   final List<Map<String, dynamic>> gains = [
-    {'icon': Icons.people, 'label': 'Covoiturage', 'color': Colors.green},
+    {'icon': Icons.people, 'label': 'Covoiturage', 'color': Colors.green, 'category': 'carpooling'},
     {'icon': Icons.card_giftcard, 'label': 'Prime essence', 'color': Colors.teal},
     {'icon': Icons.monetization_on, 'label': 'Bonus', 'color': Colors.amber},
   ];

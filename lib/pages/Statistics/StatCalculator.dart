@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:car_manager/pages/Statistics/CarpoolStats.dart';
 import 'package:car_manager/pages/Statistics/StatsModel.dart';
 import 'package:car_manager/database.dart';
 import 'package:flutter/foundation.dart';
@@ -200,16 +201,20 @@ DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe in
 FinancialSummary calculateFinancialSummarySync(List<TransactionWithDetails> transactions, DateTime from, DateTime to) =>
     _calculateFinancialSummary(_transacParam(transactions, from, to));
 
+CarpoolSummary _calculateCarpoolSummary(_transacParam args) => calculateCarpoolSummary(args.transactions);
+
 Future<StatsSummary> calculateStatsSummary(List<TransactionWithDetails> transactions, DateTime from, DateTime to) async {
   var results = await Future.wait([
     compute(_calculateFinancialSummary, _transacParam(transactions, from, to)),
     compute(_calculateFuelSummary, _transacParam(transactions.whereType<FuelTransaction>().toList(), from, to)),
-    compute(_calculateDistanceSummary, _transacParam(transactions, from, to))
+    compute(_calculateDistanceSummary, _transacParam(transactions, from, to)),
+    compute(_calculateCarpoolSummary, _transacParam(transactions, from, to))
   ]);
 
   return StatsSummary(
     financial: results[0] as FinancialSummary,
     fuel: results[1] as FuelSummary,
-    distance: results[2] as DistanceSummary
+    distance: results[2] as DistanceSummary,
+    carpool: results[3] as CarpoolSummary
   );
 }
