@@ -30,7 +30,7 @@ class _InsuranceListPageState extends State<InsuranceListPage> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(child: Text('Erreur : ${snapshot.error}'));
         }
         
         final insurances = snapshot.data ?? [];

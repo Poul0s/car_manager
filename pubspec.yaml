@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter # textes standards (sélecteur de date, boutons, page des licences) en français
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -78,6 +80,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - LICENSE          # licence du code source, ajoutée à la page « Licences »
+    - docs/legal/      # documents juridiques affichés dans l'application (mêmes fichiers que pour les pages web)
 
   # To add assets to your application, add an assets section, like this:
   # assets:

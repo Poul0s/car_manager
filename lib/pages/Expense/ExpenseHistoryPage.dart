@@ -39,7 +39,7 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(child: Text('Erreur : ${snapshot.error}'));
         }
         
         final transactions = snapshot.data ?? [];

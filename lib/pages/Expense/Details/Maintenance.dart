@@ -288,7 +288,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _submitForm,
-                child: const Text('Save'),
+                child: const Text('Enregistrer'),
               ),
                if (widget.transaction != null) ...[
                 const SizedBox(height: 16),

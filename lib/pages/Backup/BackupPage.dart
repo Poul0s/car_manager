@@ -1,3 +1,4 @@
+import 'package:car_manager/pages/Backup/DriveConsentDialog.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:car_manager/services/backup/backup_destination.dart';
 import 'package:car_manager/services/backup/backup_scheduler.dart';
@@ -70,6 +71,8 @@ class _BackupPageState extends State<BackupPage> {
       folderUri = picked.uri;
       folderName = picked.name;
     } else if (type == BackupDestinationType.drive) {
+      if (!await showDriveConsentDialog(context)) return; // information préalable : l'utilisateur doit savoir ce qui part chez Google
+      if (!mounted) return;
       try {
         final token = await _busy('Connexion à Google...', () => DriveAuth.accessToken(interactive: true));
         if (token == null) {
@@ -429,7 +432,7 @@ class _BackupPageState extends State<BackupPage> {
                     Text('Restauration', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
-                      'Restaurer remplace toutes vos données actuelles. Pour ajouter les données d\'un fichier aux vôtres, utilisez « Import data » du menu.',
+                      'Restaurer remplace toutes vos données actuelles. Pour ajouter les données d\'un fichier aux vôtres, utilisez « Importer des données » du menu.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),

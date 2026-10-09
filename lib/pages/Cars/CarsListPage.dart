@@ -37,7 +37,7 @@ class _CarsListPageState extends State<CarsListPage> {
                 final car = carProvider.cars[index];
                 return ListTile(
                   title: Text('${car.brand} - ${car.licensePlate}'),
-                  subtitle: Text('Model: ${car.model ?? "N/A"} - Year: ${car.year ?? "N/A"}'),
+                  subtitle: Text('Modèle : ${car.model ?? "N/D"} - Année : ${car.year ?? "N/D"}'),
                   onTap: () {
                     Navigator.pushNamed(context, '/car-detail', arguments: car);
                   },

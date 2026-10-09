@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:car_manager/MainLayout.dart';
+import 'package:car_manager/legal/app_licenses.dart';
 import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/services/attachment_service.dart';
@@ -13,6 +14,7 @@ import 'package:car_manager/services/car_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
@@ -187,6 +189,7 @@ void callbackDispatcher() {
 Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized(); // need it for database initialization
+    registerAppLicenses(); // licence du code source et de l'icône, ajoutées à la page « Licences »
     await Workmanager().initialize(callbackDispatcher); // initialize the background task manager
     await Workmanager().registerPeriodicTask(
       'fr.psalame.car_manager.checkReminders', // unique name
@@ -235,7 +238,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Car Manager',
+      // L'application est en français : les composants standards (sélecteur de date, boutons, page des licences) aussi
+      locale: const Locale('fr', 'FR'),
+      supportedLocales: const [Locale('fr', 'FR')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),

@@ -177,7 +177,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
                     });
                   },
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete'),
+                  label: const Text('Supprimer'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                   ),

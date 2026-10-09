@@ -1,9 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- sauvegarde Google Drive et ouverture des liens de constat (la permission n'existait qu'en debug) -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Permissions ajoutées par le plugin open_filex mais inutiles ici : l'app ouvre ses propres fichiers (FileProvider) et
+         choisit les fichiers / photos via les sélecteurs système, qui n'exigent aucun accès au stockage ni à la photothèque. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <application
-        android:label="car_manager"
+        android:label="Car Manager"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity
