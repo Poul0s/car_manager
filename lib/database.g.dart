@@ -5495,6 +5495,270 @@ class FuelAllowanceHistoryCompanion
   }
 }
 
+class $BonusesTable extends Bonuses with TableInfo<$BonusesTable, BonusData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BonusesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 64),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [transactionId, title, description];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bonuses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BonusData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {transactionId};
+  @override
+  BonusData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BonusData(
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+    );
+  }
+
+  @override
+  $BonusesTable createAlias(String alias) {
+    return $BonusesTable(attachedDatabase, alias);
+  }
+}
+
+class BonusData extends DataClass implements Insertable<BonusData> {
+  final int transactionId;
+  final String title;
+  final String description;
+  const BonusData({
+    required this.transactionId,
+    required this.title,
+    required this.description,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    return map;
+  }
+
+  BonusesCompanion toCompanion(bool nullToAbsent) {
+    return BonusesCompanion(
+      transactionId: Value(transactionId),
+      title: Value(title),
+      description: Value(description),
+    );
+  }
+
+  factory BonusData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BonusData(
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'transactionId': serializer.toJson<int>(transactionId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+    };
+  }
+
+  BonusData copyWith({
+    int? transactionId,
+    String? title,
+    String? description,
+  }) => BonusData(
+    transactionId: transactionId ?? this.transactionId,
+    title: title ?? this.title,
+    description: description ?? this.description,
+  );
+  BonusData copyWithCompanion(BonusesCompanion data) {
+    return BonusData(
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BonusData(')
+          ..write('transactionId: $transactionId, ')
+          ..write('title: $title, ')
+          ..write('description: $description')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(transactionId, title, description);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BonusData &&
+          other.transactionId == this.transactionId &&
+          other.title == this.title &&
+          other.description == this.description);
+}
+
+class BonusesCompanion extends UpdateCompanion<BonusData> {
+  final Value<int> transactionId;
+  final Value<String> title;
+  final Value<String> description;
+  const BonusesCompanion({
+    this.transactionId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+  });
+  BonusesCompanion.insert({
+    this.transactionId = const Value.absent(),
+    required String title,
+    this.description = const Value.absent(),
+  }) : title = Value(title);
+  static Insertable<BonusData> custom({
+    Expression<int>? transactionId,
+    Expression<String>? title,
+    Expression<String>? description,
+  }) {
+    return RawValuesInsertable({
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+    });
+  }
+
+  BonusesCompanion copyWith({
+    Value<int>? transactionId,
+    Value<String>? title,
+    Value<String>? description,
+  }) {
+    return BonusesCompanion(
+      transactionId: transactionId ?? this.transactionId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BonusesCompanion(')
+          ..write('transactionId: $transactionId, ')
+          ..write('title: $title, ')
+          ..write('description: $description')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5514,6 +5778,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FuelAllowancesTable fuelAllowances = $FuelAllowancesTable(this);
   late final $FuelAllowanceHistoryTable fuelAllowanceHistory =
       $FuelAllowanceHistoryTable(this);
+  late final $BonusesTable bonuses = $BonusesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5532,6 +5797,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     carpoolings,
     fuelAllowances,
     fuelAllowanceHistory,
+    bonuses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5730,6 +5996,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('fuel_allowance_history', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bonuses', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('bonuses', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -6475,6 +6755,28 @@ final class $$TransactionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BonusesTable, List<BonusData>> _bonusesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.bonuses,
+    aliasName: $_aliasNameGenerator(
+      db.transactions.id,
+      db.bonuses.transactionId,
+    ),
+  );
+
+  $$BonusesTableProcessedTableManager get bonusesRefs {
+    final manager = $$BonusesTableTableManager(
+      $_db,
+      $_db.bonuses,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_bonusesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -6725,6 +7027,31 @@ class $$TransactionsTableFilterComposer
           }) => $$FuelAllowanceHistoryTableFilterComposer(
             $db: $db,
             $table: $db.fuelAllowanceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> bonusesRefs(
+    Expression<bool> Function($$BonusesTableFilterComposer f) f,
+  ) {
+    final $$BonusesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bonuses,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BonusesTableFilterComposer(
+            $db: $db,
+            $table: $db.bonuses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7042,6 +7369,31 @@ class $$TransactionsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> bonusesRefs<T extends Object>(
+    Expression<T> Function($$BonusesTableAnnotationComposer a) f,
+  ) {
+    final $$BonusesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bonuses,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BonusesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bonuses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -7067,6 +7419,7 @@ class $$TransactionsTableTableManager
             bool repairItemsRefs,
             bool carpoolingsRefs,
             bool fuelAllowanceHistoryRefs,
+            bool bonusesRefs,
           })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
@@ -7131,6 +7484,7 @@ class $$TransactionsTableTableManager
                 repairItemsRefs = false,
                 carpoolingsRefs = false,
                 fuelAllowanceHistoryRefs = false,
+                bonusesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7143,6 +7497,7 @@ class $$TransactionsTableTableManager
                     if (repairItemsRefs) db.repairItems,
                     if (carpoolingsRefs) db.carpoolings,
                     if (fuelAllowanceHistoryRefs) db.fuelAllowanceHistory,
+                    if (bonusesRefs) db.bonuses,
                   ],
                   addJoins:
                       <
@@ -7348,6 +7703,27 @@ class $$TransactionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (bonusesRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          BonusData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._bonusesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).bonusesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7378,6 +7754,7 @@ typedef $$TransactionsTableProcessedTableManager =
         bool repairItemsRefs,
         bool carpoolingsRefs,
         bool fuelAllowanceHistoryRefs,
+        bool bonusesRefs,
       })
     >;
 typedef $$FuelHistoryTableCreateCompanionBuilder =
@@ -11589,6 +11966,283 @@ typedef $$FuelAllowanceHistoryTableProcessedTableManager =
       FuelAllowanceHistoryData,
       PrefetchHooks Function({bool transactionId, bool allowanceId})
     >;
+typedef $$BonusesTableCreateCompanionBuilder =
+    BonusesCompanion Function({
+      Value<int> transactionId,
+      required String title,
+      Value<String> description,
+    });
+typedef $$BonusesTableUpdateCompanionBuilder =
+    BonusesCompanion Function({
+      Value<int> transactionId,
+      Value<String> title,
+      Value<String> description,
+    });
+
+final class $$BonusesTableReferences
+    extends BaseReferences<_$AppDatabase, $BonusesTable, BonusData> {
+  $$BonusesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(db.bonuses.transactionId, db.transactions.id),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BonusesTableFilterComposer
+    extends Composer<_$AppDatabase, $BonusesTable> {
+  $$BonusesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BonusesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BonusesTable> {
+  $$BonusesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BonusesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BonusesTable> {
+  $$BonusesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BonusesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BonusesTable,
+          BonusData,
+          $$BonusesTableFilterComposer,
+          $$BonusesTableOrderingComposer,
+          $$BonusesTableAnnotationComposer,
+          $$BonusesTableCreateCompanionBuilder,
+          $$BonusesTableUpdateCompanionBuilder,
+          (BonusData, $$BonusesTableReferences),
+          BonusData,
+          PrefetchHooks Function({bool transactionId})
+        > {
+  $$BonusesTableTableManager(_$AppDatabase db, $BonusesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BonusesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BonusesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BonusesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
+              }) => BonusesCompanion(
+                transactionId: transactionId,
+                title: title,
+                description: description,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                required String title,
+                Value<String> description = const Value.absent(),
+              }) => BonusesCompanion.insert(
+                transactionId: transactionId,
+                title: title,
+                description: description,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BonusesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (transactionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.transactionId,
+                                referencedTable: $$BonusesTableReferences
+                                    ._transactionIdTable(db),
+                                referencedColumn: $$BonusesTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BonusesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BonusesTable,
+      BonusData,
+      $$BonusesTableFilterComposer,
+      $$BonusesTableOrderingComposer,
+      $$BonusesTableAnnotationComposer,
+      $$BonusesTableCreateCompanionBuilder,
+      $$BonusesTableUpdateCompanionBuilder,
+      (BonusData, $$BonusesTableReferences),
+      BonusData,
+      PrefetchHooks Function({bool transactionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11618,4 +12272,6 @@ class $AppDatabaseManager {
       $$FuelAllowancesTableTableManager(_db, _db.fuelAllowances);
   $$FuelAllowanceHistoryTableTableManager get fuelAllowanceHistory =>
       $$FuelAllowanceHistoryTableTableManager(_db, _db.fuelAllowanceHistory);
+  $$BonusesTableTableManager get bonuses =>
+      $$BonusesTableTableManager(_db, _db.bonuses);
 }

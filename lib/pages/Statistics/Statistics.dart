@@ -943,6 +943,7 @@ class _BarChartWidget extends StatelessWidget {
     'insurance': 'Assurance',
     'repair': 'Réparation',
     'fuel_allowance': 'Prime essence',
+    'bonus': 'Bonus',
     'other':    'Autre',
   };
 
@@ -1019,6 +1020,7 @@ class _PieChartWidget extends StatelessWidget {
     'insurance': 'Assurance',
     'repair': 'Réparation',
     'fuel_allowance': 'Prime essence',
+    'bonus': 'Bonus',
     'other':    'Autre',
   };
 

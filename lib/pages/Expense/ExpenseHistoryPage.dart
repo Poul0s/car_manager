@@ -26,6 +26,7 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
         'maintenance' => await carProvider.reader.getCarMaintenanceHistory(widget.car.id, null),
         'repair' => await carProvider.reader.getCarRepairHistory(widget.car.id),
         'carpooling' => await carProvider.reader.getCarCarpoolHistory(widget.car.id),
+        'bonus' => await carProvider.reader.getCarBonusHistory(widget.car.id),
         // ... complete transac
         _ => await carProvider.reader.getCarTransactions(widget.car.id),
       };
@@ -84,6 +85,14 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                           } else {
                             Navigator.pushNamed(context, '/special/insuranceList', arguments: widget.car);
                           }
+                        },
+                      ),
+                      BonusTransaction(:final bonus) => ListTile(
+                        leading: const Icon(Icons.monetization_on, color: Colors.amber),
+                        title: Text('Bonus ${bonus.title} - +${transaction.transaction.price}€'),
+                        subtitle: Text(dateFormat.format(transaction.transaction.date)),
+                        onTap: () {
+                          Navigator.pushNamed(context, '/transaction/bonus', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
                         },
                       ),
                       FuelAllowanceTransaction() => ListTile(

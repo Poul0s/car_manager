@@ -16,7 +16,8 @@ import 'package:file_picker/file_picker.dart';
 ///        (toutes ces clés sont facultatives à la lecture)
 ///  - 4 : + covoiturages (transaction de type `carpooling`, détails dans la transaction)
 ///  - 5 : + primes essence (`fuelAllowances`) et leurs versements (transaction de type `fuel_allowance`)
-const int exportFormatVersion = 5;
+///  - 6 : + bonus (transaction de type `bonus`, détails dans la transaction)
+const int exportFormatVersion = 6;
 const String _dataFileName = 'data.json';
 const String _attachmentsDir = 'attachments/';
 
@@ -365,6 +366,9 @@ class ExportService {
                 final insuranceCompanion = transaction.insurance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), insuranceId: Value(mapIdInsurance[transaction.insurance.insuranceId]));
                 await _db.into(_db.insuranceHistory).insert(insuranceCompanion);
               }
+            } else if (transaction is BonusTransaction) {
+              final bonusCompanion = transaction.bonus.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
+              await _db.into(_db.bonuses).insert(bonusCompanion);
             } else if (transaction is FuelAllowanceTransaction) {
               final newAllowanceId = mapIdFuelAllowance[transaction.allowance.allowanceId];
               if (newAllowanceId != null) {

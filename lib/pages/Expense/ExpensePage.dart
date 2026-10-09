@@ -25,7 +25,7 @@ class _ExpensePageState extends State<ExpensePage> {
   final List<Map<String, dynamic>> gains = [
     {'icon': Icons.people, 'label': 'Covoiturage', 'color': Colors.green, 'category': 'carpooling'},
     {'icon': Icons.card_giftcard, 'label': 'Prime essence', 'color': Colors.teal, 'category': 'fuel_allowance'},
-    {'icon': Icons.monetization_on, 'label': 'Bonus', 'color': Colors.amber},
+    {'icon': Icons.monetization_on, 'label': 'Bonus', 'color': Colors.amber, 'category': 'bonus'},
   ];
 
   @override

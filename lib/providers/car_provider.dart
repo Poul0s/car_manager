@@ -182,6 +182,24 @@ class CarProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> addBonusEntry(TransactionsCompanion transaction, BonusesCompanion bonus, {AttachmentDraft? attachmentDraft}) async {
+    await _db.transaction(() async {
+      final transactionId = await _db.into(_db.transactions).insert(transaction);
+      await _db.into(_db.bonuses).insert(bonus.copyWith(transactionId: Value(transactionId)));
+      if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
+    });
+    notifyListeners();
+  }
+
+  Future<void> updateBonusEntry(int transactionId, TransactionsCompanion transaction, BonusesCompanion bonus, {AttachmentDraft? attachmentDraft}) async {
+    await _db.transaction(() async {
+      await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
+      await _db.update(_db.bonuses).replace(bonus.copyWith(transactionId: Value(transactionId)));
+      if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
+    });
+    notifyListeners();
+  }
+
   // ─── Prime essence ─────────────────────────────────────────────
 
   Future<int> addFuelAllowance(FuelAllowancesCompanion allowance) async {

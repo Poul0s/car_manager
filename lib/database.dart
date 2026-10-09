@@ -48,6 +48,8 @@ class TransactionWithDetails {
         return CarpoolTransaction.fromJson(json);
       case 'fuel_allowance':
         return FuelAllowanceTransaction.fromJson(json);
+      case 'bonus':
+        return BonusTransaction.fromJson(json);
       default:
         return RawTransaction.fromJson(json);
     }
@@ -303,6 +305,36 @@ class FuelAllowanceTransaction extends TransactionWithDetails {
   }
 }
 
+/// Bonus : n'importe quel gain ponctuel (prime, remboursement, vente...), décrit librement.
+/// Le prix de la transaction est le montant gagné, sa date le jour du gain.
+@DataClassName('BonusData')
+class Bonuses extends Table {
+  IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  TextColumn get title => text().withLength(max: 64)();
+  TextColumn get description => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
+class BonusTransaction extends TransactionWithDetails {
+  final BonusData bonus;
+  const BonusTransaction(super.transaction, this.bonus);
+
+  @override Map<String, dynamic> toJson() => {
+    'type': 'bonus',
+    'transaction': transaction.toJson(),
+    'bonus': bonus.toJson(),
+  };
+
+  factory BonusTransaction.fromJson(Map<String, dynamic> json) {
+    return BonusTransaction(
+      Transaction.fromJson(json['transaction'] as Map<String, dynamic>),
+      BonusData.fromJson(json['bonus'] as Map<String, dynamic>),
+    );
+  }
+}
+
 /// Rôle d'une pièce jointe : fichier quelconque, photo (accident...) ou constat PDF d'une assurance.
 class AttachmentKind {
   static const String file = 'file';
@@ -324,13 +356,13 @@ class Attachments extends Table {
   DateTimeColumn get addedAt => dateTime()();
 }
 
-@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems, Carpoolings, FuelAllowances, FuelAllowanceHistory])
+@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems, Carpoolings, FuelAllowances, FuelAllowanceHistory, Bonuses])
 class AppDatabase extends _$AppDatabase {
 
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// En debug, une montée de version efface toutes les tables (pratique en développement).
   /// Surchargé à false dans les tests de migration.
@@ -346,6 +378,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (wipeOnUpgrade) {
         // delete all tables and recreate them on debug mode
+        await customStatement('DROP TABLE IF EXISTS bonuses');
         await customStatement('DROP TABLE IF EXISTS fuel_allowance_history');
         await customStatement('DROP TABLE IF EXISTS fuel_allowances');
         await customStatement('DROP TABLE IF EXISTS carpoolings');
@@ -386,6 +419,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 8 && to >= 8) {
         await m.createTable(carpoolings);
+      }
+      if (from < 10 && to >= 10) {
+        await m.createTable(bonuses);
       }
       if (from < 9 && to >= 9) {
         await m.createTable(fuelAllowances);
