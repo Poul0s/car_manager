@@ -33,6 +33,10 @@ class CarService {
             _db.insuranceHistory,
             _db.insuranceHistory.transactionId.equalsExp(_db.transactions.id),
           ),
+          leftOuterJoin(
+            _db.repairs,
+            _db.repairs.transactionId.equalsExp(_db.transactions.id),
+          ),
       // ... ici ajouter pour autre type
 
         ])..where(filter)..orderBy([
@@ -45,6 +49,7 @@ class CarService {
       final fuel = row.readTableOrNull(_db.fuelHistory);
       final maintenance = row.readTableOrNull(_db.maintenances);
       final insuranceHist = row.readTableOrNull(_db.insuranceHistory);
+      final repair = row.readTableOrNull(_db.repairs);
       // ... ici ajouter pour autre type
 
       if (fuel != null) {
@@ -52,6 +57,7 @@ class CarService {
       }
       if (maintenance != null) return MaintenanceTransaction(transaction, maintenance);
       if (insuranceHist != null) return InsuranceTransaction(transaction, insuranceHist);
+      if (repair != null) return RepairTransaction(transaction, repair);
       // ... ici ajouter pour autre type
       return RawTransaction(transaction);
     }).toList();
@@ -173,6 +179,18 @@ class CarService {
     ])..where(_db.transactions.carId.equals(carId) & (insuranceId == null ? Constant(true) : _db.insuranceHistory.insuranceId.equals(insuranceId)))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
 
     return r.map((row) => InsuranceTransaction(row.readTable(_db.transactions), row.readTable(_db.insuranceHistory))).toList();
+  }
+
+  Future<List<RepairTransaction>> getCarRepairHistory(int carId) async {
+    final r = await (_db.select(_db.repairs).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.repairs.transactionId))
+    ])..where(_db.transactions.carId.equals(carId))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
+
+    return r.map((row) => RepairTransaction(row.readTable(_db.transactions), row.readTable(_db.repairs))).toList();
+  }
+
+  Future<List<RepairItem>> getRepairItems(int transactionId) {
+    return (_db.select(_db.repairItems)..where((i) => i.transactionId.equals(transactionId))..orderBy([(i) => OrderingTerm.asc(i.id)])).get();
   }
 
   Future<List<InsuranceData>> getCarInsurances(int carId) async {

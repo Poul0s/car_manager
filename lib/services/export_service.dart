@@ -11,7 +11,9 @@ import 'package:file_picker/file_picker.dart';
 /// Version du format d'export.
 ///  - 1 : un simple fichier JSON (sans pièces jointes)
 ///  - 2 : archive zip = `data.json` + dossier `attachments/` (une entrée par pièce jointe)
-const int exportFormatVersion = 2;
+///  - 3 : + réparations (`repairItems`), type des pièces jointes, infos de constat des assurances
+///        (toutes ces clés sont facultatives à la lecture)
+const int exportFormatVersion = 3;
 const String _dataFileName = 'data.json';
 const String _attachmentsDir = 'attachments/';
 
@@ -22,8 +24,9 @@ class ImportedAttachment {
   final String fileName;
   final String storedName; // nom de l'entrée dans l'archive, sous attachments/
   final DateTime? addedAt;
+  final String kind;
 
-  const ImportedAttachment({this.transactionId, this.insuranceId, required this.fileName, required this.storedName, this.addedAt});
+  const ImportedAttachment({this.transactionId, this.insuranceId, required this.fileName, required this.storedName, this.addedAt, this.kind = AttachmentKind.file});
 
   static ImportedAttachment? tryParse(dynamic raw) {
     if (raw is! Map) return null;
@@ -47,6 +50,8 @@ class ImportedAttachment {
       fileName: fileName,
       storedName: storedName,
       addedAt: addedAt,
+      // exports antérieurs à la v3 : pas de type ; type inconnu : fichier simple
+      kind: const {AttachmentKind.file, AttachmentKind.photo, AttachmentKind.claim}.contains(raw['kind']) ? raw['kind'] as String : AttachmentKind.file,
     );
   }
 }
@@ -66,6 +71,7 @@ class ExportFormat {
   List<Car> cars;
   List<TransactionWithDetails> transactions;
   List<InsuranceData> insurances;
+  List<RepairItem> repairItems;
   List<Attachment> attachments; // export : pièces jointes dont le fichier existe
   List<ImportedAttachment> importedAttachments = []; // import : métadonnées lues
 
@@ -73,6 +79,7 @@ class ExportFormat {
     required this.cars,
     required this.transactions,
     required this.insurances,
+    this.repairItems = const [],
     this.attachments = const [],
   });
 
@@ -80,6 +87,7 @@ class ExportFormat {
     : cars = (json['cars'] as List).map((e) => Car.fromJson(e)).toList(),
       transactions = (json['transactions'] as List).map((e) => TransactionWithDetails.fromJson(e)).toList(),
       insurances = _parseInsurances(json['insurances']),
+      repairItems = _parseRepairItems(json['repairItems']),
       attachments = const [],
       importedAttachments = _parseAttachments(json['attachments']);
 
@@ -112,6 +120,28 @@ class ExportFormat {
     return result;
   }
 
+  /// Lignes de réparation : champs manquants remplacés par des valeurs par défaut,
+  /// entrée sans id ni transaction ignorée.
+  static List<RepairItem> _parseRepairItems(dynamic raw) {
+    if (raw is! List) return [];
+    final result = <RepairItem>[];
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final json = Map<String, dynamic>.from(entry);
+      if (json['id'] == null || json['transactionId'] == null) continue;
+      json['label'] = (json['label'] ?? 'Poste').toString();
+      if ((json['label'] as String).length > 128) json['label'] = (json['label'] as String).substring(0, 128);
+      json['price'] ??= 0.0;
+      json['paid'] ??= true;
+      try {
+        result.add(RepairItem.fromJson(json));
+      } catch (_) {
+        // entrée corrompue : on l'ignore
+      }
+    }
+    return result;
+  }
+
   static List<ImportedAttachment> _parseAttachments(dynamic raw) {
     if (raw is! List) return [];
     return raw.map(ImportedAttachment.tryParse).whereType<ImportedAttachment>().toList();
@@ -121,6 +151,7 @@ class ExportFormat {
     'cars': cars.map((e) => e.toJson()).toList(),
     'transactions': transactions.map((e) => e.toJson()).toList(),
     'insurances': insurances.map((e) => e.toJson()).toList(),
+    'repairItems': repairItems.map((e) => e.toJson()).toList(),
     'attachments': attachments.map((e) => e.toJson()).toList(),
     'version': exportFormatVersion // a incrementer a chaque changement majeur de formattage
   };
@@ -139,12 +170,14 @@ class ExportService {
       final cars = await _carService.getAllCars();
       final transactions = await _carService.getCarTransactions(null);
       final insurances = await _db.select(_db.insurance).get();
+      final repairItems = await _db.select(_db.repairItems).get();
       final attachments = await _db.select(_db.attachments).get();
 
       return ExportFormat(
         cars: cars,
         transactions: transactions,
         insurances: insurances,
+        repairItems: repairItems,
         attachments: attachments,
       );
     });
@@ -258,6 +291,9 @@ class ExportService {
                 final insuranceCompanion = transaction.insurance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), insuranceId: Value(mapIdInsurance[transaction.insurance.insuranceId]));
                 await _db.into(_db.insuranceHistory).insert(insuranceCompanion);
               }
+            } else if (transaction is RepairTransaction) {
+              final repairCompanion = transaction.repair.toCompanion(true).copyWith(transactionId: Value(newTransactionId));
+              await _db.into(_db.repairs).insert(repairCompanion);
             } else if (transaction is RawTransaction) {
               // nothing to do
             } else {
@@ -265,6 +301,13 @@ class ExportService {
             }
           }
           // throw Exception('rollback import data');
+        }
+
+        for (final item in importData.repairItems) {
+          final int? newTransactionId = mapIdTransaction[item.transactionId];
+          if (newTransactionId != null) {
+            await _db.into(_db.repairItems).insert(item.toCompanion(true).copyWith(transactionId: Value(newTransactionId), id: Value.absent()));
+          }
         }
 
         for (final attachment in importData.importedAttachments) {
@@ -284,6 +327,7 @@ class ExportService {
             transactionId: newTransactionId,
             insuranceId: newInsuranceId,
             addedAt: attachment.addedAt,
+            kind: attachment.kind,
           ));
         }
       });

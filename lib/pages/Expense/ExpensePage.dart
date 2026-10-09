@@ -19,7 +19,7 @@ class _ExpensePageState extends State<ExpensePage> {
     {'icon': Icons.local_gas_station, 'label': 'Essence', 'color': Colors.blue, 'category': 'fuel'},
     {'icon': Icons.build, 'label': 'Entretien', 'color': Colors.orange, 'category': 'maintenance'},
     {'icon': Icons.shield, 'label': 'Assurance', 'color': Colors.red, 'category': 'insurance'},
-    {'icon': Icons.directions_car, 'label': 'Réparation', 'color': Colors.purple},
+    {'icon': Icons.directions_car, 'label': 'Réparation', 'color': Colors.purple, 'category': 'repair'},
   ];
 
   final List<Map<String, dynamic>> gains = [

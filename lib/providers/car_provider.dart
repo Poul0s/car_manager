@@ -121,6 +121,43 @@ class CarProvider extends ChangeNotifier {
     return error;
   }
 
+  Future<bool> addRepairEntry(int carId, TransactionsCompanion transaction, RepairsCompanion repair, List<RepairItemsCompanion> items, {AttachmentDraft? attachmentDraft}) async {
+    bool error = false;
+    await _db.transaction(() async {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!)) {
+        error = true;
+      } else {
+        final transactionId = await _db.into(_db.transactions).insert(transaction);
+        await _db.into(_db.repairs).insert(repair.copyWith(transactionId: Value(transactionId)));
+        for (final item in items) {
+          await _db.into(_db.repairItems).insert(item.copyWith(transactionId: Value(transactionId), id: const Value.absent()));
+        }
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
+      }
+    });
+    notifyListeners();
+    return error;
+  }
+  Future<bool> updateRepairEntry(int transactionId, TransactionsCompanion transaction, RepairsCompanion repair, List<RepairItemsCompanion> items, {AttachmentDraft? attachmentDraft}) async {
+    bool error = false;
+    await _db.transaction(() async {
+      if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!, exceptTransactionId: transactionId)) {
+        error = true;
+      } else {
+        await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
+        await _db.update(_db.repairs).replace(repair.copyWith(transactionId: Value(transactionId)));
+        // les lignes sont réécrites en bloc : l'état du formulaire fait foi
+        await (_db.delete(_db.repairItems)..where((i) => i.transactionId.equals(transactionId))).go();
+        for (final item in items) {
+          await _db.into(_db.repairItems).insert(item.copyWith(transactionId: Value(transactionId), id: const Value.absent()));
+        }
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
+      }
+    });
+    notifyListeners();
+    return error;
+  }
+
   Future<bool> checkDateMileageCorrect(int carId, DateTime date, int kilometers, {int? exceptTransactionId}) async {
     bool error = false;
     final r = await (_db.select(_db.transactions)..where((t) =>

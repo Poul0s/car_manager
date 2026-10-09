@@ -2362,6 +2362,50 @@ class $InsuranceTable extends Insurance
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _claimUrlMeta = const VerificationMeta(
+    'claimUrl',
+  );
+  @override
+  late final GeneratedColumn<String> claimUrl = GeneratedColumn<String>(
+    'claim_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _claimNoteMeta = const VerificationMeta(
+    'claimNote',
+  );
+  @override
+  late final GeneratedColumn<String> claimNote = GeneratedColumn<String>(
+    'claim_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _claimAppPackageMeta = const VerificationMeta(
+    'claimAppPackage',
+  );
+  @override
+  late final GeneratedColumn<String> claimAppPackage = GeneratedColumn<String>(
+    'claim_app_package',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _claimAppNameMeta = const VerificationMeta(
+    'claimAppName',
+  );
+  @override
+  late final GeneratedColumn<String> claimAppName = GeneratedColumn<String>(
+    'claim_app_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2373,6 +2417,10 @@ class $InsuranceTable extends Insurance
     renewalPrice,
     company,
     type,
+    claimUrl,
+    claimNote,
+    claimAppPackage,
+    claimAppName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2454,6 +2502,36 @@ class $InsuranceTable extends Insurance
         type.isAcceptableOrUnknown(data['type']!, _typeMeta),
       );
     }
+    if (data.containsKey('claim_url')) {
+      context.handle(
+        _claimUrlMeta,
+        claimUrl.isAcceptableOrUnknown(data['claim_url']!, _claimUrlMeta),
+      );
+    }
+    if (data.containsKey('claim_note')) {
+      context.handle(
+        _claimNoteMeta,
+        claimNote.isAcceptableOrUnknown(data['claim_note']!, _claimNoteMeta),
+      );
+    }
+    if (data.containsKey('claim_app_package')) {
+      context.handle(
+        _claimAppPackageMeta,
+        claimAppPackage.isAcceptableOrUnknown(
+          data['claim_app_package']!,
+          _claimAppPackageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('claim_app_name')) {
+      context.handle(
+        _claimAppNameMeta,
+        claimAppName.isAcceptableOrUnknown(
+          data['claim_app_name']!,
+          _claimAppNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2499,6 +2577,22 @@ class $InsuranceTable extends Insurance
         DriftSqlType.string,
         data['${effectivePrefix}type'],
       )!,
+      claimUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}claim_url'],
+      ),
+      claimNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}claim_note'],
+      ),
+      claimAppPackage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}claim_app_package'],
+      ),
+      claimAppName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}claim_app_name'],
+      ),
     );
   }
 
@@ -2518,6 +2612,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
   final double? renewalPrice;
   final String company;
   final String type;
+  final String? claimUrl;
+  final String? claimNote;
+  final String? claimAppPackage;
+  final String? claimAppName;
   const InsuranceData({
     required this.id,
     required this.carId,
@@ -2528,6 +2626,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     this.renewalPrice,
     required this.company,
     required this.type,
+    this.claimUrl,
+    this.claimNote,
+    this.claimAppPackage,
+    this.claimAppName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2545,6 +2647,18 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     }
     map['company'] = Variable<String>(company);
     map['type'] = Variable<String>(type);
+    if (!nullToAbsent || claimUrl != null) {
+      map['claim_url'] = Variable<String>(claimUrl);
+    }
+    if (!nullToAbsent || claimNote != null) {
+      map['claim_note'] = Variable<String>(claimNote);
+    }
+    if (!nullToAbsent || claimAppPackage != null) {
+      map['claim_app_package'] = Variable<String>(claimAppPackage);
+    }
+    if (!nullToAbsent || claimAppName != null) {
+      map['claim_app_name'] = Variable<String>(claimAppName);
+    }
     return map;
   }
 
@@ -2563,6 +2677,18 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           : Value(renewalPrice),
       company: Value(company),
       type: Value(type),
+      claimUrl: claimUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(claimUrl),
+      claimNote: claimNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(claimNote),
+      claimAppPackage: claimAppPackage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(claimAppPackage),
+      claimAppName: claimAppName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(claimAppName),
     );
   }
 
@@ -2581,6 +2707,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
       renewalPrice: serializer.fromJson<double?>(json['renewalPrice']),
       company: serializer.fromJson<String>(json['company']),
       type: serializer.fromJson<String>(json['type']),
+      claimUrl: serializer.fromJson<String?>(json['claimUrl']),
+      claimNote: serializer.fromJson<String?>(json['claimNote']),
+      claimAppPackage: serializer.fromJson<String?>(json['claimAppPackage']),
+      claimAppName: serializer.fromJson<String?>(json['claimAppName']),
     );
   }
   @override
@@ -2596,6 +2726,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
       'renewalPrice': serializer.toJson<double?>(renewalPrice),
       'company': serializer.toJson<String>(company),
       'type': serializer.toJson<String>(type),
+      'claimUrl': serializer.toJson<String?>(claimUrl),
+      'claimNote': serializer.toJson<String?>(claimNote),
+      'claimAppPackage': serializer.toJson<String?>(claimAppPackage),
+      'claimAppName': serializer.toJson<String?>(claimAppName),
     };
   }
 
@@ -2609,6 +2743,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     Value<double?> renewalPrice = const Value.absent(),
     String? company,
     String? type,
+    Value<String?> claimUrl = const Value.absent(),
+    Value<String?> claimNote = const Value.absent(),
+    Value<String?> claimAppPackage = const Value.absent(),
+    Value<String?> claimAppName = const Value.absent(),
   }) => InsuranceData(
     id: id ?? this.id,
     carId: carId ?? this.carId,
@@ -2619,6 +2757,12 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     renewalPrice: renewalPrice.present ? renewalPrice.value : this.renewalPrice,
     company: company ?? this.company,
     type: type ?? this.type,
+    claimUrl: claimUrl.present ? claimUrl.value : this.claimUrl,
+    claimNote: claimNote.present ? claimNote.value : this.claimNote,
+    claimAppPackage: claimAppPackage.present
+        ? claimAppPackage.value
+        : this.claimAppPackage,
+    claimAppName: claimAppName.present ? claimAppName.value : this.claimAppName,
   );
   InsuranceData copyWithCompanion(InsuranceCompanion data) {
     return InsuranceData(
@@ -2637,6 +2781,14 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           : this.renewalPrice,
       company: data.company.present ? data.company.value : this.company,
       type: data.type.present ? data.type.value : this.type,
+      claimUrl: data.claimUrl.present ? data.claimUrl.value : this.claimUrl,
+      claimNote: data.claimNote.present ? data.claimNote.value : this.claimNote,
+      claimAppPackage: data.claimAppPackage.present
+          ? data.claimAppPackage.value
+          : this.claimAppPackage,
+      claimAppName: data.claimAppName.present
+          ? data.claimAppName.value
+          : this.claimAppName,
     );
   }
 
@@ -2651,7 +2803,11 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           ..write('price: $price, ')
           ..write('renewalPrice: $renewalPrice, ')
           ..write('company: $company, ')
-          ..write('type: $type')
+          ..write('type: $type, ')
+          ..write('claimUrl: $claimUrl, ')
+          ..write('claimNote: $claimNote, ')
+          ..write('claimAppPackage: $claimAppPackage, ')
+          ..write('claimAppName: $claimAppName')
           ..write(')'))
         .toString();
   }
@@ -2667,6 +2823,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     renewalPrice,
     company,
     type,
+    claimUrl,
+    claimNote,
+    claimAppPackage,
+    claimAppName,
   );
   @override
   bool operator ==(Object other) =>
@@ -2680,7 +2840,11 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           other.price == this.price &&
           other.renewalPrice == this.renewalPrice &&
           other.company == this.company &&
-          other.type == this.type);
+          other.type == this.type &&
+          other.claimUrl == this.claimUrl &&
+          other.claimNote == this.claimNote &&
+          other.claimAppPackage == this.claimAppPackage &&
+          other.claimAppName == this.claimAppName);
 }
 
 class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
@@ -2693,6 +2857,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
   final Value<double?> renewalPrice;
   final Value<String> company;
   final Value<String> type;
+  final Value<String?> claimUrl;
+  final Value<String?> claimNote;
+  final Value<String?> claimAppPackage;
+  final Value<String?> claimAppName;
   const InsuranceCompanion({
     this.id = const Value.absent(),
     this.carId = const Value.absent(),
@@ -2703,6 +2871,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     this.renewalPrice = const Value.absent(),
     this.company = const Value.absent(),
     this.type = const Value.absent(),
+    this.claimUrl = const Value.absent(),
+    this.claimNote = const Value.absent(),
+    this.claimAppPackage = const Value.absent(),
+    this.claimAppName = const Value.absent(),
   });
   InsuranceCompanion.insert({
     this.id = const Value.absent(),
@@ -2714,6 +2886,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     this.renewalPrice = const Value.absent(),
     this.company = const Value.absent(),
     this.type = const Value.absent(),
+    this.claimUrl = const Value.absent(),
+    this.claimNote = const Value.absent(),
+    this.claimAppPackage = const Value.absent(),
+    this.claimAppName = const Value.absent(),
   }) : carId = Value(carId),
        firstPayment = Value(firstPayment),
        active = Value(active),
@@ -2728,6 +2904,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     Expression<double>? renewalPrice,
     Expression<String>? company,
     Expression<String>? type,
+    Expression<String>? claimUrl,
+    Expression<String>? claimNote,
+    Expression<String>? claimAppPackage,
+    Expression<String>? claimAppName,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2739,6 +2919,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
       if (renewalPrice != null) 'renewal_price': renewalPrice,
       if (company != null) 'company': company,
       if (type != null) 'type': type,
+      if (claimUrl != null) 'claim_url': claimUrl,
+      if (claimNote != null) 'claim_note': claimNote,
+      if (claimAppPackage != null) 'claim_app_package': claimAppPackage,
+      if (claimAppName != null) 'claim_app_name': claimAppName,
     });
   }
 
@@ -2752,6 +2936,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     Value<double?>? renewalPrice,
     Value<String>? company,
     Value<String>? type,
+    Value<String?>? claimUrl,
+    Value<String?>? claimNote,
+    Value<String?>? claimAppPackage,
+    Value<String?>? claimAppName,
   }) {
     return InsuranceCompanion(
       id: id ?? this.id,
@@ -2763,6 +2951,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
       renewalPrice: renewalPrice ?? this.renewalPrice,
       company: company ?? this.company,
       type: type ?? this.type,
+      claimUrl: claimUrl ?? this.claimUrl,
+      claimNote: claimNote ?? this.claimNote,
+      claimAppPackage: claimAppPackage ?? this.claimAppPackage,
+      claimAppName: claimAppName ?? this.claimAppName,
     );
   }
 
@@ -2796,6 +2988,18 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     if (type.present) {
       map['type'] = Variable<String>(type.value);
     }
+    if (claimUrl.present) {
+      map['claim_url'] = Variable<String>(claimUrl.value);
+    }
+    if (claimNote.present) {
+      map['claim_note'] = Variable<String>(claimNote.value);
+    }
+    if (claimAppPackage.present) {
+      map['claim_app_package'] = Variable<String>(claimAppPackage.value);
+    }
+    if (claimAppName.present) {
+      map['claim_app_name'] = Variable<String>(claimAppName.value);
+    }
     return map;
   }
 
@@ -2810,7 +3014,11 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
           ..write('price: $price, ')
           ..write('renewalPrice: $renewalPrice, ')
           ..write('company: $company, ')
-          ..write('type: $type')
+          ..write('type: $type, ')
+          ..write('claimUrl: $claimUrl, ')
+          ..write('claimNote: $claimNote, ')
+          ..write('claimAppPackage: $claimAppPackage, ')
+          ..write('claimAppName: $claimAppName')
           ..write(')'))
         .toString();
   }
@@ -3110,6 +3318,16 @@ class $AttachmentsTable extends Attachments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(AttachmentKind.file),
+  );
   static const VerificationMeta _sizeMeta = const VerificationMeta('size');
   @override
   late final GeneratedColumn<int> size = GeneratedColumn<int>(
@@ -3137,6 +3355,7 @@ class $AttachmentsTable extends Attachments
     insuranceId,
     fileName,
     storedName,
+    kind,
     size,
     addedAt,
   ];
@@ -3189,6 +3408,12 @@ class $AttachmentsTable extends Attachments
     } else if (isInserting) {
       context.missing(_storedNameMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     if (data.containsKey('size')) {
       context.handle(
         _sizeMeta,
@@ -3234,6 +3459,10 @@ class $AttachmentsTable extends Attachments
         DriftSqlType.string,
         data['${effectivePrefix}stored_name'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       size: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}size'],
@@ -3257,6 +3486,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
   final int? insuranceId;
   final String fileName;
   final String storedName;
+  final String kind;
   final int size;
   final DateTime addedAt;
   const Attachment({
@@ -3265,6 +3495,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     this.insuranceId,
     required this.fileName,
     required this.storedName,
+    required this.kind,
     required this.size,
     required this.addedAt,
   });
@@ -3280,6 +3511,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     }
     map['file_name'] = Variable<String>(fileName);
     map['stored_name'] = Variable<String>(storedName);
+    map['kind'] = Variable<String>(kind);
     map['size'] = Variable<int>(size);
     map['added_at'] = Variable<DateTime>(addedAt);
     return map;
@@ -3296,6 +3528,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           : Value(insuranceId),
       fileName: Value(fileName),
       storedName: Value(storedName),
+      kind: Value(kind),
       size: Value(size),
       addedAt: Value(addedAt),
     );
@@ -3312,6 +3545,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       insuranceId: serializer.fromJson<int?>(json['insuranceId']),
       fileName: serializer.fromJson<String>(json['fileName']),
       storedName: serializer.fromJson<String>(json['storedName']),
+      kind: serializer.fromJson<String>(json['kind']),
       size: serializer.fromJson<int>(json['size']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
     );
@@ -3325,6 +3559,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       'insuranceId': serializer.toJson<int?>(insuranceId),
       'fileName': serializer.toJson<String>(fileName),
       'storedName': serializer.toJson<String>(storedName),
+      'kind': serializer.toJson<String>(kind),
       'size': serializer.toJson<int>(size),
       'addedAt': serializer.toJson<DateTime>(addedAt),
     };
@@ -3336,6 +3571,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     Value<int?> insuranceId = const Value.absent(),
     String? fileName,
     String? storedName,
+    String? kind,
     int? size,
     DateTime? addedAt,
   }) => Attachment(
@@ -3346,6 +3582,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     insuranceId: insuranceId.present ? insuranceId.value : this.insuranceId,
     fileName: fileName ?? this.fileName,
     storedName: storedName ?? this.storedName,
+    kind: kind ?? this.kind,
     size: size ?? this.size,
     addedAt: addedAt ?? this.addedAt,
   );
@@ -3362,6 +3599,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       storedName: data.storedName.present
           ? data.storedName.value
           : this.storedName,
+      kind: data.kind.present ? data.kind.value : this.kind,
       size: data.size.present ? data.size.value : this.size,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
     );
@@ -3375,6 +3613,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           ..write('insuranceId: $insuranceId, ')
           ..write('fileName: $fileName, ')
           ..write('storedName: $storedName, ')
+          ..write('kind: $kind, ')
           ..write('size: $size, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
@@ -3388,6 +3627,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     insuranceId,
     fileName,
     storedName,
+    kind,
     size,
     addedAt,
   );
@@ -3400,6 +3640,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           other.insuranceId == this.insuranceId &&
           other.fileName == this.fileName &&
           other.storedName == this.storedName &&
+          other.kind == this.kind &&
           other.size == this.size &&
           other.addedAt == this.addedAt);
 }
@@ -3410,6 +3651,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   final Value<int?> insuranceId;
   final Value<String> fileName;
   final Value<String> storedName;
+  final Value<String> kind;
   final Value<int> size;
   final Value<DateTime> addedAt;
   const AttachmentsCompanion({
@@ -3418,6 +3660,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.insuranceId = const Value.absent(),
     this.fileName = const Value.absent(),
     this.storedName = const Value.absent(),
+    this.kind = const Value.absent(),
     this.size = const Value.absent(),
     this.addedAt = const Value.absent(),
   });
@@ -3427,6 +3670,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.insuranceId = const Value.absent(),
     required String fileName,
     required String storedName,
+    this.kind = const Value.absent(),
     required int size,
     required DateTime addedAt,
   }) : fileName = Value(fileName),
@@ -3439,6 +3683,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Expression<int>? insuranceId,
     Expression<String>? fileName,
     Expression<String>? storedName,
+    Expression<String>? kind,
     Expression<int>? size,
     Expression<DateTime>? addedAt,
   }) {
@@ -3448,6 +3693,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       if (insuranceId != null) 'insurance_id': insuranceId,
       if (fileName != null) 'file_name': fileName,
       if (storedName != null) 'stored_name': storedName,
+      if (kind != null) 'kind': kind,
       if (size != null) 'size': size,
       if (addedAt != null) 'added_at': addedAt,
     });
@@ -3459,6 +3705,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Value<int?>? insuranceId,
     Value<String>? fileName,
     Value<String>? storedName,
+    Value<String>? kind,
     Value<int>? size,
     Value<DateTime>? addedAt,
   }) {
@@ -3468,6 +3715,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       insuranceId: insuranceId ?? this.insuranceId,
       fileName: fileName ?? this.fileName,
       storedName: storedName ?? this.storedName,
+      kind: kind ?? this.kind,
       size: size ?? this.size,
       addedAt: addedAt ?? this.addedAt,
     );
@@ -3491,6 +3739,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     if (storedName.present) {
       map['stored_name'] = Variable<String>(storedName.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (size.present) {
       map['size'] = Variable<int>(size.value);
     }
@@ -3508,8 +3759,675 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
           ..write('insuranceId: $insuranceId, ')
           ..write('fileName: $fileName, ')
           ..write('storedName: $storedName, ')
+          ..write('kind: $kind, ')
           ..write('size: $size, ')
           ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RepairsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 64),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _hasQuoteMeta = const VerificationMeta(
+    'hasQuote',
+  );
+  @override
+  late final GeneratedColumn<bool> hasQuote = GeneratedColumn<bool>(
+    'has_quote',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_quote" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    transactionId,
+    title,
+    description,
+    hasQuote,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'repairs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Repair> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('has_quote')) {
+      context.handle(
+        _hasQuoteMeta,
+        hasQuote.isAcceptableOrUnknown(data['has_quote']!, _hasQuoteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {transactionId};
+  @override
+  Repair map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Repair(
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      hasQuote: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_quote'],
+      )!,
+    );
+  }
+
+  @override
+  $RepairsTable createAlias(String alias) {
+    return $RepairsTable(attachedDatabase, alias);
+  }
+}
+
+class Repair extends DataClass implements Insertable<Repair> {
+  final int transactionId;
+  final String title;
+  final String description;
+  final bool hasQuote;
+  const Repair({
+    required this.transactionId,
+    required this.title,
+    required this.description,
+    required this.hasQuote,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    map['has_quote'] = Variable<bool>(hasQuote);
+    return map;
+  }
+
+  RepairsCompanion toCompanion(bool nullToAbsent) {
+    return RepairsCompanion(
+      transactionId: Value(transactionId),
+      title: Value(title),
+      description: Value(description),
+      hasQuote: Value(hasQuote),
+    );
+  }
+
+  factory Repair.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Repair(
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+      hasQuote: serializer.fromJson<bool>(json['hasQuote']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'transactionId': serializer.toJson<int>(transactionId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+      'hasQuote': serializer.toJson<bool>(hasQuote),
+    };
+  }
+
+  Repair copyWith({
+    int? transactionId,
+    String? title,
+    String? description,
+    bool? hasQuote,
+  }) => Repair(
+    transactionId: transactionId ?? this.transactionId,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    hasQuote: hasQuote ?? this.hasQuote,
+  );
+  Repair copyWithCompanion(RepairsCompanion data) {
+    return Repair(
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      hasQuote: data.hasQuote.present ? data.hasQuote.value : this.hasQuote,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Repair(')
+          ..write('transactionId: $transactionId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('hasQuote: $hasQuote')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(transactionId, title, description, hasQuote);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Repair &&
+          other.transactionId == this.transactionId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.hasQuote == this.hasQuote);
+}
+
+class RepairsCompanion extends UpdateCompanion<Repair> {
+  final Value<int> transactionId;
+  final Value<String> title;
+  final Value<String> description;
+  final Value<bool> hasQuote;
+  const RepairsCompanion({
+    this.transactionId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.hasQuote = const Value.absent(),
+  });
+  RepairsCompanion.insert({
+    this.transactionId = const Value.absent(),
+    required String title,
+    this.description = const Value.absent(),
+    this.hasQuote = const Value.absent(),
+  }) : title = Value(title);
+  static Insertable<Repair> custom({
+    Expression<int>? transactionId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<bool>? hasQuote,
+  }) {
+    return RawValuesInsertable({
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (hasQuote != null) 'has_quote': hasQuote,
+    });
+  }
+
+  RepairsCompanion copyWith({
+    Value<int>? transactionId,
+    Value<String>? title,
+    Value<String>? description,
+    Value<bool>? hasQuote,
+  }) {
+    return RepairsCompanion(
+      transactionId: transactionId ?? this.transactionId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      hasQuote: hasQuote ?? this.hasQuote,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (hasQuote.present) {
+      map['has_quote'] = Variable<bool>(hasQuote.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepairsCompanion(')
+          ..write('transactionId: $transactionId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('hasQuote: $hasQuote')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RepairItemsTable extends RepairItems
+    with TableInfo<$RepairItemsTable, RepairItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RepairItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 128),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<double> price = GeneratedColumn<double>(
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidMeta = const VerificationMeta('paid');
+  @override
+  late final GeneratedColumn<bool> paid = GeneratedColumn<bool>(
+    'paid',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("paid" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, transactionId, label, price, paid];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'repair_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RepairItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priceMeta);
+    }
+    if (data.containsKey('paid')) {
+      context.handle(
+        _paidMeta,
+        paid.isAcceptableOrUnknown(data['paid']!, _paidMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RepairItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RepairItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}price'],
+      )!,
+      paid: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}paid'],
+      )!,
+    );
+  }
+
+  @override
+  $RepairItemsTable createAlias(String alias) {
+    return $RepairItemsTable(attachedDatabase, alias);
+  }
+}
+
+class RepairItem extends DataClass implements Insertable<RepairItem> {
+  final int id;
+  final int transactionId;
+  final String label;
+  final double price;
+  final bool paid;
+  const RepairItem({
+    required this.id,
+    required this.transactionId,
+    required this.label,
+    required this.price,
+    required this.paid,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['label'] = Variable<String>(label);
+    map['price'] = Variable<double>(price);
+    map['paid'] = Variable<bool>(paid);
+    return map;
+  }
+
+  RepairItemsCompanion toCompanion(bool nullToAbsent) {
+    return RepairItemsCompanion(
+      id: Value(id),
+      transactionId: Value(transactionId),
+      label: Value(label),
+      price: Value(price),
+      paid: Value(paid),
+    );
+  }
+
+  factory RepairItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RepairItem(
+      id: serializer.fromJson<int>(json['id']),
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      label: serializer.fromJson<String>(json['label']),
+      price: serializer.fromJson<double>(json['price']),
+      paid: serializer.fromJson<bool>(json['paid']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'transactionId': serializer.toJson<int>(transactionId),
+      'label': serializer.toJson<String>(label),
+      'price': serializer.toJson<double>(price),
+      'paid': serializer.toJson<bool>(paid),
+    };
+  }
+
+  RepairItem copyWith({
+    int? id,
+    int? transactionId,
+    String? label,
+    double? price,
+    bool? paid,
+  }) => RepairItem(
+    id: id ?? this.id,
+    transactionId: transactionId ?? this.transactionId,
+    label: label ?? this.label,
+    price: price ?? this.price,
+    paid: paid ?? this.paid,
+  );
+  RepairItem copyWithCompanion(RepairItemsCompanion data) {
+    return RepairItem(
+      id: data.id.present ? data.id.value : this.id,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      label: data.label.present ? data.label.value : this.label,
+      price: data.price.present ? data.price.value : this.price,
+      paid: data.paid.present ? data.paid.value : this.paid,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepairItem(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('label: $label, ')
+          ..write('price: $price, ')
+          ..write('paid: $paid')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, transactionId, label, price, paid);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RepairItem &&
+          other.id == this.id &&
+          other.transactionId == this.transactionId &&
+          other.label == this.label &&
+          other.price == this.price &&
+          other.paid == this.paid);
+}
+
+class RepairItemsCompanion extends UpdateCompanion<RepairItem> {
+  final Value<int> id;
+  final Value<int> transactionId;
+  final Value<String> label;
+  final Value<double> price;
+  final Value<bool> paid;
+  const RepairItemsCompanion({
+    this.id = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.price = const Value.absent(),
+    this.paid = const Value.absent(),
+  });
+  RepairItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int transactionId,
+    required String label,
+    required double price,
+    this.paid = const Value.absent(),
+  }) : transactionId = Value(transactionId),
+       label = Value(label),
+       price = Value(price);
+  static Insertable<RepairItem> custom({
+    Expression<int>? id,
+    Expression<int>? transactionId,
+    Expression<String>? label,
+    Expression<double>? price,
+    Expression<bool>? paid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (label != null) 'label': label,
+      if (price != null) 'price': price,
+      if (paid != null) 'paid': paid,
+    });
+  }
+
+  RepairItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? transactionId,
+    Value<String>? label,
+    Value<double>? price,
+    Value<bool>? paid,
+  }) {
+    return RepairItemsCompanion(
+      id: id ?? this.id,
+      transactionId: transactionId ?? this.transactionId,
+      label: label ?? this.label,
+      price: price ?? this.price,
+      paid: paid ?? this.paid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<double>(price.value);
+    }
+    if (paid.present) {
+      map['paid'] = Variable<bool>(paid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepairItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('label: $label, ')
+          ..write('price: $price, ')
+          ..write('paid: $paid')
           ..write(')'))
         .toString();
   }
@@ -3528,6 +4446,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AttachmentsTable attachments = $AttachmentsTable(this);
+  late final $RepairsTable repairs = $RepairsTable(this);
+  late final $RepairItemsTable repairItems = $RepairItemsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3541,6 +4461,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     insurance,
     insuranceHistory,
     attachments,
+    repairs,
+    repairItems,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3655,6 +4577,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('attachments', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('repairs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('repairs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('repair_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('repair_items', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -4207,6 +5157,49 @@ final class $$TransactionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$RepairsTable, List<Repair>> _repairsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.repairs,
+    aliasName: $_aliasNameGenerator(
+      db.transactions.id,
+      db.repairs.transactionId,
+    ),
+  );
+
+  $$RepairsTableProcessedTableManager get repairsRefs {
+    final manager = $$RepairsTableTableManager(
+      $_db,
+      $_db.repairs,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_repairsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RepairItemsTable, List<RepairItem>>
+  _repairItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.repairItems,
+    aliasName: $_aliasNameGenerator(
+      db.transactions.id,
+      db.repairItems.transactionId,
+    ),
+  );
+
+  $$RepairItemsTableProcessedTableManager get repairItemsRefs {
+    final manager = $$RepairItemsTableTableManager(
+      $_db,
+      $_db.repairItems,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_repairItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -4357,6 +5350,56 @@ class $$TransactionsTableFilterComposer
           }) => $$AttachmentsTableFilterComposer(
             $db: $db,
             $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> repairsRefs(
+    Expression<bool> Function($$RepairsTableFilterComposer f) f,
+  ) {
+    final $$RepairsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.repairs,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairsTableFilterComposer(
+            $db: $db,
+            $table: $db.repairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> repairItemsRefs(
+    Expression<bool> Function($$RepairItemsTableFilterComposer f) f,
+  ) {
+    final $$RepairItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.repairItems,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.repairItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4573,6 +5616,56 @@ class $$TransactionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> repairsRefs<T extends Object>(
+    Expression<T> Function($$RepairsTableAnnotationComposer a) f,
+  ) {
+    final $$RepairsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.repairs,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.repairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> repairItemsRefs<T extends Object>(
+    Expression<T> Function($$RepairItemsTableAnnotationComposer a) f,
+  ) {
+    final $$RepairItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.repairItems,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.repairItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -4594,6 +5687,8 @@ class $$TransactionsTableTableManager
             bool maintenancesRefs,
             bool insuranceHistoryRefs,
             bool attachmentsRefs,
+            bool repairsRefs,
+            bool repairItemsRefs,
           })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
@@ -4654,6 +5749,8 @@ class $$TransactionsTableTableManager
                 maintenancesRefs = false,
                 insuranceHistoryRefs = false,
                 attachmentsRefs = false,
+                repairsRefs = false,
+                repairItemsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4662,6 +5759,8 @@ class $$TransactionsTableTableManager
                     if (maintenancesRefs) db.maintenances,
                     if (insuranceHistoryRefs) db.insuranceHistory,
                     if (attachmentsRefs) db.attachments,
+                    if (repairsRefs) db.repairs,
+                    if (repairItemsRefs) db.repairItems,
                   ],
                   addJoins:
                       <
@@ -4783,6 +5882,48 @@ class $$TransactionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (repairsRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          Repair
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._repairsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).repairsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (repairItemsRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          RepairItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._repairItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).repairItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4809,6 +5950,8 @@ typedef $$TransactionsTableProcessedTableManager =
         bool maintenancesRefs,
         bool insuranceHistoryRefs,
         bool attachmentsRefs,
+        bool repairsRefs,
+        bool repairItemsRefs,
       })
     >;
 typedef $$FuelHistoryTableCreateCompanionBuilder =
@@ -5761,6 +6904,10 @@ typedef $$InsuranceTableCreateCompanionBuilder =
       Value<double?> renewalPrice,
       Value<String> company,
       Value<String> type,
+      Value<String?> claimUrl,
+      Value<String?> claimNote,
+      Value<String?> claimAppPackage,
+      Value<String?> claimAppName,
     });
 typedef $$InsuranceTableUpdateCompanionBuilder =
     InsuranceCompanion Function({
@@ -5773,6 +6920,10 @@ typedef $$InsuranceTableUpdateCompanionBuilder =
       Value<double?> renewalPrice,
       Value<String> company,
       Value<String> type,
+      Value<String?> claimUrl,
+      Value<String?> claimNote,
+      Value<String?> claimAppPackage,
+      Value<String?> claimAppName,
     });
 
 final class $$InsuranceTableReferences
@@ -5887,6 +7038,26 @@ class $$InsuranceTableFilterComposer
 
   ColumnFilters<String> get type => $composableBuilder(
     column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get claimUrl => $composableBuilder(
+    column: $table.claimUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get claimNote => $composableBuilder(
+    column: $table.claimNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get claimAppPackage => $composableBuilder(
+    column: $table.claimAppPackage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get claimAppName => $composableBuilder(
+    column: $table.claimAppName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6013,6 +7184,26 @@ class $$InsuranceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get claimUrl => $composableBuilder(
+    column: $table.claimUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get claimNote => $composableBuilder(
+    column: $table.claimNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get claimAppPackage => $composableBuilder(
+    column: $table.claimAppPackage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get claimAppName => $composableBuilder(
+    column: $table.claimAppName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CarsTableOrderingComposer get carId {
     final $$CarsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6075,6 +7266,22 @@ class $$InsuranceTableAnnotationComposer
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get claimUrl =>
+      $composableBuilder(column: $table.claimUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get claimNote =>
+      $composableBuilder(column: $table.claimNote, builder: (column) => column);
+
+  GeneratedColumn<String> get claimAppPackage => $composableBuilder(
+    column: $table.claimAppPackage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get claimAppName => $composableBuilder(
+    column: $table.claimAppName,
+    builder: (column) => column,
+  );
 
   $$CarsTableAnnotationComposer get carId {
     final $$CarsTableAnnotationComposer composer = $composerBuilder(
@@ -6191,6 +7398,10 @@ class $$InsuranceTableTableManager
                 Value<double?> renewalPrice = const Value.absent(),
                 Value<String> company = const Value.absent(),
                 Value<String> type = const Value.absent(),
+                Value<String?> claimUrl = const Value.absent(),
+                Value<String?> claimNote = const Value.absent(),
+                Value<String?> claimAppPackage = const Value.absent(),
+                Value<String?> claimAppName = const Value.absent(),
               }) => InsuranceCompanion(
                 id: id,
                 carId: carId,
@@ -6201,6 +7412,10 @@ class $$InsuranceTableTableManager
                 renewalPrice: renewalPrice,
                 company: company,
                 type: type,
+                claimUrl: claimUrl,
+                claimNote: claimNote,
+                claimAppPackage: claimAppPackage,
+                claimAppName: claimAppName,
               ),
           createCompanionCallback:
               ({
@@ -6213,6 +7428,10 @@ class $$InsuranceTableTableManager
                 Value<double?> renewalPrice = const Value.absent(),
                 Value<String> company = const Value.absent(),
                 Value<String> type = const Value.absent(),
+                Value<String?> claimUrl = const Value.absent(),
+                Value<String?> claimNote = const Value.absent(),
+                Value<String?> claimAppPackage = const Value.absent(),
+                Value<String?> claimAppName = const Value.absent(),
               }) => InsuranceCompanion.insert(
                 id: id,
                 carId: carId,
@@ -6223,6 +7442,10 @@ class $$InsuranceTableTableManager
                 renewalPrice: renewalPrice,
                 company: company,
                 type: type,
+                claimUrl: claimUrl,
+                claimNote: claimNote,
+                claimAppPackage: claimAppPackage,
+                claimAppName: claimAppName,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -6716,6 +7939,7 @@ typedef $$AttachmentsTableCreateCompanionBuilder =
       Value<int?> insuranceId,
       required String fileName,
       required String storedName,
+      Value<String> kind,
       required int size,
       required DateTime addedAt,
     });
@@ -6726,6 +7950,7 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
       Value<int?> insuranceId,
       Value<String> fileName,
       Value<String> storedName,
+      Value<String> kind,
       Value<int> size,
       Value<DateTime> addedAt,
     });
@@ -6794,6 +8019,11 @@ class $$AttachmentsTableFilterComposer
 
   ColumnFilters<String> get storedName => $composableBuilder(
     column: $table.storedName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6878,6 +8108,11 @@ class $$AttachmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get size => $composableBuilder(
     column: $table.size,
     builder: (column) => ColumnOrderings(column),
@@ -6954,6 +8189,9 @@ class $$AttachmentsTableAnnotationComposer
     column: $table.storedName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   GeneratedColumn<int> get size =>
       $composableBuilder(column: $table.size, builder: (column) => column);
@@ -7041,6 +8279,7 @@ class $$AttachmentsTableTableManager
                 Value<int?> insuranceId = const Value.absent(),
                 Value<String> fileName = const Value.absent(),
                 Value<String> storedName = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<int> size = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
               }) => AttachmentsCompanion(
@@ -7049,6 +8288,7 @@ class $$AttachmentsTableTableManager
                 insuranceId: insuranceId,
                 fileName: fileName,
                 storedName: storedName,
+                kind: kind,
                 size: size,
                 addedAt: addedAt,
               ),
@@ -7059,6 +8299,7 @@ class $$AttachmentsTableTableManager
                 Value<int?> insuranceId = const Value.absent(),
                 required String fileName,
                 required String storedName,
+                Value<String> kind = const Value.absent(),
                 required int size,
                 required DateTime addedAt,
               }) => AttachmentsCompanion.insert(
@@ -7067,6 +8308,7 @@ class $$AttachmentsTableTableManager
                 insuranceId: insuranceId,
                 fileName: fileName,
                 storedName: storedName,
+                kind: kind,
                 size: size,
                 addedAt: addedAt,
               ),
@@ -7155,6 +8397,615 @@ typedef $$AttachmentsTableProcessedTableManager =
       Attachment,
       PrefetchHooks Function({bool transactionId, bool insuranceId})
     >;
+typedef $$RepairsTableCreateCompanionBuilder =
+    RepairsCompanion Function({
+      Value<int> transactionId,
+      required String title,
+      Value<String> description,
+      Value<bool> hasQuote,
+    });
+typedef $$RepairsTableUpdateCompanionBuilder =
+    RepairsCompanion Function({
+      Value<int> transactionId,
+      Value<String> title,
+      Value<String> description,
+      Value<bool> hasQuote,
+    });
+
+final class $$RepairsTableReferences
+    extends BaseReferences<_$AppDatabase, $RepairsTable, Repair> {
+  $$RepairsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(db.repairs.transactionId, db.transactions.id),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RepairsTableFilterComposer
+    extends Composer<_$AppDatabase, $RepairsTable> {
+  $$RepairsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasQuote => $composableBuilder(
+    column: $table.hasQuote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RepairsTable> {
+  $$RepairsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasQuote => $composableBuilder(
+    column: $table.hasQuote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RepairsTable> {
+  $$RepairsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasQuote =>
+      $composableBuilder(column: $table.hasQuote, builder: (column) => column);
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RepairsTable,
+          Repair,
+          $$RepairsTableFilterComposer,
+          $$RepairsTableOrderingComposer,
+          $$RepairsTableAnnotationComposer,
+          $$RepairsTableCreateCompanionBuilder,
+          $$RepairsTableUpdateCompanionBuilder,
+          (Repair, $$RepairsTableReferences),
+          Repair,
+          PrefetchHooks Function({bool transactionId})
+        > {
+  $$RepairsTableTableManager(_$AppDatabase db, $RepairsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RepairsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RepairsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RepairsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<bool> hasQuote = const Value.absent(),
+              }) => RepairsCompanion(
+                transactionId: transactionId,
+                title: title,
+                description: description,
+                hasQuote: hasQuote,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                required String title,
+                Value<String> description = const Value.absent(),
+                Value<bool> hasQuote = const Value.absent(),
+              }) => RepairsCompanion.insert(
+                transactionId: transactionId,
+                title: title,
+                description: description,
+                hasQuote: hasQuote,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RepairsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (transactionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.transactionId,
+                                referencedTable: $$RepairsTableReferences
+                                    ._transactionIdTable(db),
+                                referencedColumn: $$RepairsTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RepairsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RepairsTable,
+      Repair,
+      $$RepairsTableFilterComposer,
+      $$RepairsTableOrderingComposer,
+      $$RepairsTableAnnotationComposer,
+      $$RepairsTableCreateCompanionBuilder,
+      $$RepairsTableUpdateCompanionBuilder,
+      (Repair, $$RepairsTableReferences),
+      Repair,
+      PrefetchHooks Function({bool transactionId})
+    >;
+typedef $$RepairItemsTableCreateCompanionBuilder =
+    RepairItemsCompanion Function({
+      Value<int> id,
+      required int transactionId,
+      required String label,
+      required double price,
+      Value<bool> paid,
+    });
+typedef $$RepairItemsTableUpdateCompanionBuilder =
+    RepairItemsCompanion Function({
+      Value<int> id,
+      Value<int> transactionId,
+      Value<String> label,
+      Value<double> price,
+      Value<bool> paid,
+    });
+
+final class $$RepairItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $RepairItemsTable, RepairItem> {
+  $$RepairItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(db.repairItems.transactionId, db.transactions.id),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RepairItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $RepairItemsTable> {
+  $$RepairItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get paid => $composableBuilder(
+    column: $table.paid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RepairItemsTable> {
+  $$RepairItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get paid => $composableBuilder(
+    column: $table.paid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RepairItemsTable> {
+  $$RepairItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<double> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
+
+  GeneratedColumn<bool> get paid =>
+      $composableBuilder(column: $table.paid, builder: (column) => column);
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RepairItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RepairItemsTable,
+          RepairItem,
+          $$RepairItemsTableFilterComposer,
+          $$RepairItemsTableOrderingComposer,
+          $$RepairItemsTableAnnotationComposer,
+          $$RepairItemsTableCreateCompanionBuilder,
+          $$RepairItemsTableUpdateCompanionBuilder,
+          (RepairItem, $$RepairItemsTableReferences),
+          RepairItem,
+          PrefetchHooks Function({bool transactionId})
+        > {
+  $$RepairItemsTableTableManager(_$AppDatabase db, $RepairItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RepairItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RepairItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RepairItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> transactionId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<double> price = const Value.absent(),
+                Value<bool> paid = const Value.absent(),
+              }) => RepairItemsCompanion(
+                id: id,
+                transactionId: transactionId,
+                label: label,
+                price: price,
+                paid: paid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int transactionId,
+                required String label,
+                required double price,
+                Value<bool> paid = const Value.absent(),
+              }) => RepairItemsCompanion.insert(
+                id: id,
+                transactionId: transactionId,
+                label: label,
+                price: price,
+                paid: paid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RepairItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (transactionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.transactionId,
+                                referencedTable: $$RepairItemsTableReferences
+                                    ._transactionIdTable(db),
+                                referencedColumn: $$RepairItemsTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RepairItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RepairItemsTable,
+      RepairItem,
+      $$RepairItemsTableFilterComposer,
+      $$RepairItemsTableOrderingComposer,
+      $$RepairItemsTableAnnotationComposer,
+      $$RepairItemsTableCreateCompanionBuilder,
+      $$RepairItemsTableUpdateCompanionBuilder,
+      (RepairItem, $$RepairItemsTableReferences),
+      RepairItem,
+      PrefetchHooks Function({bool transactionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7174,4 +9025,8 @@ class $AppDatabaseManager {
       $$InsuranceHistoryTableTableManager(_db, _db.insuranceHistory);
   $$AttachmentsTableTableManager get attachments =>
       $$AttachmentsTableTableManager(_db, _db.attachments);
+  $$RepairsTableTableManager get repairs =>
+      $$RepairsTableTableManager(_db, _db.repairs);
+  $$RepairItemsTableTableManager get repairItems =>
+      $$RepairItemsTableTableManager(_db, _db.repairItems);
 }

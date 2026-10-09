@@ -780,6 +780,7 @@ class _BarChartWidget extends StatelessWidget {
     'toll':    'Péage',
     'parking':  'Parking',
     'insurance': 'Assurance',
+    'repair': 'Réparation',
     'other':    'Autre',
   };
 
@@ -854,6 +855,7 @@ class _PieChartWidget extends StatelessWidget {
     'toll':    'Péage',
     'parking':  'Parking',
     'insurance': 'Assurance',
+    'repair': 'Réparation',
     'other':    'Autre',
   };
 

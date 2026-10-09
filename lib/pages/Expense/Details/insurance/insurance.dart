@@ -2,6 +2,7 @@ import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/services/claim_launcher.dart';
 import 'package:car_manager/widget/attachments_section.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
@@ -23,6 +24,10 @@ class _InsurancePageState extends State<InsurancePage> {
 	final _formKey = GlobalKey<FormState>();
 	final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
 	late final TextEditingController _insurerController;
+	late final TextEditingController _claimUrlController;
+	late final TextEditingController _claimNoteController;
+	String? _claimAppPackage;
+	String? _claimAppName;
 	late final TextEditingController _monthlyPriceController;
 	late final TextEditingController _renewalPriceController;
 
@@ -50,6 +55,8 @@ class _InsurancePageState extends State<InsurancePage> {
 	void initState() {
 		super.initState();
 		_insurerController = TextEditingController();
+		_claimUrlController = TextEditingController();
+		_claimNoteController = TextEditingController();
 		_monthlyPriceController = TextEditingController();
 		_renewalPriceController = TextEditingController();
 		_loadData();
@@ -59,6 +66,8 @@ class _InsurancePageState extends State<InsurancePage> {
 	void dispose() {
 		_attachments.dispose();
 		_insurerController.dispose();
+		_claimUrlController.dispose();
+		_claimNoteController.dispose();
 		_monthlyPriceController.dispose();
 		_renewalPriceController.dispose();
 		super.dispose();
@@ -100,6 +109,10 @@ class _InsurancePageState extends State<InsurancePage> {
 				if (insurance != null) {
 					_insurerController.text = insurance.company;
 					_selectedInsuranceType = insurance.type;
+					_claimUrlController.text = insurance.claimUrl ?? '';
+					_claimNoteController.text = insurance.claimNote ?? '';
+					_claimAppPackage = insurance.claimAppPackage;
+					_claimAppName = insurance.claimAppName;
 					_monthlyPriceController.text = insurance.price.toString();
 					_renewalPriceController.text = insurance.renewalPrice?.toString() ?? '';
 					_startDate = insurance.firstPayment;
@@ -166,6 +179,66 @@ class _InsurancePageState extends State<InsurancePage> {
 		}
 	}
 
+	Future<void> _pickClaimApp() async {
+		final messenger = ScaffoldMessenger.of(context);
+		final List<InstalledApp> apps;
+		try {
+			apps = await ClaimLauncher.installedApps();
+		} catch (_) {
+			messenger.showSnackBar(const SnackBar(content: Text('Impossible de lister les applications installées')));
+			return;
+		}
+		if (!mounted) return;
+
+		final picked = await showDialog<InstalledApp>(
+			context: context,
+			builder: (ctx) {
+				String query = '';
+				return StatefulBuilder(
+					builder: (ctx, setDialogState) {
+						final filtered = apps.where((a) => a.name.toLowerCase().contains(query.toLowerCase())).toList();
+						return AlertDialog(
+							title: const Text('Application de déclaration'),
+							content: SizedBox(
+								width: double.maxFinite,
+								height: 400,
+								child: Column(
+									children: [
+										TextField(
+											decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Rechercher'),
+											onChanged: (value) => setDialogState(() => query = value),
+										),
+										Expanded(
+											child: filtered.isEmpty
+												? const Center(child: Text('Aucune application trouvée'))
+												: ListView.builder(
+													itemCount: filtered.length,
+													itemBuilder: (_, i) => ListTile(
+														title: Text(filtered[i].name),
+														subtitle: Text(filtered[i].package, style: const TextStyle(fontSize: 11)),
+														onTap: () => Navigator.of(ctx).pop(filtered[i]),
+													),
+												),
+										),
+									],
+								),
+							),
+							actions: [
+								TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Annuler')),
+							],
+						);
+					},
+				);
+			},
+		);
+		if (picked != null) {
+			setState(() {
+				_claimAppPackage = picked.package;
+				_claimAppName = picked.name;
+			});
+		}
+	}
+
 	Future<void> _saveInsurance() async {
 		if (!_formKey.currentState!.validate()) return;
 
@@ -185,6 +258,10 @@ class _InsurancePageState extends State<InsurancePage> {
 			firstPayment: Value(_startDate),
 			lastPayment: Value(_endDate),
 			active: Value(_isActive),
+			claimUrl: Value(_claimUrlController.text.trim().isEmpty ? null : ClaimLauncher.parseWebUrl(_claimUrlController.text)?.toString()),
+			claimNote: Value(_claimNoteController.text.trim().isEmpty ? null : _claimNoteController.text.trim()),
+			claimAppPackage: Value(_claimAppPackage),
+			claimAppName: Value(_claimAppName),
 		);
 
 		final carProvider = context.read<CarProvider>();
@@ -473,6 +550,62 @@ class _InsurancePageState extends State<InsurancePage> {
 								),
 							const SizedBox(height: 16),
 							AttachmentsSection(draft: _attachments, label: 'Ajouter des documents (contrat, attestation...)'),
+							const SizedBox(height: 24),
+							Text('Déclaration de sinistre (constat)', style: Theme.of(context).textTheme.titleMedium),
+							const SizedBox(height: 4),
+							Text(
+								'Renseignez ce que vous voulez : ces moyens seront proposés quand vous enregistrez une réparation.',
+								style: Theme.of(context).textTheme.bodySmall,
+							),
+							const SizedBox(height: 12),
+							TextFormField(
+								controller: _claimUrlController,
+								decoration: const InputDecoration(
+									labelText: 'Lien de déclaration en ligne',
+									hintText: 'https://...',
+									border: OutlineInputBorder(),
+									prefixIcon: Icon(Icons.link),
+								),
+								keyboardType: TextInputType.url,
+								validator: (value) => (value == null || value.trim().isEmpty || ClaimLauncher.parseWebUrl(value) != null)
+									? null
+									: 'Adresse web invalide',
+							),
+							const SizedBox(height: 16),
+							TextFormField(
+								controller: _claimNoteController,
+								decoration: const InputDecoration(
+									labelText: 'Indication',
+									hintText: 'Numéro à appeler, marche à suivre...',
+									border: OutlineInputBorder(),
+									prefixIcon: Icon(Icons.info_outline),
+								),
+								keyboardType: TextInputType.multiline,
+								minLines: 1,
+								maxLines: 4,
+							),
+							if (ClaimLauncher.appsSupported) ...[
+								const SizedBox(height: 8),
+								ListTile(
+									contentPadding: EdgeInsets.zero,
+									leading: const Icon(Icons.apps),
+									title: const Text('Application de déclaration'),
+									subtitle: Text(_claimAppName ?? 'Aucune'),
+									trailing: _claimAppPackage == null
+										? const Icon(Icons.chevron_right)
+										: IconButton(
+											icon: const Icon(Icons.clear),
+											tooltip: 'Retirer',
+											onPressed: () => setState(() {
+												_claimAppPackage = null;
+												_claimAppName = null;
+											}),
+										),
+									onTap: _pickClaimApp,
+								),
+							],
+							const SizedBox(height: 8),
+							AttachmentsSection(draft: _attachments, kind: AttachmentKind.claim, label: 'Ajouter le constat (PDF à remplir)'),
 							const SizedBox(height: 24),
 							ElevatedButton(
 								onPressed: _saveInsurance,

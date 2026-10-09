@@ -42,6 +42,8 @@ class TransactionWithDetails {
         return MaintenanceTransaction.fromJson(json);
       case 'insurance':
         return InsuranceTransaction.fromJson(json);
+      case 'repair':
+        return RepairTransaction.fromJson(json);
       default:
         return RawTransaction.fromJson(json);
     }
@@ -150,6 +152,12 @@ class Insurance extends Table {
   RealColumn get renewalPrice => real().nullable()();
   TextColumn get company => text().withLength(max: 32).withDefault(const Constant(''))();
   TextColumn get type => text().withLength(max: 32).withDefault(const Constant(''))();
+  // Comment déclarer un sinistre (constat) : chaque moyen est optionnel, le PDF du constat
+  // est une pièce jointe de l'assurance de type AttachmentKind.claim
+  TextColumn get claimUrl => text().nullable()();
+  TextColumn get claimNote => text().nullable()();
+  TextColumn get claimAppPackage => text().nullable()();
+  TextColumn get claimAppName => text().nullable()();
 }
 
 class InsuranceHistory extends Table {
@@ -179,6 +187,52 @@ class InsuranceTransaction extends TransactionWithDetails {
 }
 
 
+/// Réparation suite à un accident : description détaillée et, si besoin, une ligne par poste de réparation.
+/// Le prix de la transaction est le montant réellement payé (somme des lignes payées s'il y en a,
+/// sinon le total saisi à la main).
+class Repairs extends Table {
+  IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  TextColumn get title => text().withLength(max: 64)();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  BoolColumn get hasQuote => boolean().withDefault(const Constant(false))(); // un devis existe : les lignes peuvent être « à payer »
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
+class RepairItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  TextColumn get label => text().withLength(max: 128)();
+  RealColumn get price => real()();
+  BoolColumn get paid => boolean().withDefault(const Constant(true))();
+}
+
+class RepairTransaction extends TransactionWithDetails {
+  final Repair repair;
+  const RepairTransaction(super.transaction, this.repair);
+
+  @override Map<String, dynamic> toJson() => {
+    'type': 'repair',
+    'transaction': transaction.toJson(),
+    'repair': repair.toJson(),
+  };
+
+  factory RepairTransaction.fromJson(Map<String, dynamic> json) {
+    return RepairTransaction(
+      Transaction.fromJson(json['transaction'] as Map<String, dynamic>),
+      Repair.fromJson(json['repair'] as Map<String, dynamic>),
+    );
+  }
+}
+
+/// Rôle d'une pièce jointe : fichier quelconque, photo (accident...) ou constat PDF d'une assurance.
+class AttachmentKind {
+  static const String file = 'file';
+  static const String photo = 'photo';
+  static const String claim = 'claim';
+}
+
 /// Pièce jointe (PDF, image, ...) rattachée soit à une transaction (plein, entretien, ...),
 /// soit à un contrat d'assurance. Le fichier lui-même est stocké dans le dossier `attachments/`
 /// de l'application, sous le nom [storedName].
@@ -188,17 +242,23 @@ class Attachments extends Table {
   IntColumn get insuranceId => integer().nullable().references(Insurance, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
   TextColumn get fileName => text()(); // nom d'origine affiché à l'utilisateur
   TextColumn get storedName => text()(); // nom du fichier dans le dossier de stockage
+  TextColumn get kind => text().withDefault(const Constant(AttachmentKind.file))(); // voir AttachmentKind
   IntColumn get size => integer()(); // en octets
   DateTimeColumn get addedAt => dateTime()();
 }
 
-@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments])
+@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems])
 class AppDatabase extends _$AppDatabase {
 
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
+
+  /// En debug, une montée de version efface toutes les tables (pratique en développement).
+  /// Surchargé à false dans les tests de migration.
+  @visibleForTesting
+  bool get wipeOnUpgrade => kDebugMode;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -207,8 +267,10 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('PRAGMA foreign_keys = ON');
     },
     onUpgrade: (m, from, to) async {
-      if (kDebugMode) {
+      if (wipeOnUpgrade) {
         // delete all tables and recreate them on debug mode
+        await customStatement('DROP TABLE IF EXISTS repair_items');
+        await customStatement('DROP TABLE IF EXISTS repairs');
         await customStatement('DROP TABLE IF EXISTS attachments');
         await customStatement('DROP TABLE IF EXISTS insurance');
         await customStatement('DROP TABLE IF EXISTS insurance_history');
@@ -235,6 +297,21 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6 && to >= 6) {
         await m.createTable(attachments);
+      }
+      // v7 : réparations, type de pièce jointe, infos de constat sur l'assurance.
+      // Les gardes `from >= x` évitent d'ajouter une colonne que createTable (ci-dessus) vient déjà de créer.
+      if (from < 7 && to >= 7) {
+        await m.createTable(repairs);
+        await m.createTable(repairItems);
+      }
+      if (from >= 6 && from < 7 && to >= 7) {
+        await m.addColumn(attachments, attachments.kind);
+      }
+      if (from >= 3 && from < 7 && to >= 7) {
+        await m.addColumn(insurance, insurance.claimUrl);
+        await m.addColumn(insurance, insurance.claimNote);
+        await m.addColumn(insurance, insurance.claimAppPackage);
+        await m.addColumn(insurance, insurance.claimAppName);
       }
 
       // DO NOT DELETE

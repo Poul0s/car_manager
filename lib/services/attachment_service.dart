@@ -12,8 +12,9 @@ class PendingAttachment {
   final String sourcePath;
   final String fileName;
   final int size;
+  final String kind; // AttachmentKind.*
 
-  const PendingAttachment({required this.sourcePath, required this.fileName, required this.size});
+  const PendingAttachment({required this.sourcePath, required this.fileName, required this.size, this.kind = AttachmentKind.file});
 }
 
 /// État des pièces jointes d'un formulaire : celles déjà enregistrées, celles à ajouter
@@ -24,10 +25,17 @@ class AttachmentDraft extends ChangeNotifier {
   final List<PendingAttachment> _added = [];
   final Set<int> _removedIds = {};
 
-  List<Attachment> get existing => _existing.where((a) => !_removedIds.contains(a.id)).toList();
+  /// Pièces déjà enregistrées (hors celles retirées), éventuellement filtrées par [kind].
+  List<Attachment> existingOf([String? kind]) =>
+      _existing.where((a) => !_removedIds.contains(a.id) && (kind == null || a.kind == kind)).toList();
+  List<PendingAttachment> addedOf([String? kind]) =>
+      _added.where((a) => kind == null || a.kind == kind).toList();
+
+  List<Attachment> get existing => existingOf();
   List<PendingAttachment> get added => List.unmodifiable(_added);
   Set<int> get removedIds => Set.unmodifiable(_removedIds);
   int get count => existing.length + _added.length;
+  int countOf(String kind) => existingOf(kind).length + addedOf(kind).length;
   bool get hasChanges => _added.isNotEmpty || _removedIds.isNotEmpty;
 
   void setExisting(List<Attachment> attachments) {
@@ -107,6 +115,7 @@ class AttachmentService {
     required String storedName,
     required int size,
     required DateTime addedAt,
+    String kind = AttachmentKind.file,
     int? transactionId,
     int? insuranceId,
   }) {
@@ -118,6 +127,7 @@ class AttachmentService {
       storedName: storedName,
       size: size,
       addedAt: addedAt,
+      kind: Value(kind),
     ));
   }
 
@@ -132,6 +142,7 @@ class AttachmentService {
         storedName: storedName,
         size: await stored.length(),
         addedAt: DateTime.now(),
+        kind: source.kind,
         transactionId: transactionId,
         insuranceId: insuranceId,
       );
@@ -142,7 +153,7 @@ class AttachmentService {
   }
 
   /// Variante pour l'import : le contenu vient d'une archive.
-  Future<Attachment> addBytes(Uint8List bytes, String fileName, {int? transactionId, int? insuranceId, DateTime? addedAt}) async {
+  Future<Attachment> addBytes(Uint8List bytes, String fileName, {int? transactionId, int? insuranceId, DateTime? addedAt, String kind = AttachmentKind.file}) async {
     final dir = await directory;
     final storedName = _newStoredName(fileName);
     final stored = File('${dir.path}/$storedName');
@@ -153,6 +164,7 @@ class AttachmentService {
         storedName: storedName,
         size: bytes.length,
         addedAt: addedAt ?? DateTime.now(),
+        kind: kind,
         transactionId: transactionId,
         insuranceId: insuranceId,
       );
