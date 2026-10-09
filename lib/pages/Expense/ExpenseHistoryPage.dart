@@ -71,7 +71,20 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                           Navigator.pushNamed(context, '/transaction/maintenance', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
                         },
                       ),
-                      // ... complete transaction
+                      InsuranceTransaction() => ListTile(
+                        leading: const Icon(Icons.shield, color: Colors.red),
+                        title: Text('Assurance - ${transaction.transaction.price}€'),
+                        subtitle: Text(dateFormat.format(transaction.transaction.date)),
+                        onTap: () {
+                          final insuranceId = transaction.insurance.insuranceId;
+                          if (insuranceId != null) {
+                            Navigator.pushNamed(context, '/special/insurance', arguments: InsurancePageArguments(car: widget.car, insuranceId: insuranceId));
+                          } else {
+                            Navigator.pushNamed(context, '/special/insuranceList', arguments: widget.car);
+                          }
+                        },
+                      ),
+                      // ... ici completer avec d'autre transaction (ne pas supprimer le commentaire)
 
 
                       TransactionWithDetails()                    => ListTile(

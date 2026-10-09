@@ -1,6 +1,8 @@
 // lib/pages/expense_page.dart
 import 'package:car_manager/database.dart';
 import 'package:car_manager/pages/Expense/Details/Maintenance.dart';
+import 'package:car_manager/pages/Expense/Details/insurance/insurance.dart';
+import 'package:car_manager/pages/Expense/Details/insurance/insuranceList.dart';
 import 'package:car_manager/pages/Expense/ExpenseHistoryPage.dart';
 import 'package:car_manager/pages/Expense/ExpensePage.dart';
 import 'package:car_manager/pages/Expense/Details/Fuel.dart';
@@ -18,6 +20,13 @@ class ExpensePageArguments {
   final TransactionWithDetails? transaction;
 
   ExpensePageArguments({required this.car, this.transaction});
+}
+
+class InsurancePageArguments {
+  final Car car;
+  final int? insuranceId;
+
+  InsurancePageArguments({required this.car, this.insuranceId});
 }
 
 class ExpenseNavigator extends StatelessWidget {
@@ -42,6 +51,17 @@ class ExpenseNavigator extends StatelessWidget {
               builder: (_) => MaintenancePage(car: arguments.car, transaction: arguments.transaction as MaintenanceTransaction?),
             );
 
+          case '/special/insuranceList':
+            final car = settings.arguments as Car;
+            return MaterialPageRoute(
+              builder: (_) => InsuranceListPage(car: car),
+            );
+
+          case '/special/insurance':
+            final arguments = settings.arguments as InsurancePageArguments;
+            return MaterialPageRoute(
+              builder: (_) => InsurancePage(car: arguments.car, insuranceId: arguments.insuranceId),
+            );
 
           case '/show-history':
               final arguments = settings.arguments as ExpenseHistoryArguments;

@@ -29,7 +29,12 @@ class CarService {
             _db.maintenances,
             _db.maintenances.transactionId.equalsExp(_db.transactions.id),
           ),
-          // ...
+          leftOuterJoin(
+            _db.insuranceHistory,
+            _db.insuranceHistory.transactionId.equalsExp(_db.transactions.id),
+          ),
+      // ... ici ajouter pour autre type
+
         ])..where(filter)..orderBy([
           dateAsc ? OrderingTerm.asc(_db.transactions.date) : OrderingTerm.desc(_db.transactions.date)
           ])).get();
@@ -39,13 +44,15 @@ class CarService {
       final transaction = row.readTable(_db.transactions);
       final fuel = row.readTableOrNull(_db.fuelHistory);
       final maintenance = row.readTableOrNull(_db.maintenances);
-      // ...
+      final insuranceHist = row.readTableOrNull(_db.insuranceHistory);
+      // ... ici ajouter pour autre type
 
       if (fuel != null) {
         return FuelTransaction(transaction, fuel);
       }
       if (maintenance != null) return MaintenanceTransaction(transaction, maintenance);
-      // ...
+      if (insuranceHist != null) return InsuranceTransaction(transaction, insuranceHist);
+      // ... ici ajouter pour autre type
       return RawTransaction(transaction);
     }).toList();
   }
@@ -166,5 +173,10 @@ class CarService {
     ])..where(_db.transactions.carId.equals(carId) & (insuranceId == null ? Constant(true) : _db.insuranceHistory.insuranceId.equals(insuranceId)))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
 
     return r.map((row) => InsuranceTransaction(row.readTable(_db.transactions), row.readTable(_db.insuranceHistory))).toList();
+  }
+
+  Future<List<InsuranceData>> getCarInsurances(int carId) async {
+    final r = await (_db.select(_db.insurance)..where((i) => i.carId.equals(carId))..orderBy([(i) => OrderingTerm.desc(i.active), (i) => OrderingTerm.desc(i.lastPayment)])).get();
+    return r;
   }
 }

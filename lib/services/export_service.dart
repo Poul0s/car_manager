@@ -21,7 +21,36 @@ class ExportFormat {
   ExportFormat.fromJson(Map<String, dynamic> json)
     : cars = (json['cars'] as List).map((e) => Car.fromJson(e)).toList(),
       transactions = (json['transactions'] as List).map((e) => TransactionWithDetails.fromJson(e)).toList(),
-      insurances = (json['insurances'] as List).map((e) => InsuranceData.fromJson(e)).toList();
+      insurances = _parseInsurances(json['insurances']);
+
+  /// Lit les assurances d'un export en tolérant les anciens formats
+  /// (liste absente, colonnes company / type / renewalPrice manquantes, valeurs nulles).
+  /// Une entrée inexploitable (sans id, voiture ou date de début) est ignorée plutôt que de faire échouer l'import.
+  static List<InsuranceData> _parseInsurances(dynamic raw) {
+    if (raw is! List) return [];
+
+    final result = <InsuranceData>[];
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final json = Map<String, dynamic>.from(entry);
+
+      if (json['id'] == null || json['carId'] == null || json['firstPayment'] == null) continue;
+
+      json['company'] = (json['company'] ?? '').toString().trim();
+      json['type'] = (json['type'] ?? '').toString().trim();
+      if ((json['company'] as String).length > 32) json['company'] = (json['company'] as String).substring(0, 32);
+      if ((json['type'] as String).length > 32) json['type'] = (json['type'] as String).substring(0, 32);
+      json['price'] ??= 0.0;
+      json['active'] ??= true;
+
+      try {
+        result.add(InsuranceData.fromJson(json));
+      } catch (_) {
+        // entrée corrompue : on l'ignore
+      }
+    }
+    return result;
+  }
 
   Map<String, dynamic> toJson() => {
     'cars': cars.map((e) => e.toJson()).toList(),

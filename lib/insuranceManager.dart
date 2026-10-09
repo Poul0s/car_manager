@@ -22,35 +22,41 @@ Future<void> refreshInsuranceTransaction(AppDatabase db) async {
     int transactionIdx = 0;
     DateTime currTransaction = insurance.firstPayment;
     int initialDayOfPayment = insurance.firstPayment.day;
-    DateTime limit = DateTime.now();
-    if (insurance.lastPayment != null && insurance.lastPayment!.isBefore(limit)) {
-      limit = insurance.lastPayment!;
+    // comparaison au jour près : le prélèvement du jour de fin de contrat est inclus
+    DateTime limit = DateUtils.dateOnly(DateTime.now());
+    if (insurance.lastPayment != null && DateUtils.dateOnly(insurance.lastPayment!).isBefore(limit)) {
+      limit = DateUtils.dateOnly(insurance.lastPayment!);
     }
 
-    while (currTransaction.isBefore(limit)) {
+    while (!DateUtils.dateOnly(currTransaction).isAfter(limit)) {
       while (transactionIdx < transactions.length && transactions[transactionIdx].transaction.date.difference(currTransaction).inDays < -3) {
         transactionIdx++;
       }
 
 
       if (transactionIdx >= transactions.length || transactions[transactionIdx].transaction.date.difference(currTransaction).inDays > 3) {
-        db.transaction(() async {
+        // Calcul du prix : mensuel + surcoût de renouvellement au mois anniversaire
+        final bool isAnniversaryMonth = currTransaction.month == insurance.firstPayment.month &&
+            currTransaction.year > insurance.firstPayment.year;
+        final double transactionPrice = insurance.price +
+            (isAnniversaryMonth && insurance.renewalPrice != null ? insurance.renewalPrice! : 0);
+
+        await db.transaction(() async {
           final newTransactionDetails = TransactionsCompanion(
             carId: Value(insurance.carId),
             date: Value(currTransaction),
             kilometers: Value(null),
-            price: Value(insurance.price),
+            price: Value(transactionPrice),
             category: Value("insurance"),
           );
 
-          db.into(db.transactions).insert(newTransactionDetails).then((newTransactionId) {
+          final newTransactionId = await db.into(db.transactions).insert(newTransactionDetails);
 
-            final newInsuranceHistory = InsuranceHistoryCompanion(
-              insuranceId: Value(insurance.id),
-              transactionId: Value(newTransactionId)
-            );
-            db.into(db.insuranceHistory).insert(newInsuranceHistory);
-          });
+          final newInsuranceHistory = InsuranceHistoryCompanion(
+            insuranceId: Value(insurance.id),
+            transactionId: Value(newTransactionId),
+          );
+          await db.into(db.insuranceHistory).insert(newInsuranceHistory);
         });
       }
 
@@ -76,6 +82,6 @@ Future<void> checkForInsuranceRefresh(AppDatabase db) async {
       dateValue1: Value(DateUtils.dateOnly(DateTime.now()))
     );
 
-    db.into(db.metadatas).insertOnConflictUpdate(checkCompanion);
+    await db.into(db.metadatas).insertOnConflictUpdate(checkCompanion);
   }
 }

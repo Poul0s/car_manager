@@ -18,7 +18,7 @@ class _ExpensePageState extends State<ExpensePage> {
   final List<Map<String, dynamic>> expenses = [
     {'icon': Icons.local_gas_station, 'label': 'Essence', 'color': Colors.blue, 'category': 'fuel'},
     {'icon': Icons.build, 'label': 'Entretien', 'color': Colors.orange, 'category': 'maintenance'},
-    {'icon': Icons.shield, 'label': 'Assurance', 'color': Colors.red},
+    {'icon': Icons.shield, 'label': 'Assurance', 'color': Colors.red, 'category': 'insurance'},
     {'icon': Icons.directions_car, 'label': 'Réparation', 'color': Colors.purple},
   ];
 
@@ -100,7 +100,11 @@ class _ExpensePageState extends State<ExpensePage> {
               onTap: () {
                 if (selectedCarId != null) {
                   if (category != null) {
-                    Navigator.pushNamed(context, '/show-history', arguments: ExpenseHistoryArguments(car: carProvider.cars.firstWhere((car) => car.id == selectedCarId), category: category));
+                    if (category == 'insurance') {
+                      Navigator.pushNamed(context, '/special/insuranceList', arguments: carProvider.cars.firstWhere((car) => car.id == selectedCarId));
+                    } else {
+                      Navigator.pushNamed(context, '/show-history', arguments: ExpenseHistoryArguments(car: carProvider.cars.firstWhere((car) => car.id == selectedCarId), category: category));
+                    }
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Action pour "$label" non implémentée')),

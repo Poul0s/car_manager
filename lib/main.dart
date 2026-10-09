@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:car_manager/MainLayout.dart';
 import 'package:car_manager/database.dart';
-import 'package:car_manager/insuranceManager.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:car_manager/services/car_service.dart';
@@ -173,16 +172,18 @@ Future<void> main() async {
     
     await askNotificationPermissions(notificationPlugin); // ask for notification permissions if needed
     
+    final carProvider = CarProvider(db, carService);
+
     runApp(
       MultiProvider(
         providers:[
-          ChangeNotifierProvider(create: (_) => CarProvider(db, carService)),
+          ChangeNotifierProvider.value(value: carProvider),
           Provider<FlutterLocalNotificationsPlugin>.value(value: notificationPlugin),
         ],
         child: const MyApp()
       )
     );
-    unawaited(checkForInsuranceRefresh(db));
+    unawaited(carProvider.checkInsuranceRefresh());
   }  catch (e) {
     print('Error during initialization: $e');
   }

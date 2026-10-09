@@ -59,7 +59,7 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
 
     final curveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
     if (curveIdx < 0 || curveIdx >= financialSummary.expenseCurve.length) continue;
-    if (tx is FuelTransaction || tx is MaintenanceTransaction) {
+    if (tx is FuelTransaction || tx is MaintenanceTransaction || tx is InsuranceTransaction || tx.transaction.category == 'insurance') {
       financialSummary.totalExpenses += tx.transaction.price;
       financialSummary.expenseCurve[curveIdx].value += tx.transaction.price;
       financialSummary.expenseByCategory[tx.transaction.category] = (financialSummary.expenseByCategory[tx.transaction.category] ?? 0) + tx.transaction.price;

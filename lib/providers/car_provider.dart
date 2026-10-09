@@ -1,5 +1,6 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
+import 'package:car_manager/insuranceManager.dart';
 import 'package:car_manager/services/car_service.dart';
 import 'package:car_manager/services/export_service.dart';
 import 'package:drift/drift.dart';
@@ -132,6 +133,68 @@ class CarProvider extends ChangeNotifier {
       await (_db.delete(_db.transactions)..where((t) => t.id.equals(transactionId))).go();
     });
     notifyListeners();
+  }
+
+  Future<void> updateTransactionPrice(int transactionId, double newPrice) async {
+    final current = await (_db.select(_db.transactions)..where((t) => t.id.equals(transactionId))).getSingleOrNull();
+    if (current != null) {
+      await _db.update(_db.transactions).replace(current.copyWith(price: newPrice));
+      notifyListeners();
+    }
+  }
+
+
+  Future<int> addInsurance(int carId, InsuranceCompanion insurance) async {
+    final id = await _db.into(_db.insurance).insert(insurance);
+    await refreshInsuranceTransaction(_db);
+    notifyListeners();
+    return id;
+  }
+
+  Future<void> updateInsurance(int insuranceId, InsuranceCompanion insurance) async {
+    await _db.update(_db.insurance).replace(insurance.copyWith(id: Value(insuranceId)));
+    await refreshInsuranceTransaction(_db);
+    notifyListeners();
+  }
+
+  Future<void> deleteInsurance(int insuranceId) async {
+    // la FK insuranceHistory.insuranceId est en SET NULL : on supprime donc explicitement les transactions liées
+    // (leurs lignes insuranceHistory partent en cascade avec elles)
+    await _db.transaction(() async {
+      final relatedHistory = await (_db.select(_db.insuranceHistory)
+        ..where((h) => h.insuranceId.equals(insuranceId))).get();
+      for (final history in relatedHistory) {
+        await (_db.delete(_db.transactions)
+          ..where((t) => t.id.equals(history.transactionId))).go();
+      }
+      await (_db.delete(_db.insurance)
+        ..where((i) => i.id.equals(insuranceId))).go();
+    });
+    await setInsuranceReminder(insuranceId, null);
+    notifyListeners();
+  }
+
+  /// Vérifie (au plus tous les 3 jours) les prélèvements d'assurance manquants, puis rafraîchit l'UI.
+  Future<void> checkInsuranceRefresh() async {
+    await checkForInsuranceRefresh(_db);
+    notifyListeners();
+  }
+
+  String _insuranceReminderKey(int insuranceId) => 'insuranceReminder_$insuranceId';
+
+  Future<DateTime?> getInsuranceReminder(int insuranceId) async {
+    final row = await (_db.select(_db.metadatas)..where((m) => m.key.equals(_insuranceReminderKey(insuranceId)))).getSingleOrNull();
+    return row?.dateValue1;
+  }
+
+  /// Enregistre (ou supprime si [date] est null) la date de rappel d'échéance d'une assurance.
+  Future<void> setInsuranceReminder(int insuranceId, DateTime? date) async {
+    final key = _insuranceReminderKey(insuranceId);
+    if (date == null) {
+      await (_db.delete(_db.metadatas)..where((m) => m.key.equals(key))).go();
+    } else {
+      await _db.into(_db.metadatas).insertOnConflictUpdate(MetadatasCompanion(key: Value(key), dateValue1: Value(date)));
+    }
   }
 
 

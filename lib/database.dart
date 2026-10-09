@@ -147,6 +147,9 @@ class Insurance extends Table {
   DateTimeColumn get lastPayment => dateTime().nullable()();
   BoolColumn get active => boolean()();
   RealColumn get price => real()();
+  RealColumn get renewalPrice => real().nullable()();
+  TextColumn get company => text().withLength(max: 32).withDefault(const Constant(''))();
+  TextColumn get type => text().withLength(max: 32).withDefault(const Constant(''))();
 }
 
 class InsuranceHistory extends Table {
@@ -182,10 +185,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      // SQLite n'applique les clés étrangères (cascade / set null) que si on l'active à chaque ouverture
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
     onUpgrade: (m, from, to) async {
       if (kDebugMode) {
         // delete all tables and recreate them on debug mode
@@ -200,10 +207,17 @@ class AppDatabase extends _$AppDatabase {
         return;
       }
 
-      if (schemaVersion < 3) {
+      if (from < 3 && to >= 3) {
         await m.createTable(metadatas);
         await m.createTable(insurance);
         await m.createTable(insuranceHistory);
+      }
+      if (from >= 3 && from < 4 && to >= 4) {
+        await m.addColumn(insurance, insurance.company);
+        await m.addColumn(insurance, insurance.type);
+      }
+      if (from >= 4 && from < 5 && to >= 5) {
+        await m.addColumn(insurance, insurance.renewalPrice);
       }
 
       // DO NOT DELETE

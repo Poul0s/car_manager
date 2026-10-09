@@ -2327,6 +2327,41 @@ class $InsuranceTable extends Insurance
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _renewalPriceMeta = const VerificationMeta(
+    'renewalPrice',
+  );
+  @override
+  late final GeneratedColumn<double> renewalPrice = GeneratedColumn<double>(
+    'renewal_price',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _companyMeta = const VerificationMeta(
+    'company',
+  );
+  @override
+  late final GeneratedColumn<String> company = GeneratedColumn<String>(
+    'company',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 32),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 32),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2335,6 +2370,9 @@ class $InsuranceTable extends Insurance
     lastPayment,
     active,
     price,
+    renewalPrice,
+    company,
+    type,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2395,6 +2433,27 @@ class $InsuranceTable extends Insurance
     } else if (isInserting) {
       context.missing(_priceMeta);
     }
+    if (data.containsKey('renewal_price')) {
+      context.handle(
+        _renewalPriceMeta,
+        renewalPrice.isAcceptableOrUnknown(
+          data['renewal_price']!,
+          _renewalPriceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('company')) {
+      context.handle(
+        _companyMeta,
+        company.isAcceptableOrUnknown(data['company']!, _companyMeta),
+      );
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
     return context;
   }
 
@@ -2428,6 +2487,18 @@ class $InsuranceTable extends Insurance
         DriftSqlType.double,
         data['${effectivePrefix}price'],
       )!,
+      renewalPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}renewal_price'],
+      ),
+      company: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}company'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
     );
   }
 
@@ -2444,6 +2515,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
   final DateTime? lastPayment;
   final bool active;
   final double price;
+  final double? renewalPrice;
+  final String company;
+  final String type;
   const InsuranceData({
     required this.id,
     required this.carId,
@@ -2451,6 +2525,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     this.lastPayment,
     required this.active,
     required this.price,
+    this.renewalPrice,
+    required this.company,
+    required this.type,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2463,6 +2540,11 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     }
     map['active'] = Variable<bool>(active);
     map['price'] = Variable<double>(price);
+    if (!nullToAbsent || renewalPrice != null) {
+      map['renewal_price'] = Variable<double>(renewalPrice);
+    }
+    map['company'] = Variable<String>(company);
+    map['type'] = Variable<String>(type);
     return map;
   }
 
@@ -2476,6 +2558,11 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           : Value(lastPayment),
       active: Value(active),
       price: Value(price),
+      renewalPrice: renewalPrice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(renewalPrice),
+      company: Value(company),
+      type: Value(type),
     );
   }
 
@@ -2491,6 +2578,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
       lastPayment: serializer.fromJson<DateTime?>(json['lastPayment']),
       active: serializer.fromJson<bool>(json['active']),
       price: serializer.fromJson<double>(json['price']),
+      renewalPrice: serializer.fromJson<double?>(json['renewalPrice']),
+      company: serializer.fromJson<String>(json['company']),
+      type: serializer.fromJson<String>(json['type']),
     );
   }
   @override
@@ -2503,6 +2593,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
       'lastPayment': serializer.toJson<DateTime?>(lastPayment),
       'active': serializer.toJson<bool>(active),
       'price': serializer.toJson<double>(price),
+      'renewalPrice': serializer.toJson<double?>(renewalPrice),
+      'company': serializer.toJson<String>(company),
+      'type': serializer.toJson<String>(type),
     };
   }
 
@@ -2513,6 +2606,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     Value<DateTime?> lastPayment = const Value.absent(),
     bool? active,
     double? price,
+    Value<double?> renewalPrice = const Value.absent(),
+    String? company,
+    String? type,
   }) => InsuranceData(
     id: id ?? this.id,
     carId: carId ?? this.carId,
@@ -2520,6 +2616,9 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
     lastPayment: lastPayment.present ? lastPayment.value : this.lastPayment,
     active: active ?? this.active,
     price: price ?? this.price,
+    renewalPrice: renewalPrice.present ? renewalPrice.value : this.renewalPrice,
+    company: company ?? this.company,
+    type: type ?? this.type,
   );
   InsuranceData copyWithCompanion(InsuranceCompanion data) {
     return InsuranceData(
@@ -2533,6 +2632,11 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           : this.lastPayment,
       active: data.active.present ? data.active.value : this.active,
       price: data.price.present ? data.price.value : this.price,
+      renewalPrice: data.renewalPrice.present
+          ? data.renewalPrice.value
+          : this.renewalPrice,
+      company: data.company.present ? data.company.value : this.company,
+      type: data.type.present ? data.type.value : this.type,
     );
   }
 
@@ -2544,14 +2648,26 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           ..write('firstPayment: $firstPayment, ')
           ..write('lastPayment: $lastPayment, ')
           ..write('active: $active, ')
-          ..write('price: $price')
+          ..write('price: $price, ')
+          ..write('renewalPrice: $renewalPrice, ')
+          ..write('company: $company, ')
+          ..write('type: $type')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, carId, firstPayment, lastPayment, active, price);
+  int get hashCode => Object.hash(
+    id,
+    carId,
+    firstPayment,
+    lastPayment,
+    active,
+    price,
+    renewalPrice,
+    company,
+    type,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2561,7 +2677,10 @@ class InsuranceData extends DataClass implements Insertable<InsuranceData> {
           other.firstPayment == this.firstPayment &&
           other.lastPayment == this.lastPayment &&
           other.active == this.active &&
-          other.price == this.price);
+          other.price == this.price &&
+          other.renewalPrice == this.renewalPrice &&
+          other.company == this.company &&
+          other.type == this.type);
 }
 
 class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
@@ -2571,6 +2690,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
   final Value<DateTime?> lastPayment;
   final Value<bool> active;
   final Value<double> price;
+  final Value<double?> renewalPrice;
+  final Value<String> company;
+  final Value<String> type;
   const InsuranceCompanion({
     this.id = const Value.absent(),
     this.carId = const Value.absent(),
@@ -2578,6 +2700,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     this.lastPayment = const Value.absent(),
     this.active = const Value.absent(),
     this.price = const Value.absent(),
+    this.renewalPrice = const Value.absent(),
+    this.company = const Value.absent(),
+    this.type = const Value.absent(),
   });
   InsuranceCompanion.insert({
     this.id = const Value.absent(),
@@ -2586,6 +2711,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     this.lastPayment = const Value.absent(),
     required bool active,
     required double price,
+    this.renewalPrice = const Value.absent(),
+    this.company = const Value.absent(),
+    this.type = const Value.absent(),
   }) : carId = Value(carId),
        firstPayment = Value(firstPayment),
        active = Value(active),
@@ -2597,6 +2725,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     Expression<DateTime>? lastPayment,
     Expression<bool>? active,
     Expression<double>? price,
+    Expression<double>? renewalPrice,
+    Expression<String>? company,
+    Expression<String>? type,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2605,6 +2736,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
       if (lastPayment != null) 'last_payment': lastPayment,
       if (active != null) 'active': active,
       if (price != null) 'price': price,
+      if (renewalPrice != null) 'renewal_price': renewalPrice,
+      if (company != null) 'company': company,
+      if (type != null) 'type': type,
     });
   }
 
@@ -2615,6 +2749,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     Value<DateTime?>? lastPayment,
     Value<bool>? active,
     Value<double>? price,
+    Value<double?>? renewalPrice,
+    Value<String>? company,
+    Value<String>? type,
   }) {
     return InsuranceCompanion(
       id: id ?? this.id,
@@ -2623,6 +2760,9 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
       lastPayment: lastPayment ?? this.lastPayment,
       active: active ?? this.active,
       price: price ?? this.price,
+      renewalPrice: renewalPrice ?? this.renewalPrice,
+      company: company ?? this.company,
+      type: type ?? this.type,
     );
   }
 
@@ -2647,6 +2787,15 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
     if (price.present) {
       map['price'] = Variable<double>(price.value);
     }
+    if (renewalPrice.present) {
+      map['renewal_price'] = Variable<double>(renewalPrice.value);
+    }
+    if (company.present) {
+      map['company'] = Variable<String>(company.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
     return map;
   }
 
@@ -2658,7 +2807,10 @@ class InsuranceCompanion extends UpdateCompanion<InsuranceData> {
           ..write('firstPayment: $firstPayment, ')
           ..write('lastPayment: $lastPayment, ')
           ..write('active: $active, ')
-          ..write('price: $price')
+          ..write('price: $price, ')
+          ..write('renewalPrice: $renewalPrice, ')
+          ..write('company: $company, ')
+          ..write('type: $type')
           ..write(')'))
         .toString();
   }
@@ -5006,6 +5158,9 @@ typedef $$InsuranceTableCreateCompanionBuilder =
       Value<DateTime?> lastPayment,
       required bool active,
       required double price,
+      Value<double?> renewalPrice,
+      Value<String> company,
+      Value<String> type,
     });
 typedef $$InsuranceTableUpdateCompanionBuilder =
     InsuranceCompanion Function({
@@ -5015,6 +5170,9 @@ typedef $$InsuranceTableUpdateCompanionBuilder =
       Value<DateTime?> lastPayment,
       Value<bool> active,
       Value<double> price,
+      Value<double?> renewalPrice,
+      Value<String> company,
+      Value<String> type,
     });
 
 final class $$InsuranceTableReferences
@@ -5093,6 +5251,21 @@ class $$InsuranceTableFilterComposer
 
   ColumnFilters<double> get price => $composableBuilder(
     column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get renewalPrice => $composableBuilder(
+    column: $table.renewalPrice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get company => $composableBuilder(
+    column: $table.company,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5179,6 +5352,21 @@ class $$InsuranceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get renewalPrice => $composableBuilder(
+    column: $table.renewalPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get company => $composableBuilder(
+    column: $table.company,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CarsTableOrderingComposer get carId {
     final $$CarsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5230,6 +5418,17 @@ class $$InsuranceTableAnnotationComposer
 
   GeneratedColumn<double> get price =>
       $composableBuilder(column: $table.price, builder: (column) => column);
+
+  GeneratedColumn<double> get renewalPrice => $composableBuilder(
+    column: $table.renewalPrice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get company =>
+      $composableBuilder(column: $table.company, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
 
   $$CarsTableAnnotationComposer get carId {
     final $$CarsTableAnnotationComposer composer = $composerBuilder(
@@ -5314,6 +5513,9 @@ class $$InsuranceTableTableManager
                 Value<DateTime?> lastPayment = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<double> price = const Value.absent(),
+                Value<double?> renewalPrice = const Value.absent(),
+                Value<String> company = const Value.absent(),
+                Value<String> type = const Value.absent(),
               }) => InsuranceCompanion(
                 id: id,
                 carId: carId,
@@ -5321,6 +5523,9 @@ class $$InsuranceTableTableManager
                 lastPayment: lastPayment,
                 active: active,
                 price: price,
+                renewalPrice: renewalPrice,
+                company: company,
+                type: type,
               ),
           createCompanionCallback:
               ({
@@ -5330,6 +5535,9 @@ class $$InsuranceTableTableManager
                 Value<DateTime?> lastPayment = const Value.absent(),
                 required bool active,
                 required double price,
+                Value<double?> renewalPrice = const Value.absent(),
+                Value<String> company = const Value.absent(),
+                Value<String> type = const Value.absent(),
               }) => InsuranceCompanion.insert(
                 id: id,
                 carId: carId,
@@ -5337,6 +5545,9 @@ class $$InsuranceTableTableManager
                 lastPayment: lastPayment,
                 active: active,
                 price: price,
+                renewalPrice: renewalPrice,
+                company: company,
+                type: type,
               ),
           withReferenceMapper: (p0) => p0
               .map(
