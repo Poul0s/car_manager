@@ -13,8 +13,10 @@ import 'dart:math';
 
 import 'package:car_manager/pages/Statistics/CarpoolStats.dart';
 import 'package:car_manager/pages/Statistics/StatCalculator.dart';
+import 'package:car_manager/pages/Statistics/StatPeriod.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,18 +39,6 @@ const _kAmber     = Color(0xFFEF9F27);
 const _kBorder    = Color(0xFFE5E4E0); // keep
 
 // ─── Périodes disponibles ───────────────────────────────────
-enum StatPeriod {
-  oneMonth('1 mois',    30),
-  threeMonths('3 mois', 90),
-  sixMonths('6 mois',  180),
-  oneYear('1 an',      365),
-  all('Tout',         null);
-
-  const StatPeriod(this.label, this.days);
-  final String label;
-  final int? days;
-}
-
 // ============================================================
 // Widget principal
 // ============================================================
@@ -69,6 +59,7 @@ class _StatsPageState extends State<StatsPage> {
   List<Car> _vehicles    = [];
   int? _selectedVehicleId;            // todo null = tous
   StatPeriod _period         = StatPeriod.sixMonths;
+  DateTimeRange? _customRange;           // plage choisie pour la période « Personnalisée"
   Set<String> _favorites     = {};       // IDs de sections favorites
 
   // Données calculées
@@ -95,6 +86,33 @@ class _StatsPageState extends State<StatsPage> {
     await _reload();
   }
 
+  /// Texte de la puce « Personnalisée » : les dates choisies une fois la plage définie.
+  String _customLabel() {
+    final range = _customRange;
+    if (range == null) return StatPeriod.custom.label;
+    final format = DateFormat('dd/MM/yy');
+    return '${format.format(range.start)} → ${format.format(range.end)}';
+  }
+
+  /// Sélecteur de la date de début et de fin des statistiques.
+  Future<void> _pickCustomRange() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: today,
+      initialDateRange: _customRange ?? DateTimeRange(start: today.subtract(const Duration(days: 180)), end: today),
+      helpText: 'Période des statistiques',
+      saveText: 'Valider',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _customRange = picked;
+      _period = StatPeriod.custom;
+    });
+    _reload();
+  }
+
   Future<void> _reload() async {
     if (!mounted || _selectedVehicleId == null) return;
     setState(() => _loading = true);
@@ -103,13 +121,14 @@ class _StatsPageState extends State<StatsPage> {
     late DateTime to;
     late List<TransactionWithDetails> transacs;
 
-    if (_period.days == null) {
+    if (_period == StatPeriod.all) {
       to   = DateTime.now();
       transacs = await context.read<CarProvider>().reader.getCarTransactions(_selectedVehicleId!, dateAsc: true);
       from = transacs.isEmpty ? to : transacs.first.transaction.date;
     } else {
-      to   = DateTime.now();
-      from = to.subtract(Duration(days: _period.days!));
+      final bounds = statPeriodBounds(_period, now: DateTime.now(), custom: _customRange);
+      from = bounds.from;
+      to   = bounds.to;
       transacs = await context.read<CarProvider>().reader.getCarTransactionsInPeriodWithAnnexes(_selectedVehicleId!, from, to);
     }
 
@@ -176,8 +195,13 @@ class _StatsPageState extends State<StatsPage> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         children: StatPeriod.values.map((p) {
           final active = p == _period;
+          final isCustom = p == StatPeriod.custom;
           return GestureDetector(
             onTap: () {
+              if (isCustom) {
+                _pickCustomRange(); // même quand elle est déjà active : permet de changer les dates
+                return;
+              }
               setState(() => _period = p);
               _reload();
             },
@@ -191,12 +215,21 @@ class _StatsPageState extends State<StatsPage> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
-                child: Text(p.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: active ? Colors.lightGreen : Colors.grey.shade600,
-                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                    )),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isCustom) ...[
+                      Icon(Icons.date_range, size: 14, color: active ? Colors.lightGreen : Colors.grey.shade600),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(isCustom ? _customLabel() : p.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: active ? Colors.lightGreen : Colors.grey.shade600,
+                          fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                        )),
+                  ],
+                ),
               ),
             ),
           );

@@ -68,6 +68,10 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
   for (var tx in transactions) {
     // financial
 
+    // Les pleins pris juste avant / après la période (nécessaires au calcul de la consommation) ne sont pas des dépenses de la
+    // période, même s'ils tombent dans le même mois que son début ou sa fin.
+    if (tx.transaction.date.isBefore(from) || tx.transaction.date.isAfter(to)) continue;
+
     final curveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
     if (curveIdx < 0 || curveIdx >= financialSummary.expenseCurve.length) continue;
     if (tx is FuelTransaction || tx is MaintenanceTransaction || tx is InsuranceTransaction || tx is RepairTransaction || tx.transaction.category == 'insurance' || tx.transaction.category == 'repair') {
@@ -151,7 +155,13 @@ FuelSummary _calculateFuelSummary(_transacParam args) { // todo include la last 
   return fuelSummary;
 }
 
-DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe include derniere transaction with km avant "from" pour calculer la distance totale; maybe aussi pour "to"
+DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+
+/// Kilométrage de la période. Entre deux relevés de compteur consécutifs, les kilomètres sont répartis au prorata du temps
+/// sur chaque mois (ou année) traversé, et seule la partie comprise entre [from] et [to] est comptée : le total correspond donc
+/// exactement aux dates choisies, y compris pour une plage qui commence ou finit en milieu de mois.
+DistanceSummary _calculateDistanceSummary(_transacParam args) {
   final List<TransactionWithDetails> transactions = args.transactions;
   final DateTime from = args.from;
   final DateTime to = args.to;
@@ -159,39 +169,33 @@ DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe in
   final bool curveInYear = (to.year > from.year + 1) || (to.year > from.year && to.month > from.month);
   DistanceSummary distanceSummary = DistanceSummary(
     kmCurve: generateCurve(from, to, curveInYear));
-  final curveIdxPad = curveInYear ? from.year : from.year * 12 + from.month;
 
-  TransactionWithDetails? lastTxWithKm;
+  // relevés de compteur, du plus ancien au plus récent (à date égale, le plus petit kilométrage d'abord)
+  final readings = transactions.where((tx) => tx.transaction.kilometers != null).map((tx) => tx.transaction).toList()
+    ..sort((a, b) {
+      final byDate = a.date.compareTo(b.date);
+      return byDate != 0 ? byDate : a.kilometers!.compareTo(b.kilometers!);
+    });
 
-  for (var tx in transactions) {
-    if (tx.transaction.kilometers != null) {
-      if (lastTxWithKm == null) {
-        lastTxWithKm = tx;
+  for (int i = 1; i < readings.length; i++) {
+    final previous = readings[i - 1];
+    final current = readings[i];
+    final km = current.kilometers! - previous.kilometers!;
+    if (km <= 0) continue; // compteur incohérent (retour en arrière) : ignoré
+    final span = current.date.difference(previous.date).inMicroseconds;
+
+    for (final point in distanceSummary.kmCurve) {
+      final bucketStart = point.date;
+      final bucketEnd = curveInYear ? DateTime(bucketStart.year + 1) : DateTime(bucketStart.year, bucketStart.month + 1);
+
+      if (span <= 0) {
+        // deux relevés au même instant : les kilomètres sont rattachés à cet instant
+        final at = previous.date;
+        if (!at.isBefore(_later(bucketStart, from)) && at.isBefore(bucketEnd) && !at.isAfter(to)) point.value += km;
         continue;
       }
-
-      final kmDiff = tx.transaction.kilometers! - lastTxWithKm.transaction.kilometers!;
-
-      final lastTxCurveIdx = (curveInYear ? lastTxWithKm.transaction.date.year : lastTxWithKm.transaction.date.year * 12 + lastTxWithKm.transaction.date.month) - curveIdxPad;
-      final currentTxCurveIdx = (curveInYear ? tx.transaction.date.year : tx.transaction.date.year * 12 + tx.transaction.date.month) - curveIdxPad;
-      
-      if (lastTxCurveIdx == currentTxCurveIdx) {
-        if (lastTxCurveIdx >= 0 && lastTxCurveIdx < distanceSummary.kmCurve.length) {
-          distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff;
-        }
-      } else {
-        final dayDurationBetween = (31 - lastTxWithKm.transaction.date.day) + tx.transaction.date.day;
-
-        if (lastTxCurveIdx >= 0 && lastTxCurveIdx < distanceSummary.kmCurve.length) {
-          final lastMonthRatio = (31 - lastTxWithKm.transaction.date.day) / dayDurationBetween;
-          distanceSummary.kmCurve[lastTxCurveIdx].value += kmDiff * lastMonthRatio;
-        }
-        if (currentTxCurveIdx >= 0 && currentTxCurveIdx < distanceSummary.kmCurve.length) {
-          final currentMonthRatio = tx.transaction.date.day / dayDurationBetween;
-          distanceSummary.kmCurve[currentTxCurveIdx].value += kmDiff * currentMonthRatio;
-        }
-      }
-      lastTxWithKm = tx;
+      final overlap = _earlier(_earlier(current.date, bucketEnd), to).difference(_later(_later(previous.date, bucketStart), from)).inMicroseconds;
+      if (overlap > 0) point.value += km * overlap / span;
     }
   }
 
@@ -199,7 +203,6 @@ DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe in
   distanceSummary.monthlyAvgKm = distanceSummary.totalKm / max(1, distanceSummary.kmCurve.fold(0, (sum, point) => sum + (point.value != 0 ? 1 : 0)));
 
   distanceSummary.trend = curveTrend(distanceSummary.kmCurve);
-
 
   return distanceSummary;
 }
