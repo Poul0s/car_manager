@@ -6,7 +6,7 @@ Cette politique explique quelles données {{APP_NAME}} manipule, où elles sont 
 
 ## En résumé
 
-- Vos données (véhicules, dépenses, gains, assurances, photos, documents…) sont enregistrées **uniquement sur votre appareil**.
+- Vos données (véhicules, dépenses, gains, assurances, photos, documents…) sont enregistrées **uniquement sur votre appareil** (en dehors des sauvegardes que vous activez ou que le système Android réalise lui-même : voir la section 3).
 - **{{APP_NAME}} n'a ni compte utilisateur, ni serveur, ni publicité, ni statistiques d'usage, ni traceur.** L'éditeur ne reçoit, ne voit et ne stocke aucune de vos données.
 - La sauvegarde sur **Google Drive** est **facultative** : si vous l'activez, vos données sont envoyées dans un dossier privé de *votre* Drive, que seule l'application peut lire. L'éditeur n'y a pas accès.
 - Vous gardez la maîtrise : vous pouvez tout modifier, exporter ou supprimer depuis l'application.
@@ -47,6 +47,10 @@ L'utilisation par {{APP_NAME}} des informations reçues des API Google respecte 
 ### Dans un dossier de votre choix
 
 Les archives sont écrites dans le dossier que vous désignez. Si ce dossier est synchronisé par un autre service (Google Drive, Nextcloud…), ce service traite alors vos fichiers selon ses propres règles.
+
+### Sauvegarde automatique d'Android
+
+Selon vos réglages, le système Android peut sauvegarder lui-même les données des applications, dont celles de {{APP_NAME}}, dans le service de sauvegarde de votre compte Google, puis les restaurer sur un nouvel appareil ou après une réinstallation. Cette fonction est gérée par Android, pas par l'application ; vous pouvez la désactiver dans les paramètres Android (Système, puis Sauvegarde).
 
 ### Exports manuels
 

@@ -240,7 +240,13 @@ class _InsurancePageState extends State<InsurancePage> {
 	}
 
 	Future<void> _saveInsurance() async {
-		if (!_formKey.currentState!.validate()) return;
+		if (!_formKey.currentState!.validate()) {
+			// un champ invalide peut être hors de l'écran : on dit pourquoi rien ne se passe
+			ScaffoldMessenger.of(context).showSnackBar(
+				const SnackBar(content: Text('Certains champs sont incomplets ou invalides : corrigez ceux marqués en rouge.')),
+			);
+			return;
+		}
 
 		if (_selectedInsuranceType == null || _selectedInsuranceType!.trim().isEmpty) {
 			ScaffoldMessenger.of(context).showSnackBar(
@@ -267,11 +273,20 @@ class _InsurancePageState extends State<InsurancePage> {
 		final carProvider = context.read<CarProvider>();
 
 		final int insuranceId;
-		if (_insurance != null) {
-			insuranceId = _insurance!.id;
-			await carProvider.updateInsurance(insuranceId, insuranceData, attachmentDraft: _attachments);
-		} else {
-			insuranceId = await carProvider.addInsurance(widget.car.id, insuranceData, attachmentDraft: _attachments);
+		try {
+			if (_insurance != null) {
+				insuranceId = _insurance!.id;
+				await carProvider.updateInsurance(insuranceId, insuranceData, attachmentDraft: _attachments);
+			} else {
+				insuranceId = await carProvider.addInsurance(widget.car.id, insuranceData, attachmentDraft: _attachments);
+			}
+		} catch (e) {
+			if (mounted) {
+				ScaffoldMessenger.of(context).showSnackBar(
+					SnackBar(content: Text('Enregistrement impossible : $e'), duration: const Duration(seconds: 12)),
+				);
+			}
+			return;
 		}
 
 		// Rappel d'échéance : persisté et reprogrammé uniquement s'il a changé

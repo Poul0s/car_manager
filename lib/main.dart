@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:car_manager/MainLayout.dart';
+import 'package:car_manager/error_reporter.dart';
 import 'package:car_manager/legal/app_licenses.dart';
 import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
@@ -189,6 +190,7 @@ void callbackDispatcher() {
 Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized(); // need it for database initialization
+    installErrorReporting(); // une erreur non gérée est affichée à l'utilisateur au lieu d'échouer en silence
     registerAppLicenses(); // licence du code source et de l'icône, ajoutées à la page « Licences »
     await Workmanager().initialize(callbackDispatcher); // initialize the background task manager
     await Workmanager().registerPeriodicTask(
@@ -239,6 +241,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Car Manager',
+      scaffoldMessengerKey: appMessengerKey,
       // L'application est en français : les composants standards (sélecteur de date, boutons, page des licences) aussi
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],

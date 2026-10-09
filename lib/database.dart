@@ -374,6 +374,11 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (details) async {
       // SQLite n'applique les clés étrangères (cascade / set null) que si on l'active à chaque ouverture
       await customStatement('PRAGMA foreign_keys = ON');
+      // Filet de sécurité : une base déjà « migrée » par une version défectueuse (colonne ou table manquante) est réparée
+      // dès l'ouverture, sans attendre une future version du schéma.
+      if (!details.wasCreated && !wipeOnUpgrade) {
+        await repairSchema(createMigrator());
+      }
     },
     onUpgrade: (m, from, to) async {
       if (wipeOnUpgrade) {
@@ -396,46 +401,10 @@ class AppDatabase extends _$AppDatabase {
         return;
       }
 
-      if (from < 3 && to >= 3) {
-        await m.createTable(metadatas);
-        await m.createTable(insurance);
-        await m.createTable(insuranceHistory);
-      }
-      if (from >= 3 && from < 4 && to >= 4) {
-        await m.addColumn(insurance, insurance.company);
-        await m.addColumn(insurance, insurance.type);
-      }
-      if (from >= 4 && from < 5 && to >= 5) {
-        await m.addColumn(insurance, insurance.renewalPrice);
-      }
-      if (from < 6 && to >= 6) {
-        await m.createTable(attachments);
-      }
-      // v7 : réparations, type de pièce jointe, infos de constat sur l'assurance.
-      // Les gardes `from >= x` évitent d'ajouter une colonne que createTable (ci-dessus) vient déjà de créer.
-      if (from < 7 && to >= 7) {
-        await m.createTable(repairs);
-        await m.createTable(repairItems);
-      }
-      if (from < 8 && to >= 8) {
-        await m.createTable(carpoolings);
-      }
-      if (from < 10 && to >= 10) {
-        await m.createTable(bonuses);
-      }
-      if (from < 9 && to >= 9) {
-        await m.createTable(fuelAllowances);
-        await m.createTable(fuelAllowanceHistory);
-      }
-      if (from >= 6 && from < 7 && to >= 7) {
-        await m.addColumn(attachments, attachments.kind);
-      }
-      if (from >= 3 && from < 7 && to >= 7) {
-        await m.addColumn(insurance, insurance.claimUrl);
-        await m.addColumn(insurance, insurance.claimNote);
-        await m.addColumn(insurance, insurance.claimAppPackage);
-        await m.addColumn(insurance, insurance.claimAppName);
-      }
+      // Une seule opération, valable quelle que soit la version de départ : on compare la base au schéma actuel.
+      // (Des étapes « de la version X à Y » ont déjà oublié des cas : une base v3 n'a jamais reçu la colonne renewal_price,
+      // et une base marquée v3 sans tables d'assurance faisait échouer toute la migration.)
+      await repairSchema(m);
 
       // DO NOT DELETE
       // if (from < 0) {
@@ -451,6 +420,36 @@ class AppDatabase extends _$AppDatabase {
 
     },
   );
+
+  /// Met la base au schéma actuel, sans rien supprimer : crée les tables absentes et ajoute les colonnes absentes.
+  /// Idempotente (sans effet sur une base à jour) et indépendante de la version de départ.
+  /// Les colonnes ajoutées après coup sont nullables ou ont une valeur par défaut, comme SQLite l'exige.
+  @visibleForTesting
+  Future<void> repairSchema(Migrator m) async {
+    final existing = <String, Set<String>>{};
+    final tables = await customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").get();
+    for (final row in tables) {
+      final name = row.read<String>('name');
+      final columns = await customSelect('PRAGMA table_info("$name")').get();
+      existing[name] = columns.map((c) => c.read<String>('name')).toSet();
+    }
+
+    for (final table in allTables) {
+      final columns = existing[table.actualTableName];
+      try {
+        if (columns == null) {
+          await m.createTable(table);
+        } else {
+          for (final column in table.$columns) {
+            if (!columns.contains(column.name)) await m.addColumn(table, column);
+          }
+        }
+      } catch (e) {
+        // une table ne doit pas empêcher de réparer les autres ni d'ouvrir l'application
+        if (kDebugMode) print('repairSchema(${table.actualTableName}) : $e');
+      }
+    }
+  }
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
