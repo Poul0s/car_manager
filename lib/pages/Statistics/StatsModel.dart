@@ -37,12 +37,12 @@ class FinancialSummary {
 /// Résumé consommation carburant
 class FuelSummary {
   double avgConsumptionTotal;    // L/100km sur toute la période
-  double trend;                  // % évolution (négatif = amélioration)
+  double? trend;                 // % évolution (négatif = amélioration) ; null = pas calculable (moins de 2 mois avec données)
   List<ChartPoint> consumptionCurve;
 
   FuelSummary({
     this.avgConsumptionTotal = 0,
-    this.trend = 0,
+    this.trend,
     required this.consumptionCurve,
   });
 }
@@ -51,14 +51,14 @@ class FuelSummary {
 class DistanceSummary {
   double totalKm;
   double monthlyAvgKm;
-  double trend;                // % évolution (négatif = amélioration)
+  double? trend;               // % évolution ; null = pas calculable (moins de 2 mois avec données)
   List<ChartPoint> kmCurve;
   // List<ChartPoint> kmByMonth; // pour l'histogramme
 
   DistanceSummary({
     this.totalKm = 0,
     this.monthlyAvgKm = 0,
-    this.trend = 0,
+    this.trend,
     this.kmCurve = const [],
     // this.kmByMonth = const [],
   });

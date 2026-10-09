@@ -33,6 +33,16 @@ List<ChartPoint> generateCurve(DateTime from, DateTime to, bool CurveInYear) {
   return points;
 }
 
+/// Évolution (en %) entre le premier et le dernier mois qui ont une valeur dans une courbe mensuelle.
+/// Un mois sans donnée (valeur nulle : pas de plein terminé, pas de relevé de compteur…) n'est pas un mois « à zéro » :
+/// il est ignoré, sinon on obtiendrait « -100 % » (dernier mois vide) ou « NaN » / « infini » (premier mois vide).
+/// Renvoie null s'il y a moins de deux mois avec données : l'évolution n'est alors pas calculable.
+double? curveTrend(List<ChartPoint> curve) {
+  final valid = curve.where((p) => p.value.isFinite && p.value > 0).toList();
+  if (valid.length < 2) return null;
+  return (valid.last.value - valid.first.value) / valid.first.value * 100;
+}
+
 // todo set as compute
 FinancialSummary _calculateFinancialSummary(_transacParam args) {
   final List<TransactionWithDetails> transactions = args.transactions;
@@ -76,8 +86,10 @@ FinancialSummary _calculateFinancialSummary(_transacParam args) {
   }
  
   // financial
-  financialSummary.monthlyAvgExpenses = financialSummary.totalExpenses / months;
-  financialSummary.monthlyAvgGains = financialSummary.totalGains / months;
+  // période de moins de 15 jours : `months` vaut 0 ; on divise par 1 (sinon « NaN » ou « infini » à l'écran)
+  final divisor = max(1, months);
+  financialSummary.monthlyAvgExpenses = financialSummary.totalExpenses / divisor;
+  financialSummary.monthlyAvgGains = financialSummary.totalGains / divisor;
   financialSummary.balance = financialSummary.totalGains - financialSummary.totalExpenses;
 
   return financialSummary;
@@ -134,9 +146,7 @@ FuelSummary _calculateFuelSummary(_transacParam args) { // todo include la last 
     fuelSummary.avgConsumptionTotal = 0.0;
   }
 
-  fuelSummary.trend = transactions.length >= 2
-      ? (fuelSummary.consumptionCurve.last.value - fuelSummary.consumptionCurve.first.value) / fuelSummary.consumptionCurve.first.value * 100
-      : 0;
+  fuelSummary.trend = curveTrend(fuelSummary.consumptionCurve);
 
   return fuelSummary;
 }
@@ -188,13 +198,20 @@ DistanceSummary _calculateDistanceSummary(_transacParam args) { // todo maybe in
   distanceSummary.totalKm = distanceSummary.kmCurve.fold(0.0, (sum, point) => sum + point.value);
   distanceSummary.monthlyAvgKm = distanceSummary.totalKm / max(1, distanceSummary.kmCurve.fold(0, (sum, point) => sum + (point.value != 0 ? 1 : 0)));
 
-  distanceSummary.trend = transactions.length >= 2
-    ? (distanceSummary.kmCurve.last.value - distanceSummary.kmCurve.first.value) / distanceSummary.kmCurve.first.value * 100
-    : 0;
+  distanceSummary.trend = curveTrend(distanceSummary.kmCurve);
 
 
   return distanceSummary;
 }
+
+/// Calculs synchrones (sans isolate), pour les tests.
+@visibleForTesting
+FuelSummary calculateFuelSummarySync(List<FuelTransaction> transactions, DateTime from, DateTime to) =>
+    _calculateFuelSummary(_transacParam(transactions, from, to));
+
+@visibleForTesting
+DistanceSummary calculateDistanceSummarySync(List<TransactionWithDetails> transactions, DateTime from, DateTime to) =>
+    _calculateDistanceSummary(_transacParam(transactions, from, to));
 
 /// Calcul financier synchrone (sans isolate), pour les tests.
 @visibleForTesting

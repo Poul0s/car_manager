@@ -9,6 +9,8 @@
 //   shared_preferences: ^2.2.0
 // ============================================================
 
+import 'dart:math';
+
 import 'package:car_manager/pages/Statistics/CarpoolStats.dart';
 import 'package:car_manager/pages/Statistics/StatCalculator.dart';
 import 'package:flutter/material.dart';
@@ -300,7 +302,8 @@ class _StatsPageState extends State<StatsPage> {
       iconColor: _kGreen,
       title: 'Carburant',
       kpis: [
-        _KpiData('Moyenne totale',   '${f.avgConsumptionTotal.toStringAsFixed(1)} L/100',   f.trend, invertTrend: true),
+        // aucune consommation mesurée sur la période : « — » (« 0.0 L/100 » laisserait croire qu'on n'a rien consommé)
+        _KpiData('Moyenne totale',   f.avgConsumptionTotal > 0 ? '${f.avgConsumptionTotal.toStringAsFixed(1)} L/100' : '—',   f.trend, invertTrend: true),
         // _KpiData('6 derniers mois',  '${f.avgConsumption6Months.toStringAsFixed(1)} L/100', f.trend),
         // _KpiData('Total carburant',  '${f.totalSpentOnFuel.toStringAsFixed(0)} €',           null),
       ],
@@ -541,7 +544,7 @@ class _StatCard extends StatelessWidget {
           Text(k.value,
               style: const TextStyle(
                   fontSize: 16, fontWeight: FontWeight.w600)),
-          if (k.trend != null) ...[
+          if (k.trend != null && k.trend!.isFinite) ...[
             const SizedBox(height: 2),
             _TrendBadge(trend: k.trend!, invert: k.invertTrend),
           ],
@@ -711,15 +714,20 @@ class _LineChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (points.isEmpty) return const _NoDataWidget();
+    // Un mois sans donnée (consommation nulle) n'est pas tracé : la courbe relie les mois qui en ont, au lieu de
+    // plonger à 0. L'axe garde tout de même toute la période, pour que les mois vides restent visibles.
     final spots = points
         .asMap()
         .entries
+        .where((e) => e.value.value.isFinite && e.value.value > 0)
         .map((e) => FlSpot(e.key.toDouble(), (e.value.value * 100).roundToDouble() / 100))
         .toList();
+    if (spots.isEmpty) return const _NoDataWidget();
 
     return LineChart(
       LineChartData(
+        minX: 0,
+        maxX: max(1, points.length - 1).toDouble(),
         minY: 0.0,
         gridData: FlGridData(
           show: true,
