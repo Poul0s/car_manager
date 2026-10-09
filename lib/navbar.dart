@@ -123,9 +123,20 @@ class _ProfileIcon extends StatelessWidget {
         ),
         PopupMenuItem<Menu>(
           value: Menu.itemFour,
-          onTap: () {
-          context.read<CarProvider>().importData();
-
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final provider = context.read<CarProvider>();
+            try {
+              final result = await provider.importData();
+              if (result == null) return; // choix du fichier annulé
+              final skipped = result.skippedAttachments > 0 ? ' (${result.skippedAttachments} ignorée(s))' : '';
+              messenger.showSnackBar(SnackBar(content: Text(
+                'Import terminé : ${result.cars} voiture(s), ${result.transactions} transaction(s), '
+                '${result.attachments} pièce(s) jointe(s)$skipped',
+              )));
+            } catch (e) {
+              messenger.showSnackBar(const SnackBar(content: Text('Import impossible : fichier invalide ou corrompu')));
+            }
           },
           child: const Text('Import data'),
         ),

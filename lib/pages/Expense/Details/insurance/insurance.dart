@@ -1,6 +1,8 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
+import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/widget/attachments_section.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,6 +37,7 @@ class _InsurancePageState extends State<InsurancePage> {
 	String? _selectedInsuranceType;
 	DateTime _startDate = DateTime.now();
 	DateTime? _endDate;
+	final AttachmentDraft _attachments = AttachmentDraft();
 	DateTime? _reminderDate;
 	DateTime? _initialReminderDate; // rappel déjà enregistré (pour ne reprogrammer que s'il change)
 	bool _isActive = true;
@@ -54,6 +57,7 @@ class _InsurancePageState extends State<InsurancePage> {
 
 	@override
 	void dispose() {
+		_attachments.dispose();
 		_insurerController.dispose();
 		_monthlyPriceController.dispose();
 		_renewalPriceController.dispose();
@@ -85,6 +89,7 @@ class _InsurancePageState extends State<InsurancePage> {
 
 			final transactions = await carProvider.reader.getCarInsuranceHistory(widget.car.id, widget.insuranceId);
 			final reminder = await carProvider.getInsuranceReminder(widget.insuranceId!);
+			_attachments.setExisting(await carProvider.attachments.forInsurance(widget.insuranceId!));
 
 			if (!mounted) return;
 			setState(() {
@@ -187,9 +192,9 @@ class _InsurancePageState extends State<InsurancePage> {
 		final int insuranceId;
 		if (_insurance != null) {
 			insuranceId = _insurance!.id;
-			await carProvider.updateInsurance(insuranceId, insuranceData);
+			await carProvider.updateInsurance(insuranceId, insuranceData, attachmentDraft: _attachments);
 		} else {
-			insuranceId = await carProvider.addInsurance(widget.car.id, insuranceData);
+			insuranceId = await carProvider.addInsurance(widget.car.id, insuranceData, attachmentDraft: _attachments);
 		}
 
 		// Rappel d'échéance : persisté et reprogrammé uniquement s'il a changé
@@ -467,12 +472,7 @@ class _InsurancePageState extends State<InsurancePage> {
 									),
 								),
 							const SizedBox(height: 16),
-							// todo Permettre d'attacher le contrat d'assurance en PDF (pièces jointes)
-							ElevatedButton.icon(
-								onPressed: null, // todo Handle file picker
-								icon: const Icon(Icons.attach_file),
-								label: const Text('Attacher des documents (bientôt disponible)'),
-							),
+							AttachmentsSection(draft: _attachments, label: 'Ajouter des documents (contrat, attestation...)'),
 							const SizedBox(height: 24),
 							ElevatedButton(
 								onPressed: _saveInsurance,

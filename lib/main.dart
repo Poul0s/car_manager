@@ -184,6 +184,7 @@ Future<void> main() async {
       )
     );
     unawaited(carProvider.checkInsuranceRefresh());
+    unawaited(carProvider.attachments.cleanupOrphans()); // fichiers sans ligne en base (suppression en cascade, import interrompu)
   }  catch (e) {
     print('Error during initialization: $e');
   }

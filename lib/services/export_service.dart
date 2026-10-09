@@ -1,27 +1,87 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:car_manager/database.dart';
+import 'package:car_manager/services/attachment_service.dart';
 import 'package:car_manager/services/car_service.dart';
 import 'package:drift/drift.dart';
 import 'package:file_picker/file_picker.dart';
+
+/// Version du format d'export.
+///  - 1 : un simple fichier JSON (sans pièces jointes)
+///  - 2 : archive zip = `data.json` + dossier `attachments/` (une entrée par pièce jointe)
+const int exportFormatVersion = 2;
+const String _dataFileName = 'data.json';
+const String _attachmentsDir = 'attachments/';
+
+/// Pièce jointe telle que lue dans un export (les champs inexploitables sont ignorés à la lecture).
+class ImportedAttachment {
+  final int? transactionId;
+  final int? insuranceId;
+  final String fileName;
+  final String storedName; // nom de l'entrée dans l'archive, sous attachments/
+  final DateTime? addedAt;
+
+  const ImportedAttachment({this.transactionId, this.insuranceId, required this.fileName, required this.storedName, this.addedAt});
+
+  static ImportedAttachment? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final fileName = raw['fileName'];
+    final storedName = raw['storedName'];
+    if (fileName is! String || storedName is! String || fileName.isEmpty || storedName.isEmpty) return null;
+    final transactionId = raw['transactionId'];
+    final insuranceId = raw['insuranceId'];
+    if ((transactionId is int) == (insuranceId is int)) return null; // exactement un des deux
+
+    final rawDate = raw['addedAt'];
+    DateTime? addedAt;
+    if (rawDate is int) {
+      addedAt = DateTime.fromMillisecondsSinceEpoch(rawDate);
+    } else if (rawDate is String) {
+      addedAt = DateTime.tryParse(rawDate);
+    }
+    return ImportedAttachment(
+      transactionId: transactionId is int ? transactionId : null,
+      insuranceId: insuranceId is int ? insuranceId : null,
+      fileName: fileName,
+      storedName: storedName,
+      addedAt: addedAt,
+    );
+  }
+}
+
+/// Résumé d'un import, pour informer l'utilisateur.
+class ImportResult {
+  final int cars;
+  final int transactions;
+  final int insurances;
+  final int attachments;
+  final int skippedAttachments;
+
+  const ImportResult({this.cars = 0, this.transactions = 0, this.insurances = 0, this.attachments = 0, this.skippedAttachments = 0});
+}
 
 class ExportFormat {
   List<Car> cars;
   List<TransactionWithDetails> transactions;
   List<InsuranceData> insurances;
+  List<Attachment> attachments; // export : pièces jointes dont le fichier existe
+  List<ImportedAttachment> importedAttachments = []; // import : métadonnées lues
 
   ExportFormat({
     required this.cars,
     required this.transactions,
     required this.insurances,
+    this.attachments = const [],
   });
 
   ExportFormat.fromJson(Map<String, dynamic> json)
     : cars = (json['cars'] as List).map((e) => Car.fromJson(e)).toList(),
       transactions = (json['transactions'] as List).map((e) => TransactionWithDetails.fromJson(e)).toList(),
-      insurances = _parseInsurances(json['insurances']);
+      insurances = _parseInsurances(json['insurances']),
+      attachments = const [],
+      importedAttachments = _parseAttachments(json['attachments']);
 
   /// Lit les assurances d'un export en tolérant les anciens formats
   /// (liste absente, colonnes company / type / renewalPrice manquantes, valeurs nulles).
@@ -52,71 +112,115 @@ class ExportFormat {
     return result;
   }
 
+  static List<ImportedAttachment> _parseAttachments(dynamic raw) {
+    if (raw is! List) return [];
+    return raw.map(ImportedAttachment.tryParse).whereType<ImportedAttachment>().toList();
+  }
+
   Map<String, dynamic> toJson() => {
     'cars': cars.map((e) => e.toJson()).toList(),
     'transactions': transactions.map((e) => e.toJson()).toList(),
     'insurances': insurances.map((e) => e.toJson()).toList(),
-    'version': 1 // a incrementer a chaque changement majeur de formattage
+    'attachments': attachments.map((e) => e.toJson()).toList(),
+    'version': exportFormatVersion // a incrementer a chaque changement majeur de formattage
   };
 }
 
 class ExportService {
   final AppDatabase _db;
   final CarService  _carService;
+  final AttachmentService _attachmentService;
 
-  ExportService(this._db, this._carService);
+  ExportService(this._db, this._carService, this._attachmentService);
 
-  Future<void> exportData() async {
-    const String exportFileName = 'car_manager_export.json';
-
-
-    
+  /// Construit l'archive d'export (zip : data.json + attachments/...).
+  Future<Uint8List> buildExportArchive() async {
     final ExportFormat exportData = await _db.transaction(() async {
       final cars = await _carService.getAllCars();
       final transactions = await _carService.getCarTransactions(null);
       final insurances = await _db.select(_db.insurance).get();
-
-      
+      final attachments = await _db.select(_db.attachments).get();
 
       return ExportFormat(
         cars: cars,
         transactions: transactions,
         insurances: insurances,
+        attachments: attachments,
       );
     });
 
-    final jsonValue = jsonEncode(exportData.toJson());
+    final archive = Archive();
+    final List<Attachment> exportedAttachments = [];
+    for (final attachment in exportData.attachments) {
+      final file = await _attachmentService.fileOf(attachment);
+      if (file == null) continue; // fichier disparu : on n'exporte pas une référence cassée
+      archive.addFile(ArchiveFile.bytes('$_attachmentsDir${attachment.storedName}', await file.readAsBytes()));
+      exportedAttachments.add(attachment);
+    }
+    exportData.attachments = exportedAttachments;
 
-    final Uint8List fileData = Uint8List.fromList(jsonValue.codeUnits);
-    // await textFile.saveTo(result.path);
+    archive.addFile(ArchiveFile.bytes(_dataFileName, utf8.encode(jsonEncode(exportData.toJson()))));
+    return ZipEncoder().encodeBytes(archive);
+  }
+
+  Future<void> exportData() async {
+    const String exportFileName = 'car_manager_export.zip';
+
+    final Uint8List fileData = await buildExportArchive();
     await FilePicker.saveFile(
       type: FileType.custom,
-      allowedExtensions: ['json'],
+      allowedExtensions: ['zip'],
       fileName: exportFileName,
       bytes: fileData
     );
   }
 
-
-
-
-  Future<void> importData() async {
+  Future<ImportResult?> importData() async {
     FilePickerResult? result = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['json'],
+      allowedExtensions: ['zip', 'json'],
       allowMultiple: false
     );
 
     if (result != null && result.count == 1) {
-      final file = File(result.files.single.path!);
-      final String jsonString = utf8.decode(file.readAsBytesSync());
-      final Map<String, dynamic> jsonData = jsonDecode(jsonString);
-      final ExportFormat importData = ExportFormat.fromJson(jsonData);
+      final bytes = await File(result.files.single.path!).readAsBytes();
+      return importFromBytes(bytes);
+    }
+    return null;
+  }
 
-      final Map<int, int> mapIdCar = {};
-      final Map<int, int> mapIdInsurance = {};
+  static bool _isZip(Uint8List bytes) => bytes.length > 4 && bytes[0] == 0x50 && bytes[1] == 0x4B; // "PK"
 
+  /// Importe un export : archive zip (format 2) ou ancien fichier JSON seul (format 1, sans pièces jointes).
+  Future<ImportResult> importFromBytes(Uint8List bytes) async {
+    final Map<String, ArchiveFile> archiveFiles = {};
+    final String jsonString;
 
+    if (_isZip(bytes)) {
+      final archive = ZipDecoder().decodeBytes(bytes);
+      for (final file in archive) {
+        if (file.isFile) archiveFiles[file.name] = file;
+      }
+      final dataFile = archiveFiles[_dataFileName];
+      if (dataFile == null) {
+        throw const FormatException('Archive invalide : data.json introuvable');
+      }
+      jsonString = utf8.decode(dataFile.readBytes()!);
+    } else {
+      jsonString = utf8.decode(bytes);
+    }
+
+    final Map<String, dynamic> jsonData = jsonDecode(jsonString);
+    final ExportFormat importData = ExportFormat.fromJson(jsonData);
+
+    final Map<int, int> mapIdCar = {};
+    final Map<int, int> mapIdInsurance = {};
+    final Map<int, int> mapIdTransaction = {};
+    final List<Attachment> storedAttachments = [];
+    int importedTransactions = 0;
+    int skippedAttachments = 0;
+
+    try {
       await _db.transaction(() async {
 
         for (Car car in importData.cars) {
@@ -139,7 +243,8 @@ class ExportService {
           if (newCarId != null) {
             final transactionCompanion = transaction.transaction.toCompanion(true).copyWith(carId: Value(newCarId), id: Value.absent());
             final int newTransactionId = await _db.into(_db.transactions).insert(transactionCompanion);
-            
+            mapIdTransaction[transaction.transaction.id] = newTransactionId;
+            importedTransactions++;
 
             // ... complete transaction
             if (transaction is FuelTransaction) {
@@ -161,8 +266,40 @@ class ExportService {
           }
           // throw Exception('rollback import data');
         }
+
+        for (final attachment in importData.importedAttachments) {
+          final int? newTransactionId = attachment.transactionId == null ? null : mapIdTransaction[attachment.transactionId];
+          final int? newInsuranceId = attachment.insuranceId == null ? null : mapIdInsurance[attachment.insuranceId];
+          final file = archiveFiles['$_attachmentsDir${attachment.storedName}'];
+          final fileBytes = file?.readBytes();
+
+          // parent non importé, ou fichier absent de l'archive : on ignore cette pièce jointe
+          if ((newTransactionId == null && newInsuranceId == null) || fileBytes == null) {
+            skippedAttachments++;
+            continue;
+          }
+          storedAttachments.add(await _attachmentService.addBytes(
+            fileBytes,
+            attachment.fileName,
+            transactionId: newTransactionId,
+            insuranceId: newInsuranceId,
+            addedAt: attachment.addedAt,
+          ));
+        }
       });
+    } catch (_) {
+      // la base est revenue en arrière : on retire les fichiers déjà écrits
+      await _attachmentService.deleteStoredFiles(storedAttachments);
+      rethrow;
     }
+
+    return ImportResult(
+      cars: mapIdCar.length,
+      transactions: importedTransactions,
+      insurances: mapIdInsurance.length,
+      attachments: storedAttachments.length,
+      skippedAttachments: skippedAttachments,
+    );
   }
 
 }

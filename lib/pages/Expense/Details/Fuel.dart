@@ -1,5 +1,7 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/providers/car_provider.dart';
+import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/widget/attachments_section.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +27,7 @@ class _FuelPageState extends State<FuelPage> {
   late final TextEditingController _pricePerLiterController;
   late final TextEditingController _totalPriceController;
   
+  final AttachmentDraft _attachments = AttachmentDraft();
   bool _isFullTank = false;
   bool _isSyncingFields = false;
   DateTime _selectedDate = DateTime.now();
@@ -32,6 +35,13 @@ class _FuelPageState extends State<FuelPage> {
   @override
   void initState() {
     super.initState();
+    final existingId = widget.transaction?.transaction.id;
+    if (existingId != null) {
+      context.read<CarProvider>().attachments.forTransaction(existingId).then((files) {
+        if (mounted) _attachments.setExisting(files);
+      });
+    }
+
     
     _quantityController = TextEditingController(text: widget.transaction?.fuel.fuelAmount.toString() ?? '');
     _mileageController = TextEditingController(text: widget.transaction?.transaction.kilometers?.toString() ?? '');
@@ -47,6 +57,7 @@ class _FuelPageState extends State<FuelPage> {
 
   @override
   void dispose() {
+    _attachments.dispose();
     _quantityController.dispose();
     _mileageController.dispose();
     _pricePerLiterController.dispose();
@@ -183,12 +194,14 @@ class _FuelPageState extends State<FuelPage> {
           error = await context.read<CarProvider>().updateFuelEntry(
             widget.transaction!.transaction.id,
             transactionData,
-            fuelData
+            fuelData,
+            attachmentDraft: _attachments
           );
         } else {
           error = await context.read<CarProvider>().addFuelEntry(widget.car.id, 
             transactionData,
-            fuelData
+            fuelData,
+            attachmentDraft: _attachments
           );
         }
         if (!mounted) return;
@@ -281,6 +294,8 @@ class _FuelPageState extends State<FuelPage> {
                 subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(_selectedDate)),
                 onTap: () => _selectDateTime(context),
               ),
+              const SizedBox(height: 16),
+              AttachmentsSection(draft: _attachments, label: 'Ajouter un justificatif (ticket, facture...)'),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _saveFuel,

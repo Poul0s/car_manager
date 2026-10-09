@@ -179,13 +179,26 @@ class InsuranceTransaction extends TransactionWithDetails {
 }
 
 
-@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory])
+/// Pièce jointe (PDF, image, ...) rattachée soit à une transaction (plein, entretien, ...),
+/// soit à un contrat d'assurance. Le fichier lui-même est stocké dans le dossier `attachments/`
+/// de l'application, sous le nom [storedName].
+class Attachments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get transactionId => integer().nullable().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  IntColumn get insuranceId => integer().nullable().references(Insurance, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  TextColumn get fileName => text()(); // nom d'origine affiché à l'utilisateur
+  TextColumn get storedName => text()(); // nom du fichier dans le dossier de stockage
+  IntColumn get size => integer()(); // en octets
+  DateTimeColumn get addedAt => dateTime()();
+}
+
+@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments])
 class AppDatabase extends _$AppDatabase {
 
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +209,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (kDebugMode) {
         // delete all tables and recreate them on debug mode
+        await customStatement('DROP TABLE IF EXISTS attachments');
         await customStatement('DROP TABLE IF EXISTS insurance');
         await customStatement('DROP TABLE IF EXISTS insurance_history');
         await customStatement('DROP TABLE IF EXISTS fuel_history');
@@ -218,6 +232,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from >= 4 && from < 5 && to >= 5) {
         await m.addColumn(insurance, insurance.renewalPrice);
+      }
+      if (from < 6 && to >= 6) {
+        await m.createTable(attachments);
       }
 
       // DO NOT DELETE

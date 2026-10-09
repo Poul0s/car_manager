@@ -1,6 +1,8 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/providers/car_provider.dart';
+import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/widget/attachments_section.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -24,7 +26,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
   late final TextEditingController _repairTypeController;
   late final TextEditingController _nextMileageController;
   DateTime? _nextReminderDate;
-  List<String> _attachedFiles = [];
+  final AttachmentDraft _attachments = AttachmentDraft();
 
   List<MaintenanceTransaction> _transactionHistory = [];
   bool _isSyncingMaintenance = false;
@@ -41,6 +43,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
 
   @override
   void dispose() {
+    _attachments.dispose();
     _mileageController.dispose();
     _priceController.dispose();
     _repairTypeController.dispose();
@@ -82,12 +85,14 @@ class _MaintenancePageState extends State<MaintenancePage> {
       if (widget.transaction != null) {
         error = await context.read<CarProvider>().updateMaintenanceEntry(widget.transaction!.transaction.id, 
             transactionData,
-            maintenanceData
+            maintenanceData,
+            attachmentDraft: _attachments
           );
       } else {
         error = await context.read<CarProvider>().addMaintenanceEntry(widget.car.id, 
             transactionData,
-            maintenanceData
+            maintenanceData,
+            attachmentDraft: _attachments
           );
       }
 
@@ -126,6 +131,12 @@ class _MaintenancePageState extends State<MaintenancePage> {
         _nextReminderDate = widget.transaction!.maintenance.nextReminderDate;
       }
       _selectedDate = widget.transaction!.transaction.date;
+    }
+    final existingId = widget.transaction?.transaction.id;
+    if (existingId != null) {
+      context.read<CarProvider>().attachments.forTransaction(existingId).then((files) {
+        if (mounted) _attachments.setExisting(files);
+      });
     }
     getTransactions();
     _repairTypeController.addListener(_checkPreviousMaintenance);
@@ -257,19 +268,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  // todo Handle file picker
-                  setState(() => _attachedFiles.add('File'));
-                },
-                icon: const Icon(Icons.attach_file),
-                label: const Text('Attacher des fichiers (optionnel)'),
-              ),
-              if (_attachedFiles.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text('Fichiers: ${_attachedFiles.length} attachés'),
-                ),
+              AttachmentsSection(draft: _attachments, label: 'Ajouter des fichiers (facture, devis...)'),
               const SizedBox(height: 16),
               ListTile(
                 title: const Text('Date et heure'),

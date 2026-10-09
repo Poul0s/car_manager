@@ -1,6 +1,7 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
 import 'package:car_manager/insuranceManager.dart';
+import 'package:car_manager/services/attachment_service.dart';
 import 'package:car_manager/services/car_service.dart';
 import 'package:car_manager/services/export_service.dart';
 import 'package:drift/drift.dart';
@@ -18,8 +19,10 @@ class CarProvider extends ChangeNotifier {
   int get numberOfCars => _cars.length;
   AppDatabase get db => _db;
   CarService get reader => _carService;
+  final AttachmentService attachments;
 
-  CarProvider(this._db, this._carService) {
+  CarProvider(this._db, this._carService, {AttachmentService? attachmentService})
+      : attachments = attachmentService ?? AttachmentService(_db) {
     _loadData();
   }
 
@@ -53,12 +56,14 @@ class CarProvider extends ChangeNotifier {
   }
 
   Future<void> deleteCar(int id) async {
+    final files = await attachments.forCar(id); // à lire avant : la cascade supprime les lignes
     await (_db.delete(_db.cars)..where((c) => c.id.equals(id))).go();
+    await attachments.deleteStoredFiles(files);
     _cars.removeWhere((c) => c.id == id);
     notifyListeners();
   }
 
-  Future<bool> addFuelEntry(int carId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory) async {
+  Future<bool> addFuelEntry(int carId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory, {AttachmentDraft? attachmentDraft}) async {
     bool error = false;
     await _db.transaction(() async {
       if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!)) {
@@ -66,12 +71,13 @@ class CarProvider extends ChangeNotifier {
       } else {
         final transactionId = await _db.into(_db.transactions).insert(transaction);
         await _db.into(_db.fuelHistory).insert(fuelHistory.copyWith(transactionId: Value(transactionId)));
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
       }
     });
     notifyListeners();
     return error;
   }
-  Future<bool> updateFuelEntry(int transactionId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory) async {
+  Future<bool> updateFuelEntry(int transactionId, TransactionsCompanion transaction, FuelHistoryCompanion fuelHistory, {AttachmentDraft? attachmentDraft}) async {
     bool error = false;
     await _db.transaction(() async {
       if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!, exceptTransactionId: transactionId)) {
@@ -79,13 +85,14 @@ class CarProvider extends ChangeNotifier {
       } else {
         await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
         await _db.update(_db.fuelHistory).replace(fuelHistory.copyWith(transactionId: Value(transactionId)));
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
       }
     });
     notifyListeners();
     return error;
   }
 
-  Future<bool> addMaintenanceEntry(int carId, TransactionsCompanion transaction, MaintenancesCompanion maintenance) async {
+  Future<bool> addMaintenanceEntry(int carId, TransactionsCompanion transaction, MaintenancesCompanion maintenance, {AttachmentDraft? attachmentDraft}) async {
     bool error = false;
     await _db.transaction(() async {
       if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!)) {
@@ -93,12 +100,13 @@ class CarProvider extends ChangeNotifier {
       } else {
         final transactionId = await _db.into(_db.transactions).insert(transaction);
         await _db.into(_db.maintenances).insert(maintenance.copyWith(transactionId: Value(transactionId)));
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
       }
     });
     notifyListeners();
     return error;
   }
-  Future<bool> updateMaintenanceEntry(int transactionId, TransactionsCompanion transaction, MaintenancesCompanion maintenance) async {
+  Future<bool> updateMaintenanceEntry(int transactionId, TransactionsCompanion transaction, MaintenancesCompanion maintenance, {AttachmentDraft? attachmentDraft}) async {
     bool error = false;
     await _db.transaction(() async {
       if (transaction.kilometers.value != null && await checkDateMileageCorrect(transaction.carId.value, transaction.date.value, transaction.kilometers.value!, exceptTransactionId: transactionId)) {
@@ -106,6 +114,7 @@ class CarProvider extends ChangeNotifier {
       } else {
         await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
         await _db.update(_db.maintenances).replace(maintenance.copyWith(transactionId: Value(transactionId)));
+        if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
       }
     });
     notifyListeners();
@@ -129,9 +138,11 @@ class CarProvider extends ChangeNotifier {
 
 
   Future<void> deleteTransaction(int transactionId) async {
+    final files = await attachments.forTransaction(transactionId);
     await _db.transaction(() async {
       await (_db.delete(_db.transactions)..where((t) => t.id.equals(transactionId))).go();
     });
+    await attachments.deleteStoredFiles(files);
     notifyListeners();
   }
 
@@ -144,20 +155,23 @@ class CarProvider extends ChangeNotifier {
   }
 
 
-  Future<int> addInsurance(int carId, InsuranceCompanion insurance) async {
+  Future<int> addInsurance(int carId, InsuranceCompanion insurance, {AttachmentDraft? attachmentDraft}) async {
     final id = await _db.into(_db.insurance).insert(insurance);
+    if (attachmentDraft != null) await attachments.commit(attachmentDraft, insuranceId: id);
     await refreshInsuranceTransaction(_db);
     notifyListeners();
     return id;
   }
 
-  Future<void> updateInsurance(int insuranceId, InsuranceCompanion insurance) async {
+  Future<void> updateInsurance(int insuranceId, InsuranceCompanion insurance, {AttachmentDraft? attachmentDraft}) async {
     await _db.update(_db.insurance).replace(insurance.copyWith(id: Value(insuranceId)));
+    if (attachmentDraft != null) await attachments.commit(attachmentDraft, insuranceId: insuranceId);
     await refreshInsuranceTransaction(_db);
     notifyListeners();
   }
 
   Future<void> deleteInsurance(int insuranceId) async {
+    final files = await attachments.forInsurance(insuranceId);
     // la FK insuranceHistory.insuranceId est en SET NULL : on supprime donc explicitement les transactions liées
     // (leurs lignes insuranceHistory partent en cascade avec elles)
     await _db.transaction(() async {
@@ -170,6 +184,7 @@ class CarProvider extends ChangeNotifier {
       await (_db.delete(_db.insurance)
         ..where((i) => i.id.equals(insuranceId))).go();
     });
+    await attachments.deleteStoredFiles(files);
     await setInsuranceReminder(insuranceId, null);
     notifyListeners();
   }
@@ -199,13 +214,15 @@ class CarProvider extends ChangeNotifier {
 
 
   Future<void> exportData() async {
-    final exportService = ExportService(_db, _carService);
+    final exportService = ExportService(_db, _carService, attachments);
     await exportService.exportData();
   }
 
-  Future<void> importData() async {
-    final exportService = ExportService(_db, _carService);
-    await exportService.importData();
+  /// Renvoie le résumé de l'import, ou null si l'utilisateur a annulé le choix du fichier.
+  Future<ImportResult?> importData() async {
+    final exportService = ExportService(_db, _carService, attachments);
+    final result = await exportService.importData();
     await _loadData(); // Reload data after import
+    return result;
   }
 }
