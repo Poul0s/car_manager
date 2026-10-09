@@ -1,7 +1,10 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
 import 'package:car_manager/insuranceManager.dart';
+import 'package:car_manager/notifications.dart';
 import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/services/backup/backup_destination.dart';
+import 'package:car_manager/services/backup/backup_service.dart';
 import 'package:car_manager/services/car_service.dart';
 import 'package:car_manager/services/export_service.dart';
 import 'package:drift/drift.dart';
@@ -20,9 +23,13 @@ class CarProvider extends ChangeNotifier {
   AppDatabase get db => _db;
   CarService get reader => _carService;
   final AttachmentService attachments;
+  late final ExportService exportService = ExportService(_db, _carService, attachments);
+  final BackupService? _backupOverride;
+  late final BackupService backup = _backupOverride ?? BackupService(exportService);
 
-  CarProvider(this._db, this._carService, {AttachmentService? attachmentService})
-      : attachments = attachmentService ?? AttachmentService(_db) {
+  CarProvider(this._db, this._carService, {AttachmentService? attachmentService, BackupService? backupService})
+      : attachments = attachmentService ?? AttachmentService(_db),
+        _backupOverride = backupService {
     _loadData();
   }
 
@@ -251,15 +258,40 @@ class CarProvider extends ChangeNotifier {
 
 
   Future<void> exportData() async {
-    final exportService = ExportService(_db, _carService, attachments);
     await exportService.exportData();
   }
 
   /// Renvoie le résumé de l'import, ou null si l'utilisateur a annulé le choix du fichier.
   Future<ImportResult?> importData() async {
-    final exportService = ExportService(_db, _carService, attachments);
     final result = await exportService.importData();
     await _loadData(); // Reload data after import
     return result;
+  }
+
+  /// Restauration depuis un fichier : remplace toutes les données actuelles (contrairement à [importData] qui s'y ajoute).
+  /// Renvoie null si l'utilisateur annule le choix du fichier.
+  Future<ImportResult?> restoreFromFile() async {
+    final result = await exportService.importData(replaceExisting: true);
+    if (result != null) await _afterRestore(result);
+    return result;
+  }
+
+  /// Restauration d'une sauvegarde de la destination (Drive ou dossier) : remplace toutes les données actuelles.
+  Future<ImportResult> restoreFromBackup(BackupEntry entry) async {
+    final bytes = await backup.download(entry);
+    final result = await exportService.importFromBytes(bytes, replaceExisting: true);
+    await _afterRestore(result);
+    return result;
+  }
+
+  Future<void> _afterRestore(ImportResult result) async {
+    // les rappels programmés des anciennes assurances n'ont plus de sens
+    for (final id in result.replacedInsuranceIds) {
+      try {
+        await cancelInsuranceReminder(id);
+      } catch (_) {}
+    }
+    await attachments.cleanupOrphans();
+    await _loadData();
   }
 }

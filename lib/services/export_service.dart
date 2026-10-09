@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:car_manager/database.dart';
 import 'package:car_manager/services/attachment_service.dart';
 import 'package:car_manager/services/car_service.dart';
@@ -56,6 +57,15 @@ class ImportedAttachment {
   }
 }
 
+/// Archive d'export prête à être enregistrée, avec l'empreinte de son contenu :
+/// deux exports de données identiques ont la même empreinte (même si les dates du zip diffèrent).
+class ExportBundle {
+  final Uint8List bytes;
+  final String fingerprint;
+
+  const ExportBundle(this.bytes, this.fingerprint);
+}
+
 /// Résumé d'un import, pour informer l'utilisateur.
 class ImportResult {
   final int cars;
@@ -63,8 +73,16 @@ class ImportResult {
   final int insurances;
   final int attachments;
   final int skippedAttachments;
+  final List<int> replacedInsuranceIds; // mode « remplacer » : assurances supprimées (pour annuler leurs rappels)
 
-  const ImportResult({this.cars = 0, this.transactions = 0, this.insurances = 0, this.attachments = 0, this.skippedAttachments = 0});
+  const ImportResult({
+    this.cars = 0,
+    this.transactions = 0,
+    this.insurances = 0,
+    this.attachments = 0,
+    this.skippedAttachments = 0,
+    this.replacedInsuranceIds = const [],
+  });
 }
 
 class ExportFormat {
@@ -165,7 +183,10 @@ class ExportService {
   ExportService(this._db, this._carService, this._attachmentService);
 
   /// Construit l'archive d'export (zip : data.json + attachments/...).
-  Future<Uint8List> buildExportArchive() async {
+  Future<Uint8List> buildExportArchive() async => (await buildExportBundle()).bytes;
+
+  /// Comme [buildExportArchive], avec l'empreinte du contenu.
+  Future<ExportBundle> buildExportBundle() async {
     final ExportFormat exportData = await _db.transaction(() async {
       final cars = await _carService.getAllCars();
       final transactions = await _carService.getCarTransactions(null);
@@ -192,8 +213,10 @@ class ExportService {
     }
     exportData.attachments = exportedAttachments;
 
-    archive.addFile(ArchiveFile.bytes(_dataFileName, utf8.encode(jsonEncode(exportData.toJson()))));
-    return ZipEncoder().encodeBytes(archive);
+    final dataBytes = utf8.encode(jsonEncode(exportData.toJson()));
+    archive.addFile(ArchiveFile.bytes(_dataFileName, dataBytes));
+    // data.json décrit toutes les données et les pièces jointes (id, nom, taille) : il suffit à détecter un changement
+    return ExportBundle(ZipEncoder().encodeBytes(archive), sha256.convert(dataBytes).toString());
   }
 
   Future<void> exportData() async {
@@ -208,7 +231,8 @@ class ExportService {
     );
   }
 
-  Future<ImportResult?> importData() async {
+  /// [replaceExisting] : mode restauration, remplace toutes les données actuelles au lieu de s'y ajouter.
+  Future<ImportResult?> importData({bool replaceExisting = false}) async {
     FilePickerResult? result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip', 'json'],
@@ -217,7 +241,7 @@ class ExportService {
 
     if (result != null && result.count == 1) {
       final bytes = await File(result.files.single.path!).readAsBytes();
-      return importFromBytes(bytes);
+      return importFromBytes(bytes, replaceExisting: replaceExisting);
     }
     return null;
   }
@@ -225,7 +249,10 @@ class ExportService {
   static bool _isZip(Uint8List bytes) => bytes.length > 4 && bytes[0] == 0x50 && bytes[1] == 0x4B; // "PK"
 
   /// Importe un export : archive zip (format 2) ou ancien fichier JSON seul (format 1, sans pièces jointes).
-  Future<ImportResult> importFromBytes(Uint8List bytes) async {
+  ///
+  /// Avec [replaceExisting], les données actuelles sont supprimées puis remplacées par celles de l'export,
+  /// dans la même transaction : si l'import échoue, rien n'est perdu.
+  Future<ImportResult> importFromBytes(Uint8List bytes, {bool replaceExisting = false}) async {
     final Map<String, ArchiveFile> archiveFiles = {};
     final String jsonString;
 
@@ -250,11 +277,20 @@ class ExportService {
     final Map<int, int> mapIdInsurance = {};
     final Map<int, int> mapIdTransaction = {};
     final List<Attachment> storedAttachments = [];
+    // lus avant la transaction : après elle, la cascade aura supprimé les lignes
+    final List<Attachment> replacedAttachments = replaceExisting ? await _db.select(_db.attachments).get() : [];
+    final List<int> replacedInsuranceIds = replaceExisting ? (await _db.select(_db.insurance).get()).map((i) => i.id).toList() : [];
     int importedTransactions = 0;
     int skippedAttachments = 0;
 
     try {
       await _db.transaction(() async {
+
+        if (replaceExisting) {
+          // supprimer les voitures supprime en cascade transactions, détails, assurances, pièces jointes, réparations
+          await _db.delete(_db.cars).go();
+          await (_db.delete(_db.metadatas)..where((m) => m.key.like('insuranceReminder_%') | m.key.equals('insuranceLastCheck'))).go();
+        }
 
         for (Car car in importData.cars) {
           final int id = await _db.into(_db.cars).insert(car.toCompanion(true).copyWith(id: Value.absent()));
@@ -337,7 +373,11 @@ class ExportService {
       rethrow;
     }
 
+    // import réussi : les fichiers des anciennes données ne servent plus
+    await _attachmentService.deleteStoredFiles(replacedAttachments);
+
     return ImportResult(
+      replacedInsuranceIds: replacedInsuranceIds,
       cars: mapIdCar.length,
       transactions: importedTransactions,
       insurances: mapIdInsurance.length,

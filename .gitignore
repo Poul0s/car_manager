@@ -158,3 +158,5 @@ app.*.map.json
 # AI related
 .agents/rules/personal-*
 .agents/skills/personal-*
+# Secrets Google (identifiants OAuth) : ne jamais versionner
+google_secrets/

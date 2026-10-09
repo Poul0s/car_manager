@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- sauvegarde Google Drive et ouverture des liens de constat (la permission n'existait qu'en debug) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="car_manager"
         android:name="${applicationName}"

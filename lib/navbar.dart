@@ -1,3 +1,4 @@
+import 'package:car_manager/pages/Backup/BackupPage.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -100,7 +101,7 @@ class ResponsiveNavBarPage extends StatelessWidget {
   );
 }
 
-enum Menu { itemOne, itemTwo, itemThree, itemFour, itemFive }
+enum Menu { itemOne, itemTwo, itemThree, itemFour, itemFive, itemSix }
 
 class _ProfileIcon extends StatelessWidget {
   const _ProfileIcon();
@@ -120,6 +121,16 @@ class _ProfileIcon extends StatelessWidget {
           onTap: () {
             context.read<CarProvider>().exportData();
           }
+        ),
+        PopupMenuItem<Menu>(
+          value: Menu.itemSix,
+          onTap: () {
+            // la page se pose sur le navigateur racine (par-dessus la barre de navigation), avec le même thème sombre
+            Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
+              builder: (_) => Theme(data: ThemeData.dark(), child: const BackupPage()),
+            ));
+          },
+          child: const Text('Sauvegarde et restauration'),
         ),
         PopupMenuItem<Menu>(
           value: Menu.itemFour,
@@ -147,6 +158,14 @@ class _ProfileIcon extends StatelessWidget {
               context.read<CarProvider>().addDebugCar();
             },
             child: const Text('Generate test car'),
+          ),
+          PopupMenuItem<Menu>(
+            value: Menu.itemFive,
+            onTap: () {
+              // sauvegarde forcée dans la tâche de fond (isolate sans écran), pour tester la connexion Google silencieuse
+              Workmanager().registerOneOffTask("fr.psalame.car_manager.autoBackupNowOneOff", "autoBackupNow", initialDelay: const Duration(seconds: 5), existingWorkPolicy: ExistingWorkPolicy.replace);
+            },
+            child: const Text('Test backup (background)'),
           ),
           PopupMenuItem<Menu>(
             value: Menu.itemFive,

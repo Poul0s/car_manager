@@ -4,6 +4,10 @@ import 'dart:math';
 import 'package:car_manager/MainLayout.dart';
 import 'package:car_manager/database.dart';
 import 'package:car_manager/notifications.dart';
+import 'package:car_manager/services/attachment_service.dart';
+import 'package:car_manager/services/backup/backup_scheduler.dart';
+import 'package:car_manager/services/backup/backup_service.dart';
+import 'package:car_manager/services/export_service.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:car_manager/services/car_service.dart';
 import 'package:drift/drift.dart';
@@ -35,6 +39,30 @@ void callbackDispatcher() {
           await sendNotification(notificationsPlugin, message, id);
         }
       break;
+      case 'autoBackup':
+        final backupDb = AppDatabase();
+        try {
+          final service = BackupService(ExportService(backupDb, CarService(backupDb), AttachmentService(backupDb)));
+          final result = await service.runIfDue();
+          // seul un échec temporaire (réseau...) mérite une nouvelle tentative ; une reconnexion nécessaire se règle dans l'app
+          return result == null || result.outcome != BackupOutcome.failed;
+        } catch (_) {
+          return false;
+        } finally {
+          await backupDb.close();
+        }
+      case 'autoBackupNow': // debug : même chemin que la tâche périodique, mais sans attendre l'échéance
+        final nowDb = AppDatabase();
+        try {
+          final service = BackupService(ExportService(nowDb, CarService(nowDb), AttachmentService(nowDb)));
+          final result = await service.runBackup(force: true);
+          if (kDebugMode) print('autoBackupNow: ${result.outcome} ${result.message ?? ''}');
+          return result.ok;
+        } catch (_) {
+          return false;
+        } finally {
+          await nowDb.close();
+        }
       case 'checkReminders':
         final db = AppDatabase();
         try {
@@ -184,9 +212,19 @@ Future<void> main() async {
       )
     );
     unawaited(carProvider.checkInsuranceRefresh());
-    unawaited(carProvider.attachments.cleanupOrphans()); // fichiers sans ligne en base (suppression en cascade, import interrompu)
+    unawaited(carProvider.attachments.cleanupOrphans());
+    unawaited(_startAutoBackup(carProvider)); // reprogramme la tâche et rattrape une sauvegarde en retard // fichiers sans ligne en base (suppression en cascade, import interrompu)
   }  catch (e) {
     print('Error during initialization: $e');
+  }
+}
+
+Future<void> _startAutoBackup(CarProvider carProvider) async {
+  try {
+    await BackupScheduler.apply(await carProvider.backup.loadSettings());
+    await carProvider.backup.runIfDue();
+  } catch (e) {
+    if (kDebugMode) print('Auto backup start error: $e');
   }
 }
 
