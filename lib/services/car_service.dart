@@ -41,6 +41,10 @@ class CarService {
             _db.carpoolings,
             _db.carpoolings.transactionId.equalsExp(_db.transactions.id),
           ),
+          leftOuterJoin(
+            _db.fuelAllowanceHistory,
+            _db.fuelAllowanceHistory.transactionId.equalsExp(_db.transactions.id),
+          ),
       // ... ici ajouter pour autre type
 
         ])..where(filter)..orderBy([
@@ -55,6 +59,7 @@ class CarService {
       final insuranceHist = row.readTableOrNull(_db.insuranceHistory);
       final repair = row.readTableOrNull(_db.repairs);
       final carpool = row.readTableOrNull(_db.carpoolings);
+      final fuelAllowance = row.readTableOrNull(_db.fuelAllowanceHistory);
       // ... ici ajouter pour autre type
 
       if (fuel != null) {
@@ -64,6 +69,7 @@ class CarService {
       if (insuranceHist != null) return InsuranceTransaction(transaction, insuranceHist);
       if (repair != null) return RepairTransaction(transaction, repair);
       if (carpool != null) return CarpoolTransaction(transaction, carpool);
+      if (fuelAllowance != null) return FuelAllowanceTransaction(transaction, fuelAllowance);
       // ... ici ajouter pour autre type
       return RawTransaction(transaction);
     }).toList();
@@ -193,6 +199,21 @@ class CarService {
     ])..where(_db.transactions.carId.equals(carId))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
 
     return r.map((row) => RepairTransaction(row.readTable(_db.transactions), row.readTable(_db.repairs))).toList();
+  }
+
+  Future<List<FuelAllowance>> getCarFuelAllowances(int carId) {
+    return (_db.select(_db.fuelAllowances)
+      ..where((a) => a.carId.equals(carId))
+      ..orderBy([(a) => OrderingTerm.desc(a.firstPayment)])).get();
+  }
+
+  /// Versements générés d'une prime, du plus récent au plus ancien.
+  Future<List<FuelAllowanceTransaction>> getFuelAllowanceHistory(int allowanceId) async {
+    final r = await (_db.select(_db.fuelAllowanceHistory).join([
+      innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.fuelAllowanceHistory.transactionId))
+    ])..where(_db.fuelAllowanceHistory.allowanceId.equals(allowanceId))..orderBy([OrderingTerm.desc(_db.transactions.date)])).get();
+
+    return r.map((row) => FuelAllowanceTransaction(row.readTable(_db.transactions), row.readTable(_db.fuelAllowanceHistory))).toList();
   }
 
   Future<List<CarpoolTransaction>> getCarCarpoolHistory(int carId) async {

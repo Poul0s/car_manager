@@ -86,6 +86,14 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                           }
                         },
                       ),
+                      FuelAllowanceTransaction() => ListTile(
+                        leading: const Icon(Icons.card_giftcard, color: Colors.teal),
+                        title: Text('Prime essence - +${transaction.transaction.price}€'),
+                        subtitle: Text(dateFormat.format(transaction.transaction.date)),
+                        onTap: () {
+                          Navigator.pushNamed(context, '/special/fuelAllowance', arguments: FuelAllowancePageArguments(car: widget.car, allowanceId: transaction.allowance.allowanceId));
+                        },
+                      ),
                       CarpoolTransaction(:final carpool) => ListTile(
                         leading: const Icon(Icons.people, color: Colors.green),
                         title: Text('Covoiturage ${carpool.departure} → ${carpool.arrival} - +${transaction.transaction.price}€'),

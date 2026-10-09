@@ -4801,6 +4801,700 @@ class CarpoolingsCompanion extends UpdateCompanion<Carpooling> {
   }
 }
 
+class $FuelAllowancesTable extends FuelAllowances
+    with TableInfo<$FuelAllowancesTable, FuelAllowance> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FuelAllowancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _carIdMeta = const VerificationMeta('carId');
+  @override
+  late final GeneratedColumn<int> carId = GeneratedColumn<int>(
+    'car_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cars (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 32),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firstPaymentMeta = const VerificationMeta(
+    'firstPayment',
+  );
+  @override
+  late final GeneratedColumn<DateTime> firstPayment = GeneratedColumn<DateTime>(
+    'first_payment',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastPaymentMeta = const VerificationMeta(
+    'lastPayment',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastPayment = GeneratedColumn<DateTime>(
+    'last_payment',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    carId,
+    label,
+    amount,
+    firstPayment,
+    lastPayment,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fuel_allowances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FuelAllowance> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('car_id')) {
+      context.handle(
+        _carIdMeta,
+        carId.isAcceptableOrUnknown(data['car_id']!, _carIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_carIdMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('first_payment')) {
+      context.handle(
+        _firstPaymentMeta,
+        firstPayment.isAcceptableOrUnknown(
+          data['first_payment']!,
+          _firstPaymentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_firstPaymentMeta);
+    }
+    if (data.containsKey('last_payment')) {
+      context.handle(
+        _lastPaymentMeta,
+        lastPayment.isAcceptableOrUnknown(
+          data['last_payment']!,
+          _lastPaymentMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FuelAllowance map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FuelAllowance(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      carId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}car_id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      firstPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}first_payment'],
+      )!,
+      lastPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_payment'],
+      ),
+    );
+  }
+
+  @override
+  $FuelAllowancesTable createAlias(String alias) {
+    return $FuelAllowancesTable(attachedDatabase, alias);
+  }
+}
+
+class FuelAllowance extends DataClass implements Insertable<FuelAllowance> {
+  final int id;
+  final int carId;
+  final String label;
+  final double amount;
+  final DateTime firstPayment;
+  final DateTime? lastPayment;
+  const FuelAllowance({
+    required this.id,
+    required this.carId,
+    required this.label,
+    required this.amount,
+    required this.firstPayment,
+    this.lastPayment,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['car_id'] = Variable<int>(carId);
+    map['label'] = Variable<String>(label);
+    map['amount'] = Variable<double>(amount);
+    map['first_payment'] = Variable<DateTime>(firstPayment);
+    if (!nullToAbsent || lastPayment != null) {
+      map['last_payment'] = Variable<DateTime>(lastPayment);
+    }
+    return map;
+  }
+
+  FuelAllowancesCompanion toCompanion(bool nullToAbsent) {
+    return FuelAllowancesCompanion(
+      id: Value(id),
+      carId: Value(carId),
+      label: Value(label),
+      amount: Value(amount),
+      firstPayment: Value(firstPayment),
+      lastPayment: lastPayment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPayment),
+    );
+  }
+
+  factory FuelAllowance.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FuelAllowance(
+      id: serializer.fromJson<int>(json['id']),
+      carId: serializer.fromJson<int>(json['carId']),
+      label: serializer.fromJson<String>(json['label']),
+      amount: serializer.fromJson<double>(json['amount']),
+      firstPayment: serializer.fromJson<DateTime>(json['firstPayment']),
+      lastPayment: serializer.fromJson<DateTime?>(json['lastPayment']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'carId': serializer.toJson<int>(carId),
+      'label': serializer.toJson<String>(label),
+      'amount': serializer.toJson<double>(amount),
+      'firstPayment': serializer.toJson<DateTime>(firstPayment),
+      'lastPayment': serializer.toJson<DateTime?>(lastPayment),
+    };
+  }
+
+  FuelAllowance copyWith({
+    int? id,
+    int? carId,
+    String? label,
+    double? amount,
+    DateTime? firstPayment,
+    Value<DateTime?> lastPayment = const Value.absent(),
+  }) => FuelAllowance(
+    id: id ?? this.id,
+    carId: carId ?? this.carId,
+    label: label ?? this.label,
+    amount: amount ?? this.amount,
+    firstPayment: firstPayment ?? this.firstPayment,
+    lastPayment: lastPayment.present ? lastPayment.value : this.lastPayment,
+  );
+  FuelAllowance copyWithCompanion(FuelAllowancesCompanion data) {
+    return FuelAllowance(
+      id: data.id.present ? data.id.value : this.id,
+      carId: data.carId.present ? data.carId.value : this.carId,
+      label: data.label.present ? data.label.value : this.label,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      firstPayment: data.firstPayment.present
+          ? data.firstPayment.value
+          : this.firstPayment,
+      lastPayment: data.lastPayment.present
+          ? data.lastPayment.value
+          : this.lastPayment,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FuelAllowance(')
+          ..write('id: $id, ')
+          ..write('carId: $carId, ')
+          ..write('label: $label, ')
+          ..write('amount: $amount, ')
+          ..write('firstPayment: $firstPayment, ')
+          ..write('lastPayment: $lastPayment')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, carId, label, amount, firstPayment, lastPayment);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FuelAllowance &&
+          other.id == this.id &&
+          other.carId == this.carId &&
+          other.label == this.label &&
+          other.amount == this.amount &&
+          other.firstPayment == this.firstPayment &&
+          other.lastPayment == this.lastPayment);
+}
+
+class FuelAllowancesCompanion extends UpdateCompanion<FuelAllowance> {
+  final Value<int> id;
+  final Value<int> carId;
+  final Value<String> label;
+  final Value<double> amount;
+  final Value<DateTime> firstPayment;
+  final Value<DateTime?> lastPayment;
+  const FuelAllowancesCompanion({
+    this.id = const Value.absent(),
+    this.carId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.firstPayment = const Value.absent(),
+    this.lastPayment = const Value.absent(),
+  });
+  FuelAllowancesCompanion.insert({
+    this.id = const Value.absent(),
+    required int carId,
+    this.label = const Value.absent(),
+    required double amount,
+    required DateTime firstPayment,
+    this.lastPayment = const Value.absent(),
+  }) : carId = Value(carId),
+       amount = Value(amount),
+       firstPayment = Value(firstPayment);
+  static Insertable<FuelAllowance> custom({
+    Expression<int>? id,
+    Expression<int>? carId,
+    Expression<String>? label,
+    Expression<double>? amount,
+    Expression<DateTime>? firstPayment,
+    Expression<DateTime>? lastPayment,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (carId != null) 'car_id': carId,
+      if (label != null) 'label': label,
+      if (amount != null) 'amount': amount,
+      if (firstPayment != null) 'first_payment': firstPayment,
+      if (lastPayment != null) 'last_payment': lastPayment,
+    });
+  }
+
+  FuelAllowancesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? carId,
+    Value<String>? label,
+    Value<double>? amount,
+    Value<DateTime>? firstPayment,
+    Value<DateTime?>? lastPayment,
+  }) {
+    return FuelAllowancesCompanion(
+      id: id ?? this.id,
+      carId: carId ?? this.carId,
+      label: label ?? this.label,
+      amount: amount ?? this.amount,
+      firstPayment: firstPayment ?? this.firstPayment,
+      lastPayment: lastPayment ?? this.lastPayment,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (carId.present) {
+      map['car_id'] = Variable<int>(carId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (firstPayment.present) {
+      map['first_payment'] = Variable<DateTime>(firstPayment.value);
+    }
+    if (lastPayment.present) {
+      map['last_payment'] = Variable<DateTime>(lastPayment.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FuelAllowancesCompanion(')
+          ..write('id: $id, ')
+          ..write('carId: $carId, ')
+          ..write('label: $label, ')
+          ..write('amount: $amount, ')
+          ..write('firstPayment: $firstPayment, ')
+          ..write('lastPayment: $lastPayment')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FuelAllowanceHistoryTable extends FuelAllowanceHistory
+    with TableInfo<$FuelAllowanceHistoryTable, FuelAllowanceHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FuelAllowanceHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _allowanceIdMeta = const VerificationMeta(
+    'allowanceId',
+  );
+  @override
+  late final GeneratedColumn<int> allowanceId = GeneratedColumn<int>(
+    'allowance_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fuel_allowances (id) ON UPDATE CASCADE ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _expectedAmountMeta = const VerificationMeta(
+    'expectedAmount',
+  );
+  @override
+  late final GeneratedColumn<double> expectedAmount = GeneratedColumn<double>(
+    'expected_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    transactionId,
+    allowanceId,
+    expectedAmount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fuel_allowance_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FuelAllowanceHistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allowance_id')) {
+      context.handle(
+        _allowanceIdMeta,
+        allowanceId.isAcceptableOrUnknown(
+          data['allowance_id']!,
+          _allowanceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_allowanceIdMeta);
+    }
+    if (data.containsKey('expected_amount')) {
+      context.handle(
+        _expectedAmountMeta,
+        expectedAmount.isAcceptableOrUnknown(
+          data['expected_amount']!,
+          _expectedAmountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedAmountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {transactionId};
+  @override
+  FuelAllowanceHistoryData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FuelAllowanceHistoryData(
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      allowanceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}allowance_id'],
+      )!,
+      expectedAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}expected_amount'],
+      )!,
+    );
+  }
+
+  @override
+  $FuelAllowanceHistoryTable createAlias(String alias) {
+    return $FuelAllowanceHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class FuelAllowanceHistoryData extends DataClass
+    implements Insertable<FuelAllowanceHistoryData> {
+  final int transactionId;
+  final int allowanceId;
+  final double expectedAmount;
+  const FuelAllowanceHistoryData({
+    required this.transactionId,
+    required this.allowanceId,
+    required this.expectedAmount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['allowance_id'] = Variable<int>(allowanceId);
+    map['expected_amount'] = Variable<double>(expectedAmount);
+    return map;
+  }
+
+  FuelAllowanceHistoryCompanion toCompanion(bool nullToAbsent) {
+    return FuelAllowanceHistoryCompanion(
+      transactionId: Value(transactionId),
+      allowanceId: Value(allowanceId),
+      expectedAmount: Value(expectedAmount),
+    );
+  }
+
+  factory FuelAllowanceHistoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FuelAllowanceHistoryData(
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      allowanceId: serializer.fromJson<int>(json['allowanceId']),
+      expectedAmount: serializer.fromJson<double>(json['expectedAmount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'transactionId': serializer.toJson<int>(transactionId),
+      'allowanceId': serializer.toJson<int>(allowanceId),
+      'expectedAmount': serializer.toJson<double>(expectedAmount),
+    };
+  }
+
+  FuelAllowanceHistoryData copyWith({
+    int? transactionId,
+    int? allowanceId,
+    double? expectedAmount,
+  }) => FuelAllowanceHistoryData(
+    transactionId: transactionId ?? this.transactionId,
+    allowanceId: allowanceId ?? this.allowanceId,
+    expectedAmount: expectedAmount ?? this.expectedAmount,
+  );
+  FuelAllowanceHistoryData copyWithCompanion(
+    FuelAllowanceHistoryCompanion data,
+  ) {
+    return FuelAllowanceHistoryData(
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      allowanceId: data.allowanceId.present
+          ? data.allowanceId.value
+          : this.allowanceId,
+      expectedAmount: data.expectedAmount.present
+          ? data.expectedAmount.value
+          : this.expectedAmount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FuelAllowanceHistoryData(')
+          ..write('transactionId: $transactionId, ')
+          ..write('allowanceId: $allowanceId, ')
+          ..write('expectedAmount: $expectedAmount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(transactionId, allowanceId, expectedAmount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FuelAllowanceHistoryData &&
+          other.transactionId == this.transactionId &&
+          other.allowanceId == this.allowanceId &&
+          other.expectedAmount == this.expectedAmount);
+}
+
+class FuelAllowanceHistoryCompanion
+    extends UpdateCompanion<FuelAllowanceHistoryData> {
+  final Value<int> transactionId;
+  final Value<int> allowanceId;
+  final Value<double> expectedAmount;
+  const FuelAllowanceHistoryCompanion({
+    this.transactionId = const Value.absent(),
+    this.allowanceId = const Value.absent(),
+    this.expectedAmount = const Value.absent(),
+  });
+  FuelAllowanceHistoryCompanion.insert({
+    this.transactionId = const Value.absent(),
+    required int allowanceId,
+    required double expectedAmount,
+  }) : allowanceId = Value(allowanceId),
+       expectedAmount = Value(expectedAmount);
+  static Insertable<FuelAllowanceHistoryData> custom({
+    Expression<int>? transactionId,
+    Expression<int>? allowanceId,
+    Expression<double>? expectedAmount,
+  }) {
+    return RawValuesInsertable({
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (allowanceId != null) 'allowance_id': allowanceId,
+      if (expectedAmount != null) 'expected_amount': expectedAmount,
+    });
+  }
+
+  FuelAllowanceHistoryCompanion copyWith({
+    Value<int>? transactionId,
+    Value<int>? allowanceId,
+    Value<double>? expectedAmount,
+  }) {
+    return FuelAllowanceHistoryCompanion(
+      transactionId: transactionId ?? this.transactionId,
+      allowanceId: allowanceId ?? this.allowanceId,
+      expectedAmount: expectedAmount ?? this.expectedAmount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (allowanceId.present) {
+      map['allowance_id'] = Variable<int>(allowanceId.value);
+    }
+    if (expectedAmount.present) {
+      map['expected_amount'] = Variable<double>(expectedAmount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FuelAllowanceHistoryCompanion(')
+          ..write('transactionId: $transactionId, ')
+          ..write('allowanceId: $allowanceId, ')
+          ..write('expectedAmount: $expectedAmount')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4817,6 +5511,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RepairsTable repairs = $RepairsTable(this);
   late final $RepairItemsTable repairItems = $RepairItemsTable(this);
   late final $CarpoolingsTable carpoolings = $CarpoolingsTable(this);
+  late final $FuelAllowancesTable fuelAllowances = $FuelAllowancesTable(this);
+  late final $FuelAllowanceHistoryTable fuelAllowanceHistory =
+      $FuelAllowanceHistoryTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4833,6 +5530,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     repairs,
     repairItems,
     carpoolings,
+    fuelAllowances,
+    fuelAllowanceHistory,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4990,6 +5689,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('carpoolings', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cars',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fuel_allowances', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cars',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('fuel_allowances', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fuel_allowance_history', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('fuel_allowance_history', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'fuel_allowances',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fuel_allowance_history', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'fuel_allowances',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('fuel_allowance_history', kind: UpdateKind.update)],
+    ),
   ]);
 }
 
@@ -5049,6 +5790,24 @@ final class $$CarsTableReferences
     ).filter((f) => f.carId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_insuranceRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FuelAllowancesTable, List<FuelAllowance>>
+  _fuelAllowancesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fuelAllowances,
+    aliasName: $_aliasNameGenerator(db.cars.id, db.fuelAllowances.carId),
+  );
+
+  $$FuelAllowancesTableProcessedTableManager get fuelAllowancesRefs {
+    final manager = $$FuelAllowancesTableTableManager(
+      $_db,
+      $_db.fuelAllowances,
+    ).filter((f) => f.carId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fuelAllowancesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5139,6 +5898,31 @@ class $$CarsTableFilterComposer extends Composer<_$AppDatabase, $CarsTable> {
           }) => $$InsuranceTableFilterComposer(
             $db: $db,
             $table: $db.insurance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fuelAllowancesRefs(
+    Expression<bool> Function($$FuelAllowancesTableFilterComposer f) f,
+  ) {
+    final $$FuelAllowancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fuelAllowances,
+      getReferencedColumn: (t) => t.carId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowancesTableFilterComposer(
+            $db: $db,
+            $table: $db.fuelAllowances,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5276,6 +6060,31 @@ class $$CarsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> fuelAllowancesRefs<T extends Object>(
+    Expression<T> Function($$FuelAllowancesTableAnnotationComposer a) f,
+  ) {
+    final $$FuelAllowancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fuelAllowances,
+      getReferencedColumn: (t) => t.carId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fuelAllowances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CarsTableTableManager
@@ -5291,7 +6100,11 @@ class $$CarsTableTableManager
           $$CarsTableUpdateCompanionBuilder,
           (Car, $$CarsTableReferences),
           Car,
-          PrefetchHooks Function({bool transactionsRefs, bool insuranceRefs})
+          PrefetchHooks Function({
+            bool transactionsRefs,
+            bool insuranceRefs,
+            bool fuelAllowancesRefs,
+          })
         > {
   $$CarsTableTableManager(_$AppDatabase db, $CarsTable table)
     : super(
@@ -5347,12 +6160,17 @@ class $$CarsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({transactionsRefs = false, insuranceRefs = false}) {
+              ({
+                transactionsRefs = false,
+                insuranceRefs = false,
+                fuelAllowancesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (transactionsRefs) db.transactions,
                     if (insuranceRefs) db.insurance,
+                    if (fuelAllowancesRefs) db.fuelAllowances,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5393,6 +6211,26 @@ class $$CarsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (fuelAllowancesRefs)
+                        await $_getPrefetchedData<
+                          Car,
+                          $CarsTable,
+                          FuelAllowance
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CarsTableReferences
+                              ._fuelAllowancesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$CarsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).fuelAllowancesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.carId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5413,7 +6251,11 @@ typedef $$CarsTableProcessedTableManager =
       $$CarsTableUpdateCompanionBuilder,
       (Car, $$CarsTableReferences),
       Car,
-      PrefetchHooks Function({bool transactionsRefs, bool insuranceRefs})
+      PrefetchHooks Function({
+        bool transactionsRefs,
+        bool insuranceRefs,
+        bool fuelAllowancesRefs,
+      })
     >;
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
@@ -5601,6 +6443,34 @@ final class $$TransactionsTableReferences
     ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_carpoolingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $FuelAllowanceHistoryTable,
+    List<FuelAllowanceHistoryData>
+  >
+  _fuelAllowanceHistoryRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.fuelAllowanceHistory,
+        aliasName: $_aliasNameGenerator(
+          db.transactions.id,
+          db.fuelAllowanceHistory.transactionId,
+        ),
+      );
+
+  $$FuelAllowanceHistoryTableProcessedTableManager
+  get fuelAllowanceHistoryRefs {
+    final manager = $$FuelAllowanceHistoryTableTableManager(
+      $_db,
+      $_db.fuelAllowanceHistory,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fuelAllowanceHistoryRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5830,6 +6700,31 @@ class $$TransactionsTableFilterComposer
           }) => $$CarpoolingsTableFilterComposer(
             $db: $db,
             $table: $db.carpoolings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fuelAllowanceHistoryRefs(
+    Expression<bool> Function($$FuelAllowanceHistoryTableFilterComposer f) f,
+  ) {
+    final $$FuelAllowanceHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fuelAllowanceHistory,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowanceHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.fuelAllowanceHistory,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6121,6 +7016,32 @@ class $$TransactionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> fuelAllowanceHistoryRefs<T extends Object>(
+    Expression<T> Function($$FuelAllowanceHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$FuelAllowanceHistoryTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fuelAllowanceHistory,
+          getReferencedColumn: (t) => t.transactionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FuelAllowanceHistoryTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fuelAllowanceHistory,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -6145,6 +7066,7 @@ class $$TransactionsTableTableManager
             bool repairsRefs,
             bool repairItemsRefs,
             bool carpoolingsRefs,
+            bool fuelAllowanceHistoryRefs,
           })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
@@ -6208,6 +7130,7 @@ class $$TransactionsTableTableManager
                 repairsRefs = false,
                 repairItemsRefs = false,
                 carpoolingsRefs = false,
+                fuelAllowanceHistoryRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -6219,6 +7142,7 @@ class $$TransactionsTableTableManager
                     if (repairsRefs) db.repairs,
                     if (repairItemsRefs) db.repairItems,
                     if (carpoolingsRefs) db.carpoolings,
+                    if (fuelAllowanceHistoryRefs) db.fuelAllowanceHistory,
                   ],
                   addJoins:
                       <
@@ -6403,6 +7327,27 @@ class $$TransactionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (fuelAllowanceHistoryRefs)
+                        await $_getPrefetchedData<
+                          Transaction,
+                          $TransactionsTable,
+                          FuelAllowanceHistoryData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._fuelAllowanceHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fuelAllowanceHistoryRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.transactionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6432,6 +7377,7 @@ typedef $$TransactionsTableProcessedTableManager =
         bool repairsRefs,
         bool repairItemsRefs,
         bool carpoolingsRefs,
+        bool fuelAllowanceHistoryRefs,
       })
     >;
 typedef $$FuelHistoryTableCreateCompanionBuilder =
@@ -9803,6 +10749,846 @@ typedef $$CarpoolingsTableProcessedTableManager =
       Carpooling,
       PrefetchHooks Function({bool transactionId})
     >;
+typedef $$FuelAllowancesTableCreateCompanionBuilder =
+    FuelAllowancesCompanion Function({
+      Value<int> id,
+      required int carId,
+      Value<String> label,
+      required double amount,
+      required DateTime firstPayment,
+      Value<DateTime?> lastPayment,
+    });
+typedef $$FuelAllowancesTableUpdateCompanionBuilder =
+    FuelAllowancesCompanion Function({
+      Value<int> id,
+      Value<int> carId,
+      Value<String> label,
+      Value<double> amount,
+      Value<DateTime> firstPayment,
+      Value<DateTime?> lastPayment,
+    });
+
+final class $$FuelAllowancesTableReferences
+    extends BaseReferences<_$AppDatabase, $FuelAllowancesTable, FuelAllowance> {
+  $$FuelAllowancesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CarsTable _carIdTable(_$AppDatabase db) => db.cars.createAlias(
+    $_aliasNameGenerator(db.fuelAllowances.carId, db.cars.id),
+  );
+
+  $$CarsTableProcessedTableManager get carId {
+    final $_column = $_itemColumn<int>('car_id')!;
+
+    final manager = $$CarsTableTableManager(
+      $_db,
+      $_db.cars,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_carIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $FuelAllowanceHistoryTable,
+    List<FuelAllowanceHistoryData>
+  >
+  _fuelAllowanceHistoryRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.fuelAllowanceHistory,
+        aliasName: $_aliasNameGenerator(
+          db.fuelAllowances.id,
+          db.fuelAllowanceHistory.allowanceId,
+        ),
+      );
+
+  $$FuelAllowanceHistoryTableProcessedTableManager
+  get fuelAllowanceHistoryRefs {
+    final manager = $$FuelAllowanceHistoryTableTableManager(
+      $_db,
+      $_db.fuelAllowanceHistory,
+    ).filter((f) => f.allowanceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fuelAllowanceHistoryRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FuelAllowancesTableFilterComposer
+    extends Composer<_$AppDatabase, $FuelAllowancesTable> {
+  $$FuelAllowancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CarsTableFilterComposer get carId {
+    final $$CarsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableFilterComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> fuelAllowanceHistoryRefs(
+    Expression<bool> Function($$FuelAllowanceHistoryTableFilterComposer f) f,
+  ) {
+    final $$FuelAllowanceHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fuelAllowanceHistory,
+      getReferencedColumn: (t) => t.allowanceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowanceHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.fuelAllowanceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FuelAllowancesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FuelAllowancesTable> {
+  $$FuelAllowancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CarsTableOrderingComposer get carId {
+    final $$CarsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FuelAllowancesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FuelAllowancesTable> {
+  $$FuelAllowancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstPayment => $composableBuilder(
+    column: $table.firstPayment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastPayment => $composableBuilder(
+    column: $table.lastPayment,
+    builder: (column) => column,
+  );
+
+  $$CarsTableAnnotationComposer get carId {
+    final $$CarsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.carId,
+      referencedTable: $db.cars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CarsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> fuelAllowanceHistoryRefs<T extends Object>(
+    Expression<T> Function($$FuelAllowanceHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$FuelAllowanceHistoryTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fuelAllowanceHistory,
+          getReferencedColumn: (t) => t.allowanceId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FuelAllowanceHistoryTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fuelAllowanceHistory,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FuelAllowancesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FuelAllowancesTable,
+          FuelAllowance,
+          $$FuelAllowancesTableFilterComposer,
+          $$FuelAllowancesTableOrderingComposer,
+          $$FuelAllowancesTableAnnotationComposer,
+          $$FuelAllowancesTableCreateCompanionBuilder,
+          $$FuelAllowancesTableUpdateCompanionBuilder,
+          (FuelAllowance, $$FuelAllowancesTableReferences),
+          FuelAllowance,
+          PrefetchHooks Function({bool carId, bool fuelAllowanceHistoryRefs})
+        > {
+  $$FuelAllowancesTableTableManager(
+    _$AppDatabase db,
+    $FuelAllowancesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FuelAllowancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FuelAllowancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FuelAllowancesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> carId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<DateTime> firstPayment = const Value.absent(),
+                Value<DateTime?> lastPayment = const Value.absent(),
+              }) => FuelAllowancesCompanion(
+                id: id,
+                carId: carId,
+                label: label,
+                amount: amount,
+                firstPayment: firstPayment,
+                lastPayment: lastPayment,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int carId,
+                Value<String> label = const Value.absent(),
+                required double amount,
+                required DateTime firstPayment,
+                Value<DateTime?> lastPayment = const Value.absent(),
+              }) => FuelAllowancesCompanion.insert(
+                id: id,
+                carId: carId,
+                label: label,
+                amount: amount,
+                firstPayment: firstPayment,
+                lastPayment: lastPayment,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$FuelAllowancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({carId = false, fuelAllowanceHistoryRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (fuelAllowanceHistoryRefs) db.fuelAllowanceHistory,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (carId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.carId,
+                                    referencedTable:
+                                        $$FuelAllowancesTableReferences
+                                            ._carIdTable(db),
+                                    referencedColumn:
+                                        $$FuelAllowancesTableReferences
+                                            ._carIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (fuelAllowanceHistoryRefs)
+                        await $_getPrefetchedData<
+                          FuelAllowance,
+                          $FuelAllowancesTable,
+                          FuelAllowanceHistoryData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FuelAllowancesTableReferences
+                              ._fuelAllowanceHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FuelAllowancesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fuelAllowanceHistoryRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.allowanceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FuelAllowancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FuelAllowancesTable,
+      FuelAllowance,
+      $$FuelAllowancesTableFilterComposer,
+      $$FuelAllowancesTableOrderingComposer,
+      $$FuelAllowancesTableAnnotationComposer,
+      $$FuelAllowancesTableCreateCompanionBuilder,
+      $$FuelAllowancesTableUpdateCompanionBuilder,
+      (FuelAllowance, $$FuelAllowancesTableReferences),
+      FuelAllowance,
+      PrefetchHooks Function({bool carId, bool fuelAllowanceHistoryRefs})
+    >;
+typedef $$FuelAllowanceHistoryTableCreateCompanionBuilder =
+    FuelAllowanceHistoryCompanion Function({
+      Value<int> transactionId,
+      required int allowanceId,
+      required double expectedAmount,
+    });
+typedef $$FuelAllowanceHistoryTableUpdateCompanionBuilder =
+    FuelAllowanceHistoryCompanion Function({
+      Value<int> transactionId,
+      Value<int> allowanceId,
+      Value<double> expectedAmount,
+    });
+
+final class $$FuelAllowanceHistoryTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FuelAllowanceHistoryTable,
+          FuelAllowanceHistoryData
+        > {
+  $$FuelAllowanceHistoryTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias(
+        $_aliasNameGenerator(
+          db.fuelAllowanceHistory.transactionId,
+          db.transactions.id,
+        ),
+      );
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FuelAllowancesTable _allowanceIdTable(_$AppDatabase db) =>
+      db.fuelAllowances.createAlias(
+        $_aliasNameGenerator(
+          db.fuelAllowanceHistory.allowanceId,
+          db.fuelAllowances.id,
+        ),
+      );
+
+  $$FuelAllowancesTableProcessedTableManager get allowanceId {
+    final $_column = $_itemColumn<int>('allowance_id')!;
+
+    final manager = $$FuelAllowancesTableTableManager(
+      $_db,
+      $_db.fuelAllowances,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_allowanceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FuelAllowanceHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $FuelAllowanceHistoryTable> {
+  $$FuelAllowanceHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<double> get expectedAmount => $composableBuilder(
+    column: $table.expectedAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FuelAllowancesTableFilterComposer get allowanceId {
+    final $$FuelAllowancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.allowanceId,
+      referencedTable: $db.fuelAllowances,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowancesTableFilterComposer(
+            $db: $db,
+            $table: $db.fuelAllowances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FuelAllowanceHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $FuelAllowanceHistoryTable> {
+  $$FuelAllowanceHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<double> get expectedAmount => $composableBuilder(
+    column: $table.expectedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FuelAllowancesTableOrderingComposer get allowanceId {
+    final $$FuelAllowancesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.allowanceId,
+      referencedTable: $db.fuelAllowances,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowancesTableOrderingComposer(
+            $db: $db,
+            $table: $db.fuelAllowances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FuelAllowanceHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FuelAllowanceHistoryTable> {
+  $$FuelAllowanceHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<double> get expectedAmount => $composableBuilder(
+    column: $table.expectedAmount,
+    builder: (column) => column,
+  );
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FuelAllowancesTableAnnotationComposer get allowanceId {
+    final $$FuelAllowancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.allowanceId,
+      referencedTable: $db.fuelAllowances,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FuelAllowancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fuelAllowances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FuelAllowanceHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FuelAllowanceHistoryTable,
+          FuelAllowanceHistoryData,
+          $$FuelAllowanceHistoryTableFilterComposer,
+          $$FuelAllowanceHistoryTableOrderingComposer,
+          $$FuelAllowanceHistoryTableAnnotationComposer,
+          $$FuelAllowanceHistoryTableCreateCompanionBuilder,
+          $$FuelAllowanceHistoryTableUpdateCompanionBuilder,
+          (FuelAllowanceHistoryData, $$FuelAllowanceHistoryTableReferences),
+          FuelAllowanceHistoryData,
+          PrefetchHooks Function({bool transactionId, bool allowanceId})
+        > {
+  $$FuelAllowanceHistoryTableTableManager(
+    _$AppDatabase db,
+    $FuelAllowanceHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FuelAllowanceHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FuelAllowanceHistoryTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FuelAllowanceHistoryTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                Value<int> allowanceId = const Value.absent(),
+                Value<double> expectedAmount = const Value.absent(),
+              }) => FuelAllowanceHistoryCompanion(
+                transactionId: transactionId,
+                allowanceId: allowanceId,
+                expectedAmount: expectedAmount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> transactionId = const Value.absent(),
+                required int allowanceId,
+                required double expectedAmount,
+              }) => FuelAllowanceHistoryCompanion.insert(
+                transactionId: transactionId,
+                allowanceId: allowanceId,
+                expectedAmount: expectedAmount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$FuelAllowanceHistoryTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({transactionId = false, allowanceId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (transactionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.transactionId,
+                                    referencedTable:
+                                        $$FuelAllowanceHistoryTableReferences
+                                            ._transactionIdTable(db),
+                                    referencedColumn:
+                                        $$FuelAllowanceHistoryTableReferences
+                                            ._transactionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (allowanceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.allowanceId,
+                                    referencedTable:
+                                        $$FuelAllowanceHistoryTableReferences
+                                            ._allowanceIdTable(db),
+                                    referencedColumn:
+                                        $$FuelAllowanceHistoryTableReferences
+                                            ._allowanceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FuelAllowanceHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FuelAllowanceHistoryTable,
+      FuelAllowanceHistoryData,
+      $$FuelAllowanceHistoryTableFilterComposer,
+      $$FuelAllowanceHistoryTableOrderingComposer,
+      $$FuelAllowanceHistoryTableAnnotationComposer,
+      $$FuelAllowanceHistoryTableCreateCompanionBuilder,
+      $$FuelAllowanceHistoryTableUpdateCompanionBuilder,
+      (FuelAllowanceHistoryData, $$FuelAllowanceHistoryTableReferences),
+      FuelAllowanceHistoryData,
+      PrefetchHooks Function({bool transactionId, bool allowanceId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9828,4 +11614,8 @@ class $AppDatabaseManager {
       $$RepairItemsTableTableManager(_db, _db.repairItems);
   $$CarpoolingsTableTableManager get carpoolings =>
       $$CarpoolingsTableTableManager(_db, _db.carpoolings);
+  $$FuelAllowancesTableTableManager get fuelAllowances =>
+      $$FuelAllowancesTableTableManager(_db, _db.fuelAllowances);
+  $$FuelAllowanceHistoryTableTableManager get fuelAllowanceHistory =>
+      $$FuelAllowanceHistoryTableTableManager(_db, _db.fuelAllowanceHistory);
 }

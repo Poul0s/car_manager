@@ -15,7 +15,8 @@ import 'package:file_picker/file_picker.dart';
 ///  - 3 : + réparations (`repairItems`), type des pièces jointes, infos de constat des assurances
 ///        (toutes ces clés sont facultatives à la lecture)
 ///  - 4 : + covoiturages (transaction de type `carpooling`, détails dans la transaction)
-const int exportFormatVersion = 4;
+///  - 5 : + primes essence (`fuelAllowances`) et leurs versements (transaction de type `fuel_allowance`)
+const int exportFormatVersion = 5;
 const String _dataFileName = 'data.json';
 const String _attachmentsDir = 'attachments/';
 
@@ -91,6 +92,7 @@ class ExportFormat {
   List<TransactionWithDetails> transactions;
   List<InsuranceData> insurances;
   List<RepairItem> repairItems;
+  List<FuelAllowance> fuelAllowances;
   List<Attachment> attachments; // export : pièces jointes dont le fichier existe
   List<ImportedAttachment> importedAttachments = []; // import : métadonnées lues
 
@@ -99,6 +101,7 @@ class ExportFormat {
     required this.transactions,
     required this.insurances,
     this.repairItems = const [],
+    this.fuelAllowances = const [],
     this.attachments = const [],
   });
 
@@ -107,6 +110,7 @@ class ExportFormat {
       transactions = (json['transactions'] as List).map((e) => TransactionWithDetails.fromJson(e)).toList(),
       insurances = _parseInsurances(json['insurances']),
       repairItems = _parseRepairItems(json['repairItems']),
+      fuelAllowances = _parseFuelAllowances(json['fuelAllowances']),
       attachments = const [],
       importedAttachments = _parseAttachments(json['attachments']);
 
@@ -161,6 +165,26 @@ class ExportFormat {
     return result;
   }
 
+  /// Primes essence : un export sans cette clé (version < 5) donne une liste vide ; une entrée sans id, voiture,
+  /// montant ou date de début est ignorée ; l'intitulé trop long est tronqué.
+  static List<FuelAllowance> _parseFuelAllowances(dynamic raw) {
+    if (raw is! List) return [];
+    final result = <FuelAllowance>[];
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final json = Map<String, dynamic>.from(entry);
+      if (json['id'] == null || json['carId'] == null || json['amount'] == null || json['firstPayment'] == null) continue;
+      json['label'] = (json['label'] ?? '').toString().trim();
+      if ((json['label'] as String).length > 32) json['label'] = (json['label'] as String).substring(0, 32);
+      try {
+        result.add(FuelAllowance.fromJson(json));
+      } catch (_) {
+        // entrée corrompue : on l'ignore
+      }
+    }
+    return result;
+  }
+
   static List<ImportedAttachment> _parseAttachments(dynamic raw) {
     if (raw is! List) return [];
     return raw.map(ImportedAttachment.tryParse).whereType<ImportedAttachment>().toList();
@@ -171,6 +195,7 @@ class ExportFormat {
     'transactions': transactions.map((e) => e.toJson()).toList(),
     'insurances': insurances.map((e) => e.toJson()).toList(),
     'repairItems': repairItems.map((e) => e.toJson()).toList(),
+    'fuelAllowances': fuelAllowances.map((e) => e.toJson()).toList(),
     'attachments': attachments.map((e) => e.toJson()).toList(),
     'version': exportFormatVersion // a incrementer a chaque changement majeur de formattage
   };
@@ -193,6 +218,7 @@ class ExportService {
       final transactions = await _carService.getCarTransactions(null);
       final insurances = await _db.select(_db.insurance).get();
       final repairItems = await _db.select(_db.repairItems).get();
+      final fuelAllowances = await _db.select(_db.fuelAllowances).get();
       final attachments = await _db.select(_db.attachments).get();
 
       return ExportFormat(
@@ -200,6 +226,7 @@ class ExportService {
         transactions: transactions,
         insurances: insurances,
         repairItems: repairItems,
+        fuelAllowances: fuelAllowances,
         attachments: attachments,
       );
     });
@@ -276,6 +303,7 @@ class ExportService {
 
     final Map<int, int> mapIdCar = {};
     final Map<int, int> mapIdInsurance = {};
+    final Map<int, int> mapIdFuelAllowance = {};
     final Map<int, int> mapIdTransaction = {};
     final List<Attachment> storedAttachments = [];
     // lus avant la transaction : après elle, la cascade aura supprimé les lignes
@@ -290,7 +318,7 @@ class ExportService {
         if (replaceExisting) {
           // supprimer les voitures supprime en cascade transactions, détails, assurances, pièces jointes, réparations
           await _db.delete(_db.cars).go();
-          await (_db.delete(_db.metadatas)..where((m) => m.key.like('insuranceReminder_%') | m.key.equals('insuranceLastCheck'))).go();
+          await (_db.delete(_db.metadatas)..where((m) => m.key.like('insuranceReminder_%') | m.key.equals('insuranceLastCheck') | m.key.equals('fuelAllowanceLastCheck'))).go();
         }
 
         for (Car car in importData.cars) {
@@ -304,6 +332,15 @@ class ExportService {
           if (newCarId != null) {
             final int id = await _db.into(_db.insurance).insert(insurance.toCompanion(true).copyWith(carId: Value(newCarId), id: Value.absent()));
             mapIdInsurance[insurance.id] = id;
+          }
+        }
+
+        for (FuelAllowance allowance in importData.fuelAllowances) {
+          final int? newCarId = mapIdCar[allowance.carId];
+
+          if (newCarId != null) {
+            final int id = await _db.into(_db.fuelAllowances).insert(allowance.toCompanion(true).copyWith(carId: Value(newCarId), id: Value.absent()));
+            mapIdFuelAllowance[allowance.id] = id;
           }
         }
 
@@ -327,6 +364,12 @@ class ExportService {
               if (mapIdInsurance.containsKey(transaction.insurance.insuranceId)) {
                 final insuranceCompanion = transaction.insurance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), insuranceId: Value(mapIdInsurance[transaction.insurance.insuranceId]));
                 await _db.into(_db.insuranceHistory).insert(insuranceCompanion);
+              }
+            } else if (transaction is FuelAllowanceTransaction) {
+              final newAllowanceId = mapIdFuelAllowance[transaction.allowance.allowanceId];
+              if (newAllowanceId != null) {
+                final historyCompanion = transaction.allowance.toCompanion(true).copyWith(transactionId: Value(newTransactionId), allowanceId: Value(newAllowanceId));
+                await _db.into(_db.fuelAllowanceHistory).insert(historyCompanion);
               }
             } else if (transaction is CarpoolTransaction) {
               final carpoolCompanion = transaction.carpool.toCompanion(true).copyWith(transactionId: Value(newTransactionId));

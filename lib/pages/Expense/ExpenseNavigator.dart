@@ -3,6 +3,8 @@ import 'package:car_manager/database.dart';
 import 'package:car_manager/pages/Expense/Details/Maintenance.dart';
 import 'package:car_manager/pages/Expense/Details/Carpooling.dart';
 import 'package:car_manager/pages/Expense/Details/Repair.dart';
+import 'package:car_manager/pages/Expense/Details/fuelAllowance/fuelAllowance.dart';
+import 'package:car_manager/pages/Expense/Details/fuelAllowance/fuelAllowanceList.dart';
 import 'package:car_manager/pages/Expense/Details/insurance/insurance.dart';
 import 'package:car_manager/pages/Expense/Details/insurance/insuranceList.dart';
 import 'package:car_manager/pages/Expense/ExpenseHistoryPage.dart';
@@ -29,6 +31,13 @@ class InsurancePageArguments {
   final int? insuranceId;
 
   InsurancePageArguments({required this.car, this.insuranceId});
+}
+
+class FuelAllowancePageArguments {
+  final Car car;
+  final int? allowanceId;
+
+  FuelAllowancePageArguments({required this.car, this.allowanceId});
 }
 
 class ExpenseNavigator extends StatelessWidget {
@@ -69,6 +78,18 @@ class ExpenseNavigator extends StatelessWidget {
             final car = settings.arguments as Car;
             return MaterialPageRoute(
               builder: (_) => InsuranceListPage(car: car),
+            );
+
+          case '/special/fuelAllowanceList':
+            final car = settings.arguments as Car;
+            return MaterialPageRoute(
+              builder: (_) => FuelAllowanceListPage(car: car),
+            );
+
+          case '/special/fuelAllowance':
+            final arguments = settings.arguments as FuelAllowancePageArguments;
+            return MaterialPageRoute(
+              builder: (_) => FuelAllowancePage(car: arguments.car, allowanceId: arguments.allowanceId),
             );
 
           case '/special/insurance':

@@ -1,5 +1,6 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
+import 'package:car_manager/fuelAllowanceManager.dart';
 import 'package:car_manager/insuranceManager.dart';
 import 'package:car_manager/notifications.dart';
 import 'package:car_manager/services/attachment_service.dart';
@@ -178,6 +179,88 @@ class CarProvider extends ChangeNotifier {
       await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
       await _db.update(_db.carpoolings).replace(carpool.copyWith(transactionId: Value(transactionId)));
     });
+    notifyListeners();
+  }
+
+  // ─── Prime essence ─────────────────────────────────────────────
+
+  Future<int> addFuelAllowance(FuelAllowancesCompanion allowance) async {
+    final id = await _db.into(_db.fuelAllowances).insert(allowance);
+    await refreshFuelAllowanceTransactions(_db);
+    notifyListeners();
+    return id;
+  }
+
+  Future<void> updateFuelAllowance(int allowanceId, FuelAllowancesCompanion allowance) async {
+    await _db.update(_db.fuelAllowances).replace(allowance.copyWith(id: Value(allowanceId)));
+    await refreshFuelAllowanceTransactions(_db);
+    notifyListeners();
+  }
+
+  /// Supprime la prime et tous ses versements.
+  Future<void> deleteFuelAllowance(int allowanceId) async {
+    await _db.transaction(() async {
+      final history = await (_db.select(_db.fuelAllowanceHistory)..where((h) => h.allowanceId.equals(allowanceId))).get();
+      for (final row in history) {
+        await (_db.delete(_db.transactions)..where((t) => t.id.equals(row.transactionId))).go();
+      }
+      await (_db.delete(_db.fuelAllowances)..where((a) => a.id.equals(allowanceId))).go();
+    });
+    notifyListeners();
+  }
+
+  /// Arrête la prime : plus aucun versement après [lastPayment] (inclus).
+  /// Avec [deleteLaterPayments], les versements déjà générés après cette date (arrêt à une date passée) sont supprimés ;
+  /// sinon ils restent. Renvoie le nombre de versements supprimés.
+  Future<int> stopFuelAllowance(int allowanceId, DateTime lastPayment, {bool deleteLaterPayments = false}) async {
+    final lastDay = DateUtils.dateOnly(lastPayment);
+    int deleted = 0;
+    await _db.transaction(() async {
+      await (_db.update(_db.fuelAllowances)..where((a) => a.id.equals(allowanceId)))
+          .write(FuelAllowancesCompanion(lastPayment: Value(lastDay)));
+      if (deleteLaterPayments) {
+        final rows = await (_db.select(_db.fuelAllowanceHistory).join([
+          innerJoin(_db.transactions, _db.transactions.id.equalsExp(_db.fuelAllowanceHistory.transactionId))
+        ])..where(_db.fuelAllowanceHistory.allowanceId.equals(allowanceId))).get();
+        for (final row in rows) {
+          final transaction = row.readTable(_db.transactions);
+          if (DateUtils.dateOnly(transaction.date).isAfter(lastDay)) {
+            await (_db.delete(_db.transactions)..where((t) => t.id.equals(transaction.id))).go();
+            deleted++;
+          }
+        }
+      }
+    });
+    notifyListeners();
+    return deleted;
+  }
+
+  /// Reprend une prime arrêtée : supprime la date de fin et génère les versements manquants depuis l'arrêt.
+  Future<void> resumeFuelAllowance(int allowanceId) async {
+    await (_db.update(_db.fuelAllowances)..where((a) => a.id.equals(allowanceId)))
+        .write(const FuelAllowancesCompanion(lastPayment: Value(null)));
+    await refreshFuelAllowanceTransactions(_db);
+    notifyListeners();
+  }
+
+  /// Modifie le montant d'un versement. Avec [applyToFuture], ce montant devient aussi celui des prochains versements.
+  Future<void> updateFuelAllowanceTransaction(int transactionId, double newAmount, {bool applyToFuture = false}) async {
+    await _db.transaction(() async {
+      await (_db.update(_db.transactions)..where((t) => t.id.equals(transactionId))).write(TransactionsCompanion(price: Value(newAmount)));
+      if (applyToFuture) {
+        final history = await (_db.select(_db.fuelAllowanceHistory)..where((h) => h.transactionId.equals(transactionId))).getSingleOrNull();
+        if (history != null) {
+          await (_db.update(_db.fuelAllowances)..where((a) => a.id.equals(history.allowanceId)))
+              .write(FuelAllowancesCompanion(amount: Value(newAmount)));
+        }
+      }
+    });
+    notifyListeners();
+  }
+
+  /// Au démarrage : génère les versements du jour (au plus une vérification par jour), puis rafraîchit l'UI.
+  Future<void> checkFuelAllowanceRefresh() async {
+    await checkForFuelAllowanceRefresh(_db);
     notifyListeners();
   }
 

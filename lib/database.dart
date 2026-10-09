@@ -46,6 +46,8 @@ class TransactionWithDetails {
         return RepairTransaction.fromJson(json);
       case 'carpooling':
         return CarpoolTransaction.fromJson(json);
+      case 'fuel_allowance':
+        return FuelAllowanceTransaction.fromJson(json);
       default:
         return RawTransaction.fromJson(json);
     }
@@ -259,6 +261,48 @@ class CarpoolTransaction extends TransactionWithDetails {
   }
 }
 
+/// Prime essence : somme versée chaque mois par l'employeur pour le carburant (un gain).
+/// Les versements sont générés automatiquement, un par mois, entre [firstPayment] et [lastPayment].
+class FuelAllowances extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get carId => integer().references(Cars, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  TextColumn get label => text().withLength(max: 32).withDefault(const Constant(''))(); // employeur / intitulé
+  RealColumn get amount => real()(); // montant mensuel appliqué aux PROCHAINS versements générés
+  DateTimeColumn get firstPayment => dateTime()(); // premier versement ; son jour du mois est celui de tous les suivants
+  DateTimeColumn get lastPayment => dateTime().nullable()(); // dernier versement possible (inclus) ; null = pas de fin
+}
+
+/// Lien entre un versement généré (transaction) et sa prime.
+class FuelAllowanceHistory extends Table {
+  IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  IntColumn get allowanceId => integer().references(FuelAllowances, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
+  RealColumn get expectedAmount => real()(); // montant prévu à la génération : diffère du prix si le versement a été modifié à la main
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
+class FuelAllowanceTransaction extends TransactionWithDetails {
+  final FuelAllowanceHistoryData allowance;
+  const FuelAllowanceTransaction(super.transaction, this.allowance);
+
+  /// Versement modifié à la main (son montant n'est plus celui prévu).
+  bool get isAdjusted => (transaction.price - allowance.expectedAmount).abs() > 0.005;
+
+  @override Map<String, dynamic> toJson() => {
+    'type': 'fuel_allowance',
+    'transaction': transaction.toJson(),
+    'allowance': allowance.toJson(),
+  };
+
+  factory FuelAllowanceTransaction.fromJson(Map<String, dynamic> json) {
+    return FuelAllowanceTransaction(
+      Transaction.fromJson(json['transaction'] as Map<String, dynamic>),
+      FuelAllowanceHistoryData.fromJson(json['allowance'] as Map<String, dynamic>),
+    );
+  }
+}
+
 /// Rôle d'une pièce jointe : fichier quelconque, photo (accident...) ou constat PDF d'une assurance.
 class AttachmentKind {
   static const String file = 'file';
@@ -280,13 +324,13 @@ class Attachments extends Table {
   DateTimeColumn get addedAt => dateTime()();
 }
 
-@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems, Carpoolings])
+@DriftDatabase(tables: [Cars, Transactions, FuelHistory, Maintenances, Metadatas, Insurance, InsuranceHistory, Attachments, Repairs, RepairItems, Carpoolings, FuelAllowances, FuelAllowanceHistory])
 class AppDatabase extends _$AppDatabase {
 
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// En debug, une montée de version efface toutes les tables (pratique en développement).
   /// Surchargé à false dans les tests de migration.
@@ -302,6 +346,8 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (wipeOnUpgrade) {
         // delete all tables and recreate them on debug mode
+        await customStatement('DROP TABLE IF EXISTS fuel_allowance_history');
+        await customStatement('DROP TABLE IF EXISTS fuel_allowances');
         await customStatement('DROP TABLE IF EXISTS carpoolings');
         await customStatement('DROP TABLE IF EXISTS repair_items');
         await customStatement('DROP TABLE IF EXISTS repairs');
@@ -340,6 +386,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 8 && to >= 8) {
         await m.createTable(carpoolings);
+      }
+      if (from < 9 && to >= 9) {
+        await m.createTable(fuelAllowances);
+        await m.createTable(fuelAllowanceHistory);
       }
       if (from >= 6 && from < 7 && to >= 7) {
         await m.addColumn(attachments, attachments.kind);

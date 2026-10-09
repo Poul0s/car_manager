@@ -1,5 +1,6 @@
 
 import 'package:car_manager/database.dart';
+import 'package:car_manager/monthlySchedule.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 
@@ -60,12 +61,7 @@ Future<void> refreshInsuranceTransaction(AppDatabase db) async {
         });
       }
 
-      DateTime lastDayNextMonth = DateTime(currTransaction.year, currTransaction.month + 2, 0);
-      if (lastDayNextMonth.day < initialDayOfPayment) {
-        currTransaction = DateTime(currTransaction.year, currTransaction.month + 1, lastDayNextMonth.day);
-      } else {
-        currTransaction = DateTime(currTransaction.year, currTransaction.month + 1, initialDayOfPayment);
-      }
+      currTransaction = nextMonthlyDate(currTransaction, initialDayOfPayment);
     }
   }
 }

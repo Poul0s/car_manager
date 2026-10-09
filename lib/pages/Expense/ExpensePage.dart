@@ -24,7 +24,7 @@ class _ExpensePageState extends State<ExpensePage> {
 
   final List<Map<String, dynamic>> gains = [
     {'icon': Icons.people, 'label': 'Covoiturage', 'color': Colors.green, 'category': 'carpooling'},
-    {'icon': Icons.card_giftcard, 'label': 'Prime essence', 'color': Colors.teal},
+    {'icon': Icons.card_giftcard, 'label': 'Prime essence', 'color': Colors.teal, 'category': 'fuel_allowance'},
     {'icon': Icons.monetization_on, 'label': 'Bonus', 'color': Colors.amber},
   ];
 
@@ -102,6 +102,8 @@ class _ExpensePageState extends State<ExpensePage> {
                   if (category != null) {
                     if (category == 'insurance') {
                       Navigator.pushNamed(context, '/special/insuranceList', arguments: carProvider.cars.firstWhere((car) => car.id == selectedCarId));
+                    } else if (category == 'fuel_allowance') {
+                      Navigator.pushNamed(context, '/special/fuelAllowanceList', arguments: carProvider.cars.firstWhere((car) => car.id == selectedCarId));
                     } else {
                       Navigator.pushNamed(context, '/show-history', arguments: ExpenseHistoryArguments(car: carProvider.cars.firstWhere((car) => car.id == selectedCarId), category: category));
                     }

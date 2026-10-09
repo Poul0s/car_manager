@@ -212,6 +212,7 @@ Future<void> main() async {
       )
     );
     unawaited(carProvider.checkInsuranceRefresh());
+    unawaited(carProvider.checkFuelAllowanceRefresh()); // versements de prime essence du jour
     unawaited(carProvider.attachments.cleanupOrphans());
     unawaited(_startAutoBackup(carProvider)); // reprogramme la tâche et rattrape une sauvegarde en retard // fichiers sans ligne en base (suppression en cascade, import interrompu)
   }  catch (e) {
