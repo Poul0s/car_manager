@@ -1,0 +1,7 @@
+// Connexion Google (sauvegarde Google Drive) : voir docs/ios.md.
+//
+// GOOGLE_IOS_REVERSED_CLIENT_ID = l'ID client OAuth « iOS » écrit à l'envers
+//   (xxx.apps.googleusercontent.com  ->  com.googleusercontent.apps.xxx).
+// Le même ID client (non inversé) se donne à la compilation : --dart-define=GOOGLE_IOS_CLIENT_ID=xxx.apps.googleusercontent.com
+// Tant que ce n'est pas renseigné, la sauvegarde Google Drive est désactivée sur iOS.
+GOOGLE_IOS_REVERSED_CLIENT_ID = com.googleusercontent.apps.non-configure

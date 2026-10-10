@@ -1,4 +1,4 @@
-.PHONY: linux android ios macos windows web run clean analyze pubget
+.PHONY: linux android ios ios_release macos windows web run clean analyze pubget
 
 linux:
 	flutter run -d linux
@@ -8,6 +8,9 @@ android:
 
 ios:
 	flutter run -d ios
+
+ios_release:
+	flutter build ipa
 
 macos:
 	flutter run -d macos

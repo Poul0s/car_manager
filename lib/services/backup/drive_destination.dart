@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:car_manager/services/backup/backup_destination.dart';
@@ -19,11 +20,22 @@ class DriveAuth {
   /// --dart-define=GOOGLE_SERVER_CLIENT_ID=xxx.apps.googleusercontent.com
   static const String serverClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
+  /// ID d'un client OAuth « iOS » (nom de domaine inversé = schéma d'URL de l'Info.plist) : obligatoire sur iOS, où
+  /// Google n'identifie pas l'application par son nom de package + SHA-1. À fournir à la compilation :
+  /// --dart-define=GOOGLE_IOS_CLIENT_ID=xxx.apps.googleusercontent.com (voir docs/ios.md)
+  static const String iosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
+  /// Faux sur un iOS compilé sans client OAuth iOS : la connexion Google ne pourrait pas aboutir.
+  static bool get isAvailable => !Platform.isIOS || iosClientId.isNotEmpty;
+
   static bool _initialized = false;
 
   static Future<void> _ensureInitialized() async {
     if (_initialized) return;
-    await GoogleSignIn.instance.initialize(serverClientId: serverClientId.isEmpty ? null : serverClientId);
+    await GoogleSignIn.instance.initialize(
+      clientId: Platform.isIOS && iosClientId.isNotEmpty ? iosClientId : null,
+      serverClientId: serverClientId.isEmpty ? null : serverClientId,
+    );
     _initialized = true;
   }
 

@@ -14,6 +14,9 @@ class FolderBackupDestination implements BackupDestination {
 
   final String treeUri;
 
+  /// Le Storage Access Framework n'existe que sur Android : iOS n'a pas de dossier partagé accessible en tâche de fond.
+  static bool get isSupported => Platform.isAndroid;
+
   final SafUtil _util = SafUtil();
   final SafStream _stream = SafStream();
 

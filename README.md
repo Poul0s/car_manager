@@ -25,6 +25,8 @@ Obligations liées à la mise en vente en France / UE : [`docs/publication_store
 
 A new Flutter project.
 
+Plateformes : Android et iOS (voir [`docs/ios.md`](docs/ios.md) pour compiler et publier sur iPhone).
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

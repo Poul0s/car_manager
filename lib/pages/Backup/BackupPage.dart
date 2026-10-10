@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:car_manager/pages/Backup/DriveConsentDialog.dart';
 import 'package:car_manager/providers/car_provider.dart';
 import 'package:car_manager/services/backup/backup_destination.dart';
@@ -267,7 +269,7 @@ class _BackupPageState extends State<BackupPage> {
 
   // ─── interface ─────────────────────────────────────────────────
 
-  Widget _destinationTile({required BackupDestinationType type, required IconData icon, required String title, required String subtitle}) {
+  Widget _destinationTile({required BackupDestinationType type, required IconData icon, required String title, required String subtitle, bool enabled = true}) {
     final selected = _settings!.destination == type;
     return Card(
       shape: RoundedRectangleBorder(
@@ -279,7 +281,7 @@ class _BackupPageState extends State<BackupPage> {
         title: Text(title),
         subtitle: Text(subtitle),
         trailing: selected ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary) : null,
-        enabled: _busyLabel == null,
+        enabled: enabled && _busyLabel == null,
         onTap: () => _selectDestination(type),
       ),
     );
@@ -373,18 +375,22 @@ class _BackupPageState extends State<BackupPage> {
                       type: BackupDestinationType.drive,
                       icon: Icons.add_to_drive,
                       title: 'Google Drive',
-                      subtitle: settings.destination == BackupDestinationType.drive && settings.driveAccount != null
-                          ? 'Connecté : ${settings.driveAccount}'
-                          : 'Dossier privé de l\'application, dans votre Drive',
+                      subtitle: !DriveAuth.isAvailable
+                          ? 'Indisponible dans cette version de l\'application'
+                          : settings.destination == BackupDestinationType.drive && settings.driveAccount != null
+                              ? 'Connecté : ${settings.driveAccount}'
+                              : 'Dossier privé de l\'application, dans votre Drive',
+                      enabled: DriveAuth.isAvailable,
                     ),
-                    _destinationTile(
-                      type: BackupDestinationType.folder,
-                      icon: Icons.folder_open,
-                      title: 'Dossier de mon choix',
-                      subtitle: settings.destination == BackupDestinationType.folder && settings.folderName != null
-                          ? settings.folderName!
-                          : 'Stockage interne, carte SD ou dossier synchronisé',
-                    ),
+                    if (FolderBackupDestination.isSupported)
+                      _destinationTile(
+                        type: BackupDestinationType.folder,
+                        icon: Icons.folder_open,
+                        title: 'Dossier de mon choix',
+                        subtitle: settings.destination == BackupDestinationType.folder && settings.folderName != null
+                            ? settings.folderName!
+                            : 'Stockage interne, carte SD ou dossier synchronisé',
+                      ),
                     _destinationTile(
                       type: BackupDestinationType.none,
                       icon: Icons.cloud_off,
@@ -409,7 +415,8 @@ class _BackupPageState extends State<BackupPage> {
                       const SizedBox(height: 4),
                       Text(
                         'Seules les ${BackupService.keepCount} sauvegardes les plus récentes sont conservées. '
-                        'Rien n\'est envoyé si vos données n\'ont pas changé.',
+                        'Rien n\'est envoyé si vos données n\'ont pas changé.'
+                        '${Platform.isIOS ? ' Sur iPhone, c\'est iOS qui choisit le moment des sauvegardes en arrière-plan ; une sauvegarde en retard est aussi rattrapée à l\'ouverture de l\'application.' : ''}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 16),

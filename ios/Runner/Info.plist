@@ -5,7 +5,11 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Car Manager</string>
 	<key>CFBundleExecutable</key>
@@ -69,7 +73,28 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
-		<string>remote-notification</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>fr.psalame.car_manager.checkReminders</string>
+		<string>fr.psalame.car_manager.autoBackup</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Car Manager utilise l'appareil photo pour joindre une photo (facture, constat, véhicule...) à une dépense ou à une assurance.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Car Manager accède à vos photos uniquement pour celles que vous choisissez de joindre à une dépense ou à une assurance.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_IOS_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>
