@@ -186,6 +186,7 @@ class _FuelPageState extends State<FuelPage> {
         final fuelData = FuelHistoryCompanion(
           fuelAmount: Value(_parseNumber(_quantityController.text) ?? 0),
           tankFull: Value(_isFullTank),
+          generated: Value(widget.transaction?.fuel.generated ?? false), // modifier un plein généré ne le rend pas « saisi à la main »
         );
         late final bool error;
 
@@ -240,6 +241,17 @@ class _FuelPageState extends State<FuelPage> {
           key: _formKey,
           child: ListView(
             children: [
+              if (widget.transaction?.fuel.generated ?? false) ...[
+                Card(
+                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  child: const ListTile(
+                    leading: Icon(Icons.auto_fix_high),
+                    title: Text('Plein généré'),
+                    subtitle: Text('Plein oublié ajouté par la régularisation : la quantité est une estimation d\'après la consommation moyenne d\'avant. Corrigez-la si vous la connaissez.'),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _mileageController,
                 decoration: const InputDecoration(

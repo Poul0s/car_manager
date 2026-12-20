@@ -60,6 +60,8 @@ class FuelHistory extends Table {
   IntColumn get transactionId => integer().references(Transactions, #id, onDelete: KeyAction.cascade, onUpdate: KeyAction.cascade)();
   RealColumn get fuelAmount => real()();
   BoolColumn get tankFull => boolean()();
+  /// Plein ajouté par la régularisation (plein oublié, quantité estimée d'après la consommation moyenne d'avant) et non saisi à la main.
+  BoolColumn get generated => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {transactionId};
@@ -75,9 +77,11 @@ class FuelTransaction extends TransactionWithDetails {
   };
 
   factory FuelTransaction.fromJson(Map<String, dynamic> json) {
+    // un export antérieur à la régularisation n'a pas la clé `generated` : ce sont des pleins saisis à la main
+    final fuel = {'generated': false, ...(json['fuel'] as Map<String, dynamic>)};
     return FuelTransaction(
       Transaction.fromJson(json['transaction'] as Map<String, dynamic>),
-      FuelHistoryData.fromJson(json['fuel'] as Map<String, dynamic>),
+      FuelHistoryData.fromJson(fuel),
     );
   }
 }
@@ -362,7 +366,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   /// En debug, une montée de version efface toutes les tables (pratique en développement).
   /// Surchargé à false dans les tests de migration.

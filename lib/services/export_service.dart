@@ -17,7 +17,8 @@ import 'package:file_picker/file_picker.dart';
 ///  - 4 : + covoiturages (transaction de type `carpooling`, détails dans la transaction)
 ///  - 5 : + primes essence (`fuelAllowances`) et leurs versements (transaction de type `fuel_allowance`)
 ///  - 6 : + bonus (transaction de type `bonus`, détails dans la transaction)
-const int exportFormatVersion = 6;
+///  - 7 : + `fuel.generated` (plein ajouté par la régularisation ; absent = saisi à la main)
+const int exportFormatVersion = 7;
 const String _dataFileName = 'data.json';
 const String _attachmentsDir = 'attachments/';
 

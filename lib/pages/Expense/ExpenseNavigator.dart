@@ -11,6 +11,7 @@ import 'package:car_manager/pages/Expense/Details/insurance/insuranceList.dart';
 import 'package:car_manager/pages/Expense/ExpenseHistoryPage.dart';
 import 'package:car_manager/pages/Expense/ExpensePage.dart';
 import 'package:car_manager/pages/Expense/Details/Fuel.dart';
+import 'package:car_manager/pages/Expense/Details/FuelAnalysis.dart';
 import 'package:flutter/material.dart';
 
 class ExpenseHistoryArguments {
@@ -79,6 +80,12 @@ class ExpenseNavigator extends StatelessWidget {
             final arguments = settings.arguments as ExpensePageArguments;
             return MaterialPageRoute(
               builder: (_) => RepairPage(car: arguments.car, transaction: arguments.transaction as RepairTransaction?),
+            );
+
+          case '/special/fuelAnalysis':
+            final car = settings.arguments as Car;
+            return MaterialPageRoute(
+              builder: (_) => FuelAnalysisPage(car: car),
             );
 
           case '/special/insuranceList':

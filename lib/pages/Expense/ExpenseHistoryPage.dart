@@ -1,4 +1,6 @@
 import 'package:car_manager/database.dart';
+import 'package:car_manager/fuel_analysis.dart';
+import 'package:car_manager/pages/Expense/Details/FuelAnalysis.dart';
 import 'package:car_manager/pages/Expense/ExpenseNavigator.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +16,10 @@ class ExpenseHistoryPage extends StatefulWidget {
   @override
   State<ExpenseHistoryPage> createState() => _ExpenseHistoryPageState();
 }
+
+/// « 7.2 L/100 km sur 512 km depuis le 12/09 » : consommation depuis le plein complet précédent.
+String _consumptionLine(FuelSegment s) =>
+    '${s.consumption.toStringAsFixed(1)} L/100 km sur ${s.km} km depuis le ${DateFormat('dd/MM').format(s.from)}${s.containsGenerated ? " (estimé)" : ""}';
 
 class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
   @override
@@ -45,9 +51,23 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
         final transactions = snapshot.data ?? [];
 
         final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+        // consommation depuis le plein complet précédent, pour chaque plein complet (clé : id de la transaction du plein)
+        final segmentByFill = widget.category == 'fuel'
+            ? {for (final s in computeFuelSegments(transactions.whereType<FuelTransaction>())) s.end.transaction.id: s}
+            : <int, FuelSegment>{};
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Transactions')),
+          appBar: AppBar(
+            title: const Text('Transactions'),
+            actions: [
+              if (widget.category == 'fuel')
+                IconButton(
+                  tooltip: 'Analyse des pleins',
+                  icon: const Icon(Icons.query_stats),
+                  onPressed: () => Navigator.pushNamed(context, '/special/fuelAnalysis', arguments: widget.car),
+                ),
+            ],
+          ),
           body: transactions.isEmpty
               ? const Center(
                   child: Text(
@@ -61,8 +81,13 @@ class _ExpenseHistoryPageState extends State<ExpenseHistoryPage> {
                     final transaction = transactions[index];
                     return switch (transaction) {
                       FuelTransaction(:final fuel)        => ListTile(
-                        title: Text('Carburant - ${transaction.transaction.price}€${fuel.tankFull ? " (plein)" : ""}'),
-                        subtitle: Text('${dateFormat.format(transaction.transaction.date)} - ${fuel.fuelAmount}L${fuel.tankFull ? " (plein)" : ""}${transaction.transaction.kilometers != null ? " - ${transaction.transaction.kilometers}km" : ""}'),
+                        title: Row(children: [
+                          Flexible(child: Text('Carburant - ${transaction.transaction.price}€${fuel.tankFull ? " (plein)" : ""}')),
+                          if (fuel.generated) ...[const SizedBox(width: 8), const GeneratedFuelBadge()],
+                        ]),
+                        subtitle: Text('${dateFormat.format(transaction.transaction.date)} - ${fuel.fuelAmount}L${fuel.tankFull ? " (plein)" : ""}${transaction.transaction.kilometers != null ? " - ${transaction.transaction.kilometers}km" : ""}'
+                            '${segmentByFill[transaction.transaction.id] != null ? "\n${_consumptionLine(segmentByFill[transaction.transaction.id]!)}" : ""}'),
+                        isThreeLine: segmentByFill[transaction.transaction.id] != null,
                         onTap: () {
                           Navigator.pushNamed(context, '/transaction/fuel', arguments: ExpensePageArguments(car: widget.car, transaction: transaction));
                         },

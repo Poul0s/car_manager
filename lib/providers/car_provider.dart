@@ -1,5 +1,6 @@
 import 'package:car_manager/database.dart';
 import 'package:car_manager/gen_db_test.dart';
+import 'package:car_manager/fuel_analysis.dart';
 import 'package:car_manager/fuelAllowanceManager.dart';
 import 'package:car_manager/insuranceManager.dart';
 import 'package:car_manager/notifications.dart';
@@ -94,6 +95,38 @@ class CarProvider extends ChangeNotifier {
         await _db.update(_db.transactions).replace(transaction.copyWith(id: Value(transactionId)));
         await _db.update(_db.fuelHistory).replace(fuelHistory.copyWith(transactionId: Value(transactionId)));
         if (attachmentDraft != null) await attachments.commit(attachmentDraft, transactionId: transactionId);
+      }
+    });
+    notifyListeners();
+    return error;
+  }
+
+  /// Régularisation : ajoute les pleins oubliés (voir [MissingFuelGap.fills]), marqués « générés ».
+  /// Tout ou rien : si l'un d'eux contredit un relevé de compteur existant (date / kilométrage), aucun n'est ajouté
+  /// et le résultat est `true` (erreur), comme pour une saisie manuelle.
+  Future<bool> addGeneratedFuelEntries(int carId, List<ProposedFill> fills) async {
+    bool error = false;
+    await _db.transaction(() async {
+      for (final fill in fills) {
+        if (await checkDateMileageCorrect(carId, fill.date, fill.km)) {
+          error = true;
+          return;
+        }
+      }
+      for (final fill in fills) {
+        final transactionId = await _db.into(_db.transactions).insert(TransactionsCompanion(
+          carId: Value(carId),
+          date: Value(fill.date),
+          price: Value(fill.price),
+          category: const Value('fuel'),
+          kilometers: Value(fill.km),
+        ));
+        await _db.into(_db.fuelHistory).insert(FuelHistoryCompanion(
+          transactionId: Value(transactionId),
+          fuelAmount: Value(fill.liters),
+          tankFull: const Value(true),
+          generated: const Value(true),
+        ));
       }
     });
     notifyListeners();

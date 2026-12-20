@@ -15,7 +15,7 @@ TransactionWithDetails reading(DateTime date, int km) =>
 
 FuelTransaction fill(DateTime date, {required int km, required double liters, double? price}) => FuelTransaction(
       Transaction(id: ++_id, carId: 1, date: date, price: price ?? liters * 1.8, category: 'fuel', kilometers: km),
-      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: true),
+      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: true, generated: false),
     );
 
 TransactionWithDetails maintenance(DateTime date, double price) =>

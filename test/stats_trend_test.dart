@@ -8,7 +8,7 @@ int _id = 0;
 
 FuelTransaction fill(DateTime date, {required int km, required double liters, bool full = true}) => FuelTransaction(
       Transaction(id: ++_id, carId: 1, date: date, price: liters * 1.8, category: 'fuel', kilometers: km),
-      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: full),
+      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: full, generated: false),
     );
 
 TransactionWithDetails odometerEntry(DateTime date, int km) =>

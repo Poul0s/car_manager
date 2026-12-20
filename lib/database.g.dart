@@ -902,8 +902,28 @@ class $FuelHistoryTable extends FuelHistory
       'CHECK ("tank_full" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _generatedMeta = const VerificationMeta(
+    'generated',
+  );
   @override
-  List<GeneratedColumn> get $columns => [transactionId, fuelAmount, tankFull];
+  late final GeneratedColumn<bool> generated = GeneratedColumn<bool>(
+    'generated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("generated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    transactionId,
+    fuelAmount,
+    tankFull,
+    generated,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -941,6 +961,12 @@ class $FuelHistoryTable extends FuelHistory
     } else if (isInserting) {
       context.missing(_tankFullMeta);
     }
+    if (data.containsKey('generated')) {
+      context.handle(
+        _generatedMeta,
+        generated.isAcceptableOrUnknown(data['generated']!, _generatedMeta),
+      );
+    }
     return context;
   }
 
@@ -962,6 +988,10 @@ class $FuelHistoryTable extends FuelHistory
         DriftSqlType.bool,
         data['${effectivePrefix}tank_full'],
       )!,
+      generated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}generated'],
+      )!,
     );
   }
 
@@ -975,10 +1005,14 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
   final int transactionId;
   final double fuelAmount;
   final bool tankFull;
+
+  /// Plein ajouté par la régularisation (plein oublié, quantité estimée d'après la consommation moyenne d'avant) et non saisi à la main.
+  final bool generated;
   const FuelHistoryData({
     required this.transactionId,
     required this.fuelAmount,
     required this.tankFull,
+    required this.generated,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -986,6 +1020,7 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
     map['transaction_id'] = Variable<int>(transactionId);
     map['fuel_amount'] = Variable<double>(fuelAmount);
     map['tank_full'] = Variable<bool>(tankFull);
+    map['generated'] = Variable<bool>(generated);
     return map;
   }
 
@@ -994,6 +1029,7 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
       transactionId: Value(transactionId),
       fuelAmount: Value(fuelAmount),
       tankFull: Value(tankFull),
+      generated: Value(generated),
     );
   }
 
@@ -1006,6 +1042,7 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
       transactionId: serializer.fromJson<int>(json['transactionId']),
       fuelAmount: serializer.fromJson<double>(json['fuelAmount']),
       tankFull: serializer.fromJson<bool>(json['tankFull']),
+      generated: serializer.fromJson<bool>(json['generated']),
     );
   }
   @override
@@ -1015,6 +1052,7 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
       'transactionId': serializer.toJson<int>(transactionId),
       'fuelAmount': serializer.toJson<double>(fuelAmount),
       'tankFull': serializer.toJson<bool>(tankFull),
+      'generated': serializer.toJson<bool>(generated),
     };
   }
 
@@ -1022,10 +1060,12 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
     int? transactionId,
     double? fuelAmount,
     bool? tankFull,
+    bool? generated,
   }) => FuelHistoryData(
     transactionId: transactionId ?? this.transactionId,
     fuelAmount: fuelAmount ?? this.fuelAmount,
     tankFull: tankFull ?? this.tankFull,
+    generated: generated ?? this.generated,
   );
   FuelHistoryData copyWithCompanion(FuelHistoryCompanion data) {
     return FuelHistoryData(
@@ -1036,6 +1076,7 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
           ? data.fuelAmount.value
           : this.fuelAmount,
       tankFull: data.tankFull.present ? data.tankFull.value : this.tankFull,
+      generated: data.generated.present ? data.generated.value : this.generated,
     );
   }
 
@@ -1044,46 +1085,54 @@ class FuelHistoryData extends DataClass implements Insertable<FuelHistoryData> {
     return (StringBuffer('FuelHistoryData(')
           ..write('transactionId: $transactionId, ')
           ..write('fuelAmount: $fuelAmount, ')
-          ..write('tankFull: $tankFull')
+          ..write('tankFull: $tankFull, ')
+          ..write('generated: $generated')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(transactionId, fuelAmount, tankFull);
+  int get hashCode =>
+      Object.hash(transactionId, fuelAmount, tankFull, generated);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is FuelHistoryData &&
           other.transactionId == this.transactionId &&
           other.fuelAmount == this.fuelAmount &&
-          other.tankFull == this.tankFull);
+          other.tankFull == this.tankFull &&
+          other.generated == this.generated);
 }
 
 class FuelHistoryCompanion extends UpdateCompanion<FuelHistoryData> {
   final Value<int> transactionId;
   final Value<double> fuelAmount;
   final Value<bool> tankFull;
+  final Value<bool> generated;
   const FuelHistoryCompanion({
     this.transactionId = const Value.absent(),
     this.fuelAmount = const Value.absent(),
     this.tankFull = const Value.absent(),
+    this.generated = const Value.absent(),
   });
   FuelHistoryCompanion.insert({
     this.transactionId = const Value.absent(),
     required double fuelAmount,
     required bool tankFull,
+    this.generated = const Value.absent(),
   }) : fuelAmount = Value(fuelAmount),
        tankFull = Value(tankFull);
   static Insertable<FuelHistoryData> custom({
     Expression<int>? transactionId,
     Expression<double>? fuelAmount,
     Expression<bool>? tankFull,
+    Expression<bool>? generated,
   }) {
     return RawValuesInsertable({
       if (transactionId != null) 'transaction_id': transactionId,
       if (fuelAmount != null) 'fuel_amount': fuelAmount,
       if (tankFull != null) 'tank_full': tankFull,
+      if (generated != null) 'generated': generated,
     });
   }
 
@@ -1091,11 +1140,13 @@ class FuelHistoryCompanion extends UpdateCompanion<FuelHistoryData> {
     Value<int>? transactionId,
     Value<double>? fuelAmount,
     Value<bool>? tankFull,
+    Value<bool>? generated,
   }) {
     return FuelHistoryCompanion(
       transactionId: transactionId ?? this.transactionId,
       fuelAmount: fuelAmount ?? this.fuelAmount,
       tankFull: tankFull ?? this.tankFull,
+      generated: generated ?? this.generated,
     );
   }
 
@@ -1111,6 +1162,9 @@ class FuelHistoryCompanion extends UpdateCompanion<FuelHistoryData> {
     if (tankFull.present) {
       map['tank_full'] = Variable<bool>(tankFull.value);
     }
+    if (generated.present) {
+      map['generated'] = Variable<bool>(generated.value);
+    }
     return map;
   }
 
@@ -1119,7 +1173,8 @@ class FuelHistoryCompanion extends UpdateCompanion<FuelHistoryData> {
     return (StringBuffer('FuelHistoryCompanion(')
           ..write('transactionId: $transactionId, ')
           ..write('fuelAmount: $fuelAmount, ')
-          ..write('tankFull: $tankFull')
+          ..write('tankFull: $tankFull, ')
+          ..write('generated: $generated')
           ..write(')'))
         .toString();
   }
@@ -7762,12 +7817,14 @@ typedef $$FuelHistoryTableCreateCompanionBuilder =
       Value<int> transactionId,
       required double fuelAmount,
       required bool tankFull,
+      Value<bool> generated,
     });
 typedef $$FuelHistoryTableUpdateCompanionBuilder =
     FuelHistoryCompanion Function({
       Value<int> transactionId,
       Value<double> fuelAmount,
       Value<bool> tankFull,
+      Value<bool> generated,
     });
 
 final class $$FuelHistoryTableReferences
@@ -7810,6 +7867,11 @@ class $$FuelHistoryTableFilterComposer
 
   ColumnFilters<bool> get tankFull => $composableBuilder(
     column: $table.tankFull,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get generated => $composableBuilder(
+    column: $table.generated,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7856,6 +7918,11 @@ class $$FuelHistoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get generated => $composableBuilder(
+    column: $table.generated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TransactionsTableOrderingComposer get transactionId {
     final $$TransactionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7896,6 +7963,9 @@ class $$FuelHistoryTableAnnotationComposer
 
   GeneratedColumn<bool> get tankFull =>
       $composableBuilder(column: $table.tankFull, builder: (column) => column);
+
+  GeneratedColumn<bool> get generated =>
+      $composableBuilder(column: $table.generated, builder: (column) => column);
 
   $$TransactionsTableAnnotationComposer get transactionId {
     final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
@@ -7952,20 +8022,24 @@ class $$FuelHistoryTableTableManager
                 Value<int> transactionId = const Value.absent(),
                 Value<double> fuelAmount = const Value.absent(),
                 Value<bool> tankFull = const Value.absent(),
+                Value<bool> generated = const Value.absent(),
               }) => FuelHistoryCompanion(
                 transactionId: transactionId,
                 fuelAmount: fuelAmount,
                 tankFull: tankFull,
+                generated: generated,
               ),
           createCompanionCallback:
               ({
                 Value<int> transactionId = const Value.absent(),
                 required double fuelAmount,
                 required bool tankFull,
+                Value<bool> generated = const Value.absent(),
               }) => FuelHistoryCompanion.insert(
                 transactionId: transactionId,
                 fuelAmount: fuelAmount,
                 tankFull: tankFull,
+                generated: generated,
               ),
           withReferenceMapper: (p0) => p0
               .map(

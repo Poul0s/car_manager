@@ -28,7 +28,7 @@ int _id = 0;
 
 FuelTransaction fuel(DateTime date, {required double price, int? km, bool full = true, double liters = 40}) => FuelTransaction(
       Transaction(id: ++_id, carId: 1, date: date, price: price, category: 'fuel', kilometers: km),
-      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: full),
+      FuelHistoryData(transactionId: _id, fuelAmount: liters, tankFull: full, generated: false),
     );
 
 CarpoolTransaction carpool(DateTime date, {required double km, required int passengers, required double gain, String from = 'A', String to = 'B'}) =>
